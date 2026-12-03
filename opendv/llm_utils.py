@@ -779,9 +779,12 @@ def _generate(
         return [output[0].get("generated_text", "")]
     # Self-consistency: num_samples sampled answers to one prompt. The seed is
     # set before every call, so an identical prompt draws identical samples.
-    import torch  # type: ignore
+    try:
+        import torch  # type: ignore
 
-    torch.manual_seed(int(sample_seed))
+        torch.manual_seed(int(sample_seed))
+    except ImportError:
+        pass
     output = generator(
         model_input,
         max_new_tokens=64,
