@@ -82,7 +82,9 @@ import json
 import logging
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
+from functools import cache
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 
@@ -217,7 +219,8 @@ def _instrument_of() -> dict[str, str]:
     return out
 
 
-def _is_dv(column: str, item_dvs: frozenset[str] | None = None) -> bool:
+@cache
+def _is_dv(column: str) -> bool:
     """A column the analysis can use: a canonical DV or a registry item."""
     return msa._is_analysis_column(column)
 
@@ -243,13 +246,19 @@ def _row_level(row: pd.Series, schema_lookup: Mapping[str, str], transformed: se
     return level
 
 
-def _transformed_columns(quality_path: Path) -> set[str]:
-    if not quality_path.is_file():
-        return set()
-    try:
-        quality = json.loads(quality_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return set()
+def _quality_reports(study_dir: Path) -> dict[str, dict]:
+    """``{dataset id: quality report}`` of a study's tables."""
+    reports: dict[str, dict] = {}
+    for path in study_dir.glob("*-quality.json"):
+        try:
+            report = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        reports.setdefault(report.get("dataset_id"), report)
+    return reports
+
+
+def _transformed_columns(quality: Mapping[str, Any]) -> set[str]:
     out: set[str] = set()
     for key in CURATED_TRANSFORMS:
         block = quality.get(key)
@@ -264,23 +273,17 @@ def _aligned_files(input_dir: Path, meta_view: pd.DataFrame):
     meta_view.csv has one row per standardized column, written in column
     order, so rows and columns are matched by position within each file.
     """
+    reports: dict[str, dict[str, dict]] = {}
     for (study, dataset_id), rows in meta_view.groupby(["source_id", "dataset_id"], sort=False):
         study_dir = input_dir / str(study)
-        quality_files = list(study_dir.glob("*-quality.json"))
-        target = None
-        transformed: set[str] = set()
-        for qpath in quality_files:
-            try:
-                quality = json.loads(qpath.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                continue
-            if quality.get("dataset_id") == dataset_id:
-                target = quality.get("standardized_file")
-                transformed = _transformed_columns(qpath)
-                if (quality.get("rows_excluded") or {}).get("rows_dropped"):
-                    # The mapping's exclude_rows changed every column's values.
-                    transformed |= {str(alias) for alias in rows["original_alias"]}
-                break
+        if study not in reports:
+            reports[study] = _quality_reports(study_dir)
+        quality = reports[study].get(dataset_id, {})
+        target = quality.get("standardized_file")
+        transformed = _transformed_columns(quality)
+        if (quality.get("rows_excluded") or {}).get("rows_dropped"):
+            # The mapping's exclude_rows changed every column's values.
+            transformed |= {str(alias) for alias in rows["original_alias"]}
         if not target or not (study_dir / target).is_file():
             continue
         if target.lower().endswith(PICKLE_SUFFIXES):
@@ -571,7 +574,7 @@ def level_frames(
     # As in msa.load_studies, rows carry their table's path in the source and
     # files are read in the order of their unshortened names, so neither
     # participant ids nor row order depend on the output path.
-    source_ids = {study: msa.dataset_ids_by_file(input_dir / study) for study, _ in provenance}
+    source_ids = {study: msa.dataset_ids_by_file(input_dir / study) for study in {study for study, _ in provenance}}
 
     def order(item):
         (study, file_name), _ = item
