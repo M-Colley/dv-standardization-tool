@@ -349,6 +349,43 @@ def keying_check(
     return findings
 
 
+def total_check(df: pd.DataFrame, instruments: Iterable[Instrument] | None = None,
+                min_rows: int = 5) -> list[dict[str, Any]]:
+    """A study's own questionnaire totals that cannot be the standard score.
+
+    ``other formula``: the table also holds the items, and most totals differ from the score of these items by
+    more than 5% of its standard deviation. The study used weights or another formula, or an item runs in the
+    opposite direction. ``impossible values``: whole answers give the scores of the SUS and the SSQ in fixed steps
+    (2.5, 9.54, ...), and most totals lie between these steps. The column holds percentages, averages
+    or another formula."""
+    if instruments is None:
+        instruments = load_instruments()
+    lookup = {normalize_column_name(c): c for c in map(str, df.columns)}
+    findings: list[dict[str, Any]] = []
+    for inst in instruments:
+        for score in inst.scores:
+            column = lookup.get(normalize_column_name(score.dv))
+            if column is None:
+                continue
+            own = pd.to_numeric(df[column], errors="coerce")
+            record = {"instrument": inst.id, "score": score.dv, "column": column}
+            items = _resolve_item_columns(df, inst)
+            if all(i in items for i in score.items):
+                computed = score_frame(df, [inst])[0].get(score.column, pd.Series(np.nan, index=df.index))
+                both = pd.DataFrame({"own": own, "items": computed}).dropna()
+                differs = (both["own"] - both["items"]).abs() > 0.05 * both["items"].std()
+                if len(both) >= min_rows and differs.mean() > 0.5:
+                    findings.append({**record, "problem": "other formula", "n": len(both),
+                                     "own_mean": float(both["own"].mean()), "items_mean": float(both["items"].mean())})
+            if score.aggregate == "sum" and column not in _repeated_columns(df, "item"):  # no average of columns
+                values = own[own.notna() & (own != 0)]
+                between = (values - (values / score.multiplier).round() * score.multiplier).abs() > 0.06
+                if len(values) >= min_rows and between.mean() > 0.5:
+                    findings.append({**record, "problem": "impossible values", "n": len(values),
+                                     "step": score.multiplier, "example": float(values[between].iloc[0])})
+    return findings
+
+
 def choose_coding(
     values: Iterable[pd.Series], codings: tuple[tuple[float, float], ...], label: str = ""
 ) -> tuple[float, float] | None:
@@ -449,4 +486,5 @@ __all__ = [
     "schema_errors",
     "score_frame",
     "score_item_columns",
+    "total_check",
 ]

@@ -99,7 +99,7 @@ The runner recodes three survey exports without a declaration: LimeSurvey answer
 | `unknown_alias_summary.json` | the columns that nothing matched |
 | `run_summary.json` | status and provenance of every source |
 
-`opendv check-data <run folder>` then checks each study's values. It reports summary rows, mixed and short scales, units that do not fit the measure, standardized values, text among numbers, items that run against their key, and means, spreads and correlations that differ from those of the other studies.
+`opendv check-data <run folder>` then checks each study's values. It reports summary rows, mixed and short scales, units that do not fit the measure, standardized values, text among numbers, items that run against their key, questionnaire totals that contradict their items, and means, spreads and correlations that differ from those of the other studies. The checks do not find every error ([detection rates](opendv_corpus.md#how-many-errors-do-the-checks-find)).
 
 ## Reviewing mappings
 

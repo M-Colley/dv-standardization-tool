@@ -59,7 +59,7 @@ opendv analyze --input-dir data/processed/my_run/standardized --output-dir resul
 - names on the batch's never-map list;
 - which instrument scores the analysis will compute.
 
-`check-data` compares the values with the scale of each measure and with the other studies. It finds undeclared scales, wrong units, rows that are not participants and items in the opposite direction ([list](batch_runner.md#outputs)). Look at every finding, and correct the mapping or note why the values are right.
+`check-data` compares the values with the scale of each measure and with the other studies. It looks for undeclared scales, wrong units, rows that are not participants, items in the opposite direction and totals that contradict their items ([list](batch_runner.md#outputs)). Look at every finding, and correct the mapping or note why the values are right.
 
 The batch also writes `meta_view.csv`, which has one row per column with its DV, mapping source and value range, and `unknown_alias_summary.json`, which lists the columns nothing matched.
 

@@ -10,7 +10,8 @@ import pytest
 
 from opendv import data_checks as dc
 from opendv import human_reference as hr
-from opendv.value_labels import find_summary_rows
+from opendv.instruments import load_instruments, total_check
+from opendv.value_labels import answers_near_the_end, find_summary_rows
 
 
 def _answers(rows=24, columns=5, seed=0):
@@ -34,8 +35,25 @@ def test_a_mean_row_above_further_tables_is_found():
     assert [(hit["row"], hit["statistic"]) for hit in find_summary_rows(table)] == [(24, "mean")]
 
 
+def test_a_long_table_can_end_with_a_summary_row():
+    answers = pd.concat([_answers()] * 200, ignore_index=True)
+    table = pd.concat([answers, answers.mean().to_frame().T], ignore_index=True)
+    assert [hit["row"] for hit in find_summary_rows(table)] == [len(answers)]
+    assert find_summary_rows(answers) == []
+
+
+def test_a_summary_block_with_a_count_and_rounded_means_is_found():
+    answers = _answers()
+    block = pd.DataFrame([answers.count(), answers.mean().round(1), answers.median(), answers.std().round(1),
+                          answers.min(), answers.max()])
+    found = find_summary_rows(pd.concat([answers, block], ignore_index=True))
+    assert [hit["row"] for hit in found] == list(range(24, 30))
+    assert [hit["statistic"] for hit in found] == ["count", "mean", "median", "standard deviation", "minimum", "maximum"]
+
+
 @pytest.mark.parametrize("table", [
     _answers(),
+    pd.concat([_answers(), pd.DataFrame([[0.0] * 5, [20.0] * 5], columns=[f"q{i}" for i in range(5)])]),  # participants
     pd.DataFrame({"a": [1.0] * 5 + [2.5] * 400, "b": [3.0] * 5 + [7.5] * 400}),  # a log that stays constant
     pd.DataFrame(np.random.default_rng(1).normal([107, 0.77], [0.01, 0.001], (300, 2))),  # small spread
     pd.DataFrame({"a": [1, 2]}),
@@ -71,6 +89,67 @@ def test_answers_that_end_at_a_shorter_scale_are_found():
         assert dc.short_scales(pd.DataFrame([rating("aesthetics_rating", highest, n)])) == []
 
 
+def _column(dv, values, file="a.csv", alias="x"):
+    """The row of meta_view.csv for one column."""
+    values = pd.Series(values, dtype=float)
+    n_highest, n_near_highest = answers_near_the_end(values)
+    return {"source_id": "s", "dataset_id": file, "canonical_dv": dv, "original_alias": alias, "n": values.count(),
+            "min": values.min(), "max": values.max(), "mean": values.mean(), "sd": values.std(),
+            "n_highest": n_highest, "n_near_highest": n_near_highest}
+
+
+def test_answers_near_the_end_counts_the_three_highest_values():
+    assert answers_near_the_end(pd.Series([1, 2, 3, 3, 3, 4, 5, 5, None])) == (2, 3)
+    assert answers_near_the_end(pd.Series([1, 2, 2])) == (None, None)
+
+
+def test_a_scale_that_ends_where_many_participants_answered_is_found():
+    # Nobody chose 5 of 1 to 5, but ten participants chose 4. On a scale to 7 some would have gone on.
+    assert dc.short_scales(pd.DataFrame([_column("aesthetics_rating", [1, 2, 3, 4] * 10)]))
+    assert not dc.short_scales(pd.DataFrame([_column("aesthetics_rating", [1, 1, 2, 2, 2, 3, 3, 3, 3, 4] * 2)]))
+    # A total on 0 to 20 stays far below 100.
+    assert dc.short_scales(pd.DataFrame([_column("TLX_SCORE", np.linspace(2, 18.5, 40))]))
+    # The items of one questionnaire share their scale: nobody was frustrated, but mental demand reaches 20.
+    items = [_column("frustration", [1, 2, 3, 4] * 10), _column("mental_demand", [5, 12, 18, 20] * 10)]
+    assert dc.short_scales(pd.DataFrame(items)) == []
+
+
+def test_a_file_that_stops_at_the_end_of_a_shorter_scale_is_found():
+    long, short = _column("trust_rating", [2, 4, 5, 6, 7] * 8), _column("trust_rating", [1, 2, 3, 4, 5] * 8, "b.csv")
+    found = dc.mixed_scales(pd.DataFrame([long, short]))
+    assert [(hit["where"], "b.csv" in hit["finding"]) for hit in found] == [("trust_rating", True)]
+    few = _column("trust_rating", [1, 2, 2, 3, 3, 3, 4, 4, 5], "b.csv")
+    assert dc.mixed_scales(pd.DataFrame([long, few])) == []
+    # One file per participant: a participant can stay in a part of the scale.
+    participants = [_column("trust_rating", [1, 2, 3, 4, 5] * 8, f"p{i}.csv") for i in range(11)]
+    assert dc.mixed_scales(pd.DataFrame([long, *participants])) == []
+
+
+def _questionnaire(instrument, high, rows=30, seed=3):
+    items = next(i for i in load_instruments() if i.id == instrument).items
+    return pd.DataFrame(np.random.default_rng(seed).integers(0 if high != 5 else 1, high + 1, (rows, len(items))),
+                        columns=list(items)).astype(float)
+
+
+def test_a_total_that_differs_from_its_items_is_found():
+    items = _questionnaire("nasa_tlx_raw", 100)
+    raw = items.mean(axis=1)
+    weighted = items.to_numpy() @ np.array([5, 0, 3, 4, 2, 1]) / 15
+    assert total_check(items.assign(TLX_SCORE=raw.round(1))) == []
+    found = total_check(items.assign(TLX_SCORE=weighted))
+    assert [(hit["score"], hit["problem"]) for hit in found] == [("TLX_SCORE", "other formula")]
+
+
+def test_totals_that_whole_answers_cannot_give_are_found():
+    steps = pd.Series(np.random.default_rng(4).integers(1, 21, 30))
+    assert total_check(pd.DataFrame({"ssq_nausea": steps * 9.54, "usability": steps * 2.5})) == []
+    found = total_check(pd.DataFrame({"ssq_nausea": steps * 100 / 21, "usability": steps * 2.5}))
+    assert [(hit["score"], hit["problem"], hit["step"]) for hit in found] == [("ssq_nausea", "impossible values", 9.54)]
+    # The mean over two conditions lies between the steps, and its columns do not.
+    columns = pd.DataFrame({"usability__item_1": steps * 2.5, "usability__item_2": steps[::-1].to_numpy() * 2.5})
+    assert total_check(columns.assign(usability=columns.mean(axis=1))) == []
+
+
 def test_check_batch_collects_the_findings_of_every_check(tmp_path, monkeypatch):
     folder = tmp_path / "standardized" / "s"
     folder.mkdir(parents=True)
@@ -78,6 +157,11 @@ def test_check_batch_collects_the_findings_of_every_check(tmp_path, monkeypatch)
         "possible_summary_rows": [{"row": 24, "statistic": "mean", "cells": 5, "of": 5}],
         "instrument_keying_warnings": [{"instrument": "nasa_tlx_raw", "item": "performance", "loading": -0.94, "n": 54,
                                         "original_column": "perf"}],
+        "questionnaire_total_warnings": [
+            {"instrument": "nasa_tlx_raw", "score": "TLX_SCORE", "problem": "other formula", "n": 9, "own_mean": 50.0,
+             "items_mean": 45.0},
+            {"instrument": "ssq", "score": "ssq_nausea", "problem": "impossible values", "n": 9, "step": 9.54,
+             "example": 14.29}],
     }), encoding="utf-8")
     _meta([("exp1.csv", 2, 100), ("exp3.csv", 0.5, 10)]).to_csv(tmp_path / "meta_view.csv", index=False)
     measures = pd.DataFrame([["s", "effort", 30, 60, 10.0, 0.0, 0.0, np.nan, 0.0, 0.0, ""]], columns=hr.MEASURE_COLUMNS)
@@ -87,7 +171,8 @@ def test_check_batch_collects_the_findings_of_every_check(tmp_path, monkeypatch)
     monkeypatch.setattr(hr, "batch_tables", lambda *_: (measures, pairs))
     monkeypatch.setattr(hr, "load_reference", lambda: (others, pairs))
     table = dc.check_batch(tmp_path)
-    assert set(table["check"]) == {"summary rows", "item direction", "mixed scales", "unusual values"}
+    assert set(table["check"]) == {"summary rows", "item direction", "questionnaire totals", "mixed scales",
+                                   "unusual values"}
     assert dc.check_batch(tmp_path, ["another"]).empty
     assert dc.main([str(tmp_path)]) == 1
 
@@ -96,7 +181,8 @@ def test_check_batch_collects_the_findings_of_every_check(tmp_path, monkeypatch)
 
 @pytest.mark.parametrize(("header", "unit"), [
     ("min_THW (s)", "s"), ("VisitDuration_ms", "ms"), ("DurationMS", "ms"), ("SelectionTimeSeconds", "s"),
-    ("M1. Headway (m)", "m"), ("time [min]", "min"), ("Error in mm", "mm"),
+    ("M1. Headway (m)", "m"), ("time [min]", "min"), ("Error in mm", "mm"), ("RT.ms", "ms"), ("RT..ms.", "ms"),
+    ("RT-ms", "ms"), ("RtMs", "ms"), ("time/s", "s"),
     ("tasks", None), ("Durations", None), ("programs", None), ("time", None), ("FORMS", None),
 ])
 def test_the_unit_at_the_end_of_a_header_is_read(header, unit):
@@ -122,11 +208,19 @@ def test_a_time_of_more_than_four_hours_is_found():
     assert [hit["finding"] for hit in found] == ["values up to 30357 s, which is more than four hours: 'RT'"]
 
 
+def test_a_time_of_a_few_milliseconds_is_found():
+    fixations = [_timed("fixation_duration", "fixation", highest) for highest in (0.9, 900)]
+    assert [len(dc.units(pd.DataFrame([row]), {})) for row in fixations] == [1, 0]
+
+
 def test_standardized_values_are_found():
     rows = [_timed("brake_reaction_time", "RT z", 2.5) | {"mean": 0.0001, "sd": 1.0004},
             _timed("brake_reaction_time", "RT", 2.5, study="t")]
     found = dc.standardized_values(pd.DataFrame(rows))
     assert [(hit["study"], hit["where"]) for hit in found] == [("s", "brake_reaction_time")]
+    values = np.random.default_rng(5).normal(3, 2, 24)
+    z_scores = _column("trust_rating", (values - values.mean()) / values.std())  # the SD divided by n
+    assert len(dc.standardized_values(pd.DataFrame([z_scores]))) == 1
 
 
 def test_converted_columns_are_read_from_the_quality_reports(tmp_path):

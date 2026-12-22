@@ -25,6 +25,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 from fnmatch import fnmatch
+from math import comb
 from typing import Any
 
 import numpy as np
@@ -300,44 +301,74 @@ def apply_row_exclusions(
     return df.loc[~drop].reset_index(drop=True), report
 
 
-#: Longer tables are logs; people write summary rows below questionnaires.
-_SUMMARY_MAX_ROWS = 1000
+#: Longer tables are sensor logs, and nobody writes summary rows below them by hand.
+_SUMMARY_MAX_ROWS = 50_000
 _SUMMARY_TAIL = 6
+#: Among so many ordinary rows, one may fit as well as a summary row.
+_SUMMARY_CHANCE = 1e-4
+
+
+def _rounding(values: pd.Series) -> np.ndarray:
+    """How far each number can lie from the statistic it rounds: half a unit of its last decimal place.
+
+    Answers are often whole numbers, so a whole number has to equal the statistic."""
+    decimals = values.map(lambda value: len(f"{value:.9f}".rstrip("0").split(".")[1])).to_numpy()
+    return np.where(decimals == 0, 1e-6, 0.501 * 10.0 ** -decimals) + 1e-9 * values.abs().to_numpy()
 
 
 def find_summary_rows(df: pd.DataFrame) -> list[dict[str, Any]]:
-    """Rows at the end of a table whose cells equal the mean, SD or sum of the rows above.
+    """Rows at the end of a table whose cells equal the count, mean, SD or sum of the rows above.
 
-    Notes or further tables can stand below, so the end is where the row's own columns end. A row
-    counts when the same statistic fits at least 60% of its numeric cells and two cells or more,
-    closely for the spread of the column, and when these cells do not just repeat the row above
-    (constant columns of a log)."""
+    Notes or further tables can stand below, so the end is where the row's own columns end. A row counts when the
+    same statistic fits at least 60% of its numeric cells, and when chance would hardly give such a row: the cells
+    lie close to the statistic for the spread of their column, and few cells above hold the same value. Below such
+    a row, a median, minimum or maximum counts too. A participant can have given these answers, so they say
+    nothing on their own. Constant columns and counters are left out."""
     if not _SUMMARY_TAIL < len(df) <= _SUMMARY_MAX_ROWS:
         return []
     numbers = df.apply(pd.to_numeric, errors="coerce").astype(float).replace([np.inf, -np.inf], np.nan)
-    numbers = numbers.loc[:, numbers.notna().sum() >= 5]
+    varies = numbers.diff().iloc[1:-_SUMMARY_TAIL].nunique() > 1
+    numbers = numbers.loc[:, (numbers.notna().sum() >= 5) & varies]
     filled = numbers.notna().to_numpy()
     last = pd.DataFrame(np.where(filled, len(df) - 1 - filled[::-1].argmax(axis=0), np.nan))
     candidates = np.flatnonzero(last.median(axis=1).to_numpy() - np.arange(len(df)) < _SUMMARY_TAIL)
     found: list[dict[str, Any]] = []
     for i in (int(i) for i in candidates if i >= _SUMMARY_TAIL):
         row = numbers.iloc[i]
-        above = numbers.iloc[:i].drop(index=[df.index[hit["row"]] for hit in found])
+        above = numbers.iloc[:found[0]["row"] if found else i]
         usable = row.notna() & (above.notna().sum() >= 4) & (above.std() > 0)
         if usable.sum() < 2:
             continue
         row, above = row[usable], above.loc[:, usable]
-        previous = above.ffill().iloc[-1]
-        for name, value in (("mean", above.mean()), ("standard deviation", above.std()),
-                            ("standard deviation", above.std(ddof=0)), ("sum", above.sum())):
-            hit = (np.isclose(row, value, rtol=1e-3, atol=6e-3) & (abs(row - value) < 0.05 * above.std())
-                   & (row != previous))
-            # Whole numbers on a short scale can equal a mean by chance.
-            telling = hit.sum() >= 4 or (hit & (row % 1 != 0)).sum() >= 2
-            if hit.sum() >= 2 and hit.mean() >= 0.6 and telling:
+        rounding = _rounding(row)
+        same = ((above - row).abs() <= rounding).mean()
+        chance = np.minimum(1, np.maximum(same, 0.8 * rounding / above.std())).to_numpy()  # for a normal distribution
+        statistics = [("mean", above.mean()), ("standard deviation", above.std()),
+                      ("standard deviation", above.std(ddof=0)), ("sum", above.sum()), ("count", above.count())]
+        if found:
+            statistics += [("median", above.median()), ("minimum", above.min()), ("maximum", above.max())]
+        for name, value in statistics:
+            hit = ((row - value).abs() <= rounding).to_numpy()
+            if hit.sum() < 2 or hit.mean() < 0.6:
+                continue
+            if found or comb(len(hit), hit.sum()) * chance[hit].prod() < _SUMMARY_CHANCE:
                 found.append({"row": i, "statistic": name, "cells": int(hit.sum()), "of": int(usable.sum())})
                 break
     return found
+
+
+def answers_near_the_end(values: pd.Series) -> tuple[int | None, int | None]:
+    """How many answers hold the highest value, and how many the most frequent of the three highest values.
+
+    ``opendv check-data`` reads from them whether the answers stop at the end of an undeclared scale."""
+    counts = []
+    for _ in range(3):
+        if values.count() == 0:
+            return None, None
+        highest = values.max()
+        counts.append(int((values == highest).sum()))
+        values = values[values < highest]
+    return counts[0], max(counts)
 
 
 def unit_factor(source_unit: str, target_unit: str) -> float:
@@ -448,6 +479,7 @@ __all__ = [
     "apply_scale_conversions",
     "apply_unit_conversions",
     "apply_value_labels",
+    "answers_near_the_end",
     "find_summary_rows",
     "recode_negative_answer_codes",
     "recode_survey_answer_codes",

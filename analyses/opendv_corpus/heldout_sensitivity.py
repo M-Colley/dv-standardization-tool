@@ -6,7 +6,7 @@ differs. Run it after the corpus batch::
 
     python -m analyses.opendv_corpus.heldout_sensitivity --batch-dir data/processed/corpus88
 
-The relations are computed once per test (about four minutes) and reused from ``--work-dir``.
+The relations are computed once per batch and test (about four minutes) and reused from ``--work-dir``.
 """
 
 from __future__ import annotations
@@ -29,7 +29,8 @@ KEY = ["level", "association", "dv_x", "dv_y"]
 def _corrected_relations(test_dir: Path, batch_dir: Path, work_dir: Path) -> Path:
     """Relations of the test's studies, computed from the corpus batch."""
     target = work_dir / test_dir.name
-    if not (target / "relations_pooled.csv").exists():
+    pooled, batch = target / "relations_pooled.csv", batch_dir / "meta_view.csv"
+    if not pooled.exists() or pooled.stat().st_mtime < batch.stat().st_mtime:
         target.mkdir(parents=True, exist_ok=True)
         manifest = yaml.safe_load((test_dir / "sources_manifest.yaml").read_text(encoding="utf-8"))
         meta_view = pd.read_csv(batch_dir / "meta_view.csv", low_memory=False)

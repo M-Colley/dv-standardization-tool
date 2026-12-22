@@ -14,7 +14,7 @@ Four modules support a person who maps or checks data. They run without the batc
 
 - `opendv/decision_mapping.py` (`opendv suggest`) drafts a mapping for one table.
 - `opendv/mapping_check.py` (`opendv check-mapping`) checks a mapping against the schema.
-- `opendv/data_checks.py` (`opendv check-data`) looks for summary rows, mixed scales, wrong units and unusual values in a batch.
+- `opendv/data_checks.py` (`opendv check-data`) looks for summary rows, undeclared scales, wrong units, contradictory totals and unusual values in a batch.
 - `opendv/human_reference.py` (`opendv reference`) describes a measure, plans a sample and compares a table with the human studies.
 
 ## Package layout and extension points

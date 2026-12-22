@@ -197,7 +197,7 @@ from opendv.http_utils import (
     _read_url_response,
     _write_download_payload,
 )
-from opendv.instruments import keying_check
+from opendv.instruments import keying_check, total_check
 from opendv.item_composition import (
     compose_item_groups,
     is_item_suffixed,
@@ -232,6 +232,7 @@ from opendv.sources.osf import (
     _iter_osf_node_ids,
 )
 from opendv.value_labels import (
+    answers_near_the_end,
     apply_missing_values,
     apply_reverse_keying,
     apply_row_exclusions,
@@ -1297,6 +1298,7 @@ def _summarize_dataset(
         else:
             numeric_series = pd.to_numeric(series, errors="coerce")
         n_valid = int(numeric_series.count())
+        n_highest, n_near_highest = answers_near_the_end(numeric_series)
 
         records.append(
             {
@@ -1317,6 +1319,8 @@ def _summarize_dataset(
                 # Observed range, shown to reviewers next to the DV's canonical range.
                 "min": float(numeric_series.min()) if n_valid else None,
                 "max": float(numeric_series.max()) if n_valid else None,
+                "n_highest": n_highest,
+                "n_near_highest": n_near_highest,
                 # LLM rows are unreviewed suggestions, not high-confidence mappings.
                 "review_flag": (
                     mapping_record.get("mapping_method") == "llm" or base_canonical in unknown_column_set
@@ -1990,6 +1994,8 @@ def _process_dataset(
                 )
             if keying_warnings:
                 quality["instrument_keying_warnings"] = keying_warnings
+            if totals := total_check(standardized_df):
+                quality["questionnaire_total_warnings"] = totals
         quality["dataset_id"] = dataset_id
         quality["standardized_file"] = destination.name
         # Column types and row count let the data-package export describe the
