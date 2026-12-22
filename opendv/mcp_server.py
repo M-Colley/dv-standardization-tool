@@ -182,14 +182,15 @@ def compare_with_human_studies(path: str, participant_column: str,
     """Compare the answers in a local file with human studies: means, spread, retest and between-measure correlations.
 
     For answers that a language model simulated, and for finding mis-scaled or wrongly mapped columns in real data.
-    `mapping` gives raw column names and their measures; without it the schema's column names are used."""
+    `mapping` gives raw column names and their measures, in addition to the names of the schema.
+    `not_compared` lists the columns that no check covers."""
     from opendv.convert_dv import load_input_file
     from opendv.human_reference import compare
 
     table = compare(load_input_file(path), participant_column, mapping)
     flagged = table[table["flag"]].drop(columns="flag").round(3)
     return {"checks": len(table), "measures": sorted(set(table.loc[table["check"] == "spread", "measure"])),
-            "flagged": flagged.to_dict(orient="records")}
+            "flagged": flagged.to_dict(orient="records"), "not_compared": table.attrs["not_compared"]}
 
 
 @server.resource("opendv://measures", mime_type="text/csv")

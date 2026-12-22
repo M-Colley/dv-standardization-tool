@@ -107,6 +107,8 @@ More and more studies let a language model answer questionnaires instead of peop
 opendv reference compare simulated.csv --participant participant_id
 ```
 
+Columns are matched by the names of the schema. `--mapping` takes a study mapping for other names. The command names the columns that it could not compare.
+
 It compares four quantities per measure: the mean, the spread between answers, the correlation between repeated answers of one person, and the correlations with other measures. Each value gets the probability of a human study being at least as far from the typical value. Flags are corrected for the number of checks (false-discovery rate of 5%).
 
 We tested the comparison on human data. Every one of 67 human studies was compared with the others, and it should look normal.

@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import asdict, dataclass
 from functools import lru_cache
@@ -40,6 +41,8 @@ from opendv._paths import SCHEMAS_DIR
 from opendv.analysis import construct_relations as relations
 from opendv.analysis import multi_study_analysis as msa
 from opendv.analysis.contrast_meta_analysis import DEFAULT_DESIGNS_PATH, StudyDesign, load_study_designs
+from opendv.convert_dv import RESERVED_MAPPING_KEYS, load_schema, strip_duplicate_suffix
+from opendv.instruments import item_column_names, load_instruments, normalize_column_name
 
 MEASURES_PATH = SCHEMAS_DIR / "human_reference_measures.csv"
 RELATIONS_PATH = SCHEMAS_DIR / "human_reference_relations.csv"
@@ -380,15 +383,25 @@ def compare_tables(measures: pd.DataFrame, pairs: pd.DataFrame,
 
 
 def compare(df: pd.DataFrame, participant: str, mapping: Mapping[str, str] | None = None) -> pd.DataFrame:
-    """Compare one table with the human studies. Columns are matched to measures by the schema's
-    names or by *mapping* (raw name -> measure); questionnaire totals are scored from their items."""
+    """Compare one table with the human studies. Columns are matched to measures by *mapping*
+    (raw name -> measure) and by the names of the schema; questionnaire totals are scored from their items.
+    ``attrs["not_compared"]`` of the result lists the columns that no check covers."""
     from opendv import standardize
 
     ids = df[participant]
-    frame = msa.add_derived_scale_scores(standardize(df.drop(columns=[participant]), mapping))
+    raw = df.drop(columns=[participant])
+    known = load_schema(str(SCHEMAS_DIR / "standard_dv_mapping.yaml"))["mapping"]
+    named = standardize(raw, {**known, **(mapping or {})})
+    frame = msa.add_derived_scale_scores(named)
     measures = pd.DataFrame(study_measures("new", frame, ids), columns=MEASURE_COLUMNS)
     pairs = pd.DataFrame(study_relations("new", frame, ids), columns=RELATION_COLUMNS)
-    return compare_tables(measures, pairs)
+    table = compare_tables(measures, pairs)
+    compared = set(table["measure"])
+    items = item_column_names(i for i in load_instruments() if any(score.dv in compared for score in i.scores))
+    table.attrs["not_compared"] = [
+        str(column) for column, name in zip(raw.columns, map(strip_duplicate_suffix, named.columns), strict=True)
+        if name not in compared and normalize_column_name(name) not in items and not str(name).startswith("meta_")]
+    return table
 
 
 # ── Validation on the human studies ──────────────────────────────────────────
@@ -444,6 +457,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("compare", help="compare a table (for example simulated answers) with the human studies")
     p.add_argument("table", type=Path)
     p.add_argument("--participant", required=True, help="column with the participant id")
+    p.add_argument("--mapping", type=Path, help="study mapping (YAML), such as the corrected draft of `opendv suggest`")
     p = sub.add_parser("build", help="write the reference tables from a standardized corpus")
     p.add_argument("--input-dir", type=Path, required=True)
     p.add_argument("--relations", type=Path, required=True, help="relations_by_study.csv of construct_relations")
@@ -455,7 +469,15 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "compare":
         from opendv.data_loaders import load_input_file
 
-        print(compare(load_input_file(str(args.table)), args.participant).round(3).to_string(index=False))
+        study = load_schema(str(args.mapping)) if args.mapping else {"mapping": None, "schema": {}}
+        if options := sorted(RESERVED_MAPPING_KEYS & set(study["schema"])):
+            print(f"Only the names in {args.mapping} are used. `opendv batch` also applies: {', '.join(options)}.",
+                  file=sys.stderr)
+        table = compare(load_input_file(str(args.table)), args.participant, study["mapping"])
+        print(table.round(3).to_string(index=False))
+        if missed := table.attrs["not_compared"]:
+            print(f"Not compared: {', '.join(missed)}. The name matches no measure, or the measure has too few "
+                  "participants or human studies.", file=sys.stderr)
     else:
         measures, pairs = build(args.input_dir, args.relations)
         measures.round(4).to_csv(MEASURES_PATH, index=False, lineterminator="\n")

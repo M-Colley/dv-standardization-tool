@@ -16,6 +16,7 @@ This version corrects errors in the analysis, checks the data of the corpus, and
 - **Columns that the mapping leaves open are no longer read by their names.** A 27-item sickness questionnaire had been scored as the 16-item one.
 - **Scores of wide tables use all conditions.** The scoring had read only the first of several conditions that stand side by side. SUS changes in two studies.
 - **The catalog workflow converts scales before it pools.** The forest plot shows the weights of the random-effects model.
+- **A file with a single column stays one column.** The reader had split its name at the spaces.
 - **The invariance test leaves out a study in which an item never varies.** The NASA-TLX could not be tested before.
 - **22 of the 88 studies needed a correction** of their mapping or data ([list](opendv_corpus.md#errors-that-the-comparison-found)). No decision of the two pre-registered tests changes.
 

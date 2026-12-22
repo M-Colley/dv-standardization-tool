@@ -110,6 +110,21 @@ def test_compare_reads_raw_names_and_scores_questionnaires():
     assert {"usability", "mental_demand"} <= set(hr.compare(frame, "pid")["measure"])
 
 
+def test_compare_names_the_columns_that_it_leaves_out(tmp_path, capsys):
+    rng = np.random.default_rng(6)
+    frame = pd.DataFrame({"pid": np.arange(30), **{f"SUS{i}": rng.integers(1, 6, 30) for i in range(1, 11)},
+                          "effort": rng.integers(0, 21, 30), "How demanding?": rng.integers(0, 21, 30),
+                          "Alter": rng.integers(20, 60, 30)})
+    assert hr.compare(frame, "pid").attrs["not_compared"] == ["How demanding?", "Alter"]
+    table, mapping = tmp_path / "answers.csv", tmp_path / "mapping.yaml"
+    frame.to_csv(table, index=False)
+    mapping.write_text('"How demanding?": mental_demand\nmissing_values: []\n', encoding="utf-8")
+    assert hr.main(["compare", str(table), "--participant", "pid", "--mapping", str(mapping)]) == 0
+    out, err = capsys.readouterr()
+    assert all(measure in out for measure in ("mental_demand", "effort", "usability"))
+    assert "also applies: missing_values" in err and "Not compared: Alter." in err
+
+
 def test_shipped_reference_names_only_schema_measures():
     measures, pairs = hr.load_reference()
     schema = yaml.safe_load((SCHEMAS_DIR / "standard_dv_mapping.yaml").read_text(encoding="utf-8"))

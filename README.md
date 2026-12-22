@@ -48,7 +48,7 @@ opendv check-mapping my_study_mapping.yaml
 ```bash
 opendv reference describe mental_demand
 opendv reference plan mental_demand --difference 2 --design within
-opendv reference compare answers.csv --participant participant_id
+opendv reference compare answers.csv --participant participant_id --mapping my_study_mapping.yaml
 ```
 
 **Combine studies.** A manifest lists the studies, which can be local folders, GitHub, OSF, Zenodo, figshare, 4TU or Dataverse.

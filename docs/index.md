@@ -15,7 +15,7 @@ pip install "opendv-hci[llm,mcp] @ git+https://github.com/M-Colley/dv-standardiz
 ```bash
 opendv suggest answers.csv --yaml > my_study_mapping.yaml      # draft a mapping, then correct it
 opendv check-mapping my_study_mapping.yaml                     # check it against the schema
-opendv reference compare answers.csv --participant participant_id   # compare the data with human studies
+opendv reference compare answers.csv --participant participant_id --mapping my_study_mapping.yaml
 opendv reference plan mental_demand --difference 2             # plan the sample of a new study
 ```
 
