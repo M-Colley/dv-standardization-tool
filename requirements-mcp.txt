@@ -1,0 +1,2 @@
+# Model Context Protocol server for LLM agents (`opendv mcp`).
+mcp>=2.4.0

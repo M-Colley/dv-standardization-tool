@@ -56,9 +56,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-
-from opendv.analysis.contrast_meta_analysis import load_study_designs  # noqa: E402
 from opendv import instruments as instruments_registry  # noqa: E402
+from opendv.analysis.contrast_meta_analysis import load_study_designs  # noqa: E402
 
 logger = logging.getLogger(__name__)
 

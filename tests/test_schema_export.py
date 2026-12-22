@@ -40,7 +40,7 @@ def test_export_has_one_record_per_dv():
 
 def test_v34_dvs_are_present_with_ranges_and_instrument_aliases():
     dvs = {d["id"]: d for d in _schema()["dvs"]}
-    assert V34_NEW <= set(dvs)
+    assert set(dvs) >= V34_NEW
     assert sum(1 for d in dvs if d.startswith("pxi_")) == 11
     assert sum(1 for d in dvs if d.startswith("geq_")) == 7
     assert sum(1 for d in dvs if d.startswith("imi_")) == 6

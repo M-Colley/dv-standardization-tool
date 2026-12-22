@@ -390,11 +390,11 @@ class PipelineCacheTests(unittest.TestCase):
         release_mock.assert_called_once()
 
     def test_release_torch_memory_is_no_op_without_torch(self):
-        from scripts import llm_utils
-
         # When torch is not importable the helper must swallow the ImportError
         # silently — it is a best-effort cleanup, not a hard requirement.
         import builtins
+
+        from scripts import llm_utils
         original_import = builtins.__import__
 
         def _raising_import(name, *args, **kwargs):

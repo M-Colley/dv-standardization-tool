@@ -8,33 +8,34 @@ detection, and instrument recognition to automatically classify DVs.
 
 import logging
 import re
-import yaml
 from functools import lru_cache
 from pathlib import Path
-from typing import List, Optional, Tuple, Dict
+
+import yaml
+
 from opendv._paths import SCHEMAS_DIR
 
 logger = logging.getLogger(__name__)
 try:
     from opendv.measurement_types import (
-        MeasurementMeta,
-        MeasurementCategory,
-        ScaleType,
-        Direction,
         CATEGORY_SCALE_TYPES,
+        Direction,
+        MeasurementCategory,
+        MeasurementMeta,
+        ScaleType,
     )
 except ImportError:
     from measurement_types import (
-        MeasurementMeta,
-        MeasurementCategory,
-        ScaleType,
-        Direction,
         CATEGORY_SCALE_TYPES,
+        Direction,
+        MeasurementCategory,
+        MeasurementMeta,
+        ScaleType,
     )
 
 
 @lru_cache(maxsize=8)
-def _load_inference_rules_cached(rules_path: str) -> Dict:
+def _load_inference_rules_cached(rules_path: str) -> dict:
     """Parse an inference-rules YAML once and memoize it.
 
     Memoized because callers (e.g. ``convert_dv.standardize_with_metadata``)
@@ -43,7 +44,7 @@ def _load_inference_rules_cached(rules_path: str) -> Dict:
     callers, so sharing a single instance is safe.
     """
     try:
-        with open(rules_path, 'r', encoding='utf-8') as f:
+        with open(rules_path, encoding='utf-8') as f:
             rules = yaml.safe_load(f)
     except yaml.YAMLError as exc:
         raise ValueError(
@@ -59,8 +60,8 @@ def _load_inference_rules_cached(rules_path: str) -> Dict:
 
 
 def load_inference_rules(
-    rules_path: Optional[str] = None
-) -> Dict:
+    rules_path: str | None = None
+) -> dict:
     """
     Load inference rules from external YAML file.
 
@@ -78,7 +79,7 @@ def load_inference_rules(
     return _load_inference_rules_cached(str(rules_path))
 
 
-def match_unit_marker(unit_marker: str, unit_rules: Dict) -> Optional[Tuple[str, str]]:
+def match_unit_marker(unit_marker: str, unit_rules: dict) -> tuple[str, str] | None:
     """
     Match a unit marker (e.g., from parentheses) to a known unit.
 
@@ -101,8 +102,8 @@ def match_unit_marker(unit_marker: str, unit_rules: Dict) -> Optional[Tuple[str,
 
 def infer_measurement_type(
     dv_label: str,
-    context: Optional[Dict] = None,
-    rules: Optional[Dict] = None
+    context: dict | None = None,
+    rules: dict | None = None
 ) -> MeasurementMeta:
     """
     Infer measurement category and unit from a DV label.
@@ -229,10 +230,10 @@ def infer_measurement_type(
 
 
 def batch_infer(
-    dv_labels: List[str],
+    dv_labels: list[str],
     confidence_threshold: float = 0.7,
-    rules: Optional[Dict] = None
-) -> List[Tuple[str, MeasurementMeta, bool]]:
+    rules: dict | None = None
+) -> list[tuple[str, MeasurementMeta, bool]]:
     """
     Batch inference with confidence filtering.
 
@@ -261,8 +262,8 @@ def validate_inference(
     dv_label: str,
     expected_category: str,
     expected_unit: str,
-    rules: Optional[Dict] = None
-) -> Tuple[bool, str]:
+    rules: dict | None = None
+) -> tuple[bool, str]:
     """
     Validate inference against expected values (for testing).
 
@@ -289,7 +290,7 @@ def validate_inference(
 
 
 @lru_cache(maxsize=8)
-def _load_schema_measurements(schema_path: str) -> Dict[str, Dict]:
+def _load_schema_measurements(schema_path: str) -> dict[str, dict]:
     """Return a ``{dv_id: measurement_dict}`` index from a DV schema YAML.
 
     Memoized: the metadata path looks this up once per column, so without
@@ -297,7 +298,7 @@ def _load_schema_measurements(schema_path: str) -> Dict[str, Dict]:
     column. The returned mapping is read-only for all callers.
     """
     try:
-        with open(schema_path, 'r', encoding='utf-8') as f:
+        with open(schema_path, encoding='utf-8') as f:
             schema = yaml.safe_load(f)
     except (yaml.YAMLError, OSError):
         return {}
@@ -305,7 +306,7 @@ def _load_schema_measurements(schema_path: str) -> Dict[str, Dict]:
     if not isinstance(schema, dict):
         return {}
 
-    measurements: Dict[str, Dict] = {}
+    measurements: dict[str, dict] = {}
     for dv in schema.get('dvs', []) or []:
         if not isinstance(dv, dict) or not dv.get('id'):
             continue
@@ -317,8 +318,8 @@ def _load_schema_measurements(schema_path: str) -> Dict[str, Dict]:
 
 def get_measurement_from_schema(
     dv_id: str,
-    schema_path: Optional[str] = None
-) -> Optional[MeasurementMeta]:
+    schema_path: str | None = None
+) -> MeasurementMeta | None:
     """
     Get measurement metadata from the standard schema (ground truth).
 

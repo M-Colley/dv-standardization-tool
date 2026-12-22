@@ -1,0 +1,9 @@
+# In-process backend of the runs before 4.0 (opendv/llm_utils.py) and the dense
+# shortlists. On a CUDA machine install the matching torch wheel first, e.g.
+#   pip install torch --index-url https://download.pytorch.org/whl/cu132
+# (pip then keeps it); otherwise this pulls the CPU build from PyPI.
+torch>=2.16.0
+sentence-transformers>=6.3.0
+transformers>=5.27.1
+accelerate>=1.16.0
+pypdf>=7.4.2

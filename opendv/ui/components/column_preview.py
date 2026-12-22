@@ -5,8 +5,8 @@ Reusable component for visualizing original vs standardized column names
 in the OpenDV-HCI Streamlit interface.
 """
 
-import streamlit as st
 import pandas as pd
+import streamlit as st
 
 
 def build_column_comparison_df(df_raw, df_standardized) -> pd.DataFrame:

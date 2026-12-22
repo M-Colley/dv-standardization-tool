@@ -29,7 +29,6 @@ sys.path.insert(0, str(REPO_ROOT / "analyses"))
 import pandas as pd
 import yaml
 
-
 # ---------------------------------------------------------------------------
 # 1. Fuzzy column matching
 # ---------------------------------------------------------------------------
@@ -37,7 +36,7 @@ import yaml
 class TestFuzzyColumnMatching(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from convert_dv import load_schema, _normalize_colname
+        from convert_dv import _normalize_colname, load_schema
         schema = load_schema(str(REPO_ROOT / "schemas" / "standard_dv_mapping.yaml"))
         mapping = schema["mapping"]
         cls.alias_lookup = {_normalize_colname(k): v for k, v in mapping.items()}
@@ -227,7 +226,7 @@ class TestFileFormatLoading(unittest.TestCase):
         self.assertListEqual(sorted(result.columns.tolist()), ["mental_demand", "trust_rating"])
 
     def test_unsupported_extension_raises_with_list(self):
-        from convert_dv import load_input_file, _FORMAT_REGISTRY
+        from convert_dv import load_input_file
         with tempfile.NamedTemporaryFile(suffix=".xyz", delete=False) as f:
             p = f.name
         with self.assertRaises(ValueError) as ctx:
@@ -302,13 +301,13 @@ class TestDatasetTypeProfiles(unittest.TestCase):
         self.assertEqual(classify_dataset_type("detections.csv", cols), "object_detection")
 
     def test_sensor_stream_via_markers(self):
-        from batch_profiles import classify_dataset_type, DATASET_TYPE_SENSOR
+        from batch_profiles import DATASET_TYPE_SENSOR, classify_dataset_type
         cols = ["gazeforward", "gazeorigin", "leftpupildiameterinmm", "rightirisdiameterinmm",
                 "arduinodata1", "pixelx", "timestamp", "extra1", "extra2", "extra3"]
         self.assertEqual(classify_dataset_type("eye_tracking.csv", cols), DATASET_TYPE_SENSOR)
 
     def test_results_table_fallback(self):
-        from batch_profiles import classify_dataset_type, DATASET_TYPE_RESULTS
+        from batch_profiles import DATASET_TYPE_RESULTS, classify_dataset_type
         cols = ["participant_id", "trust_rating", "mental_demand", "usability"]
         self.assertEqual(classify_dataset_type("results.csv", cols), DATASET_TYPE_RESULTS)
 
@@ -328,7 +327,7 @@ class TestDatasetTypeProfiles(unittest.TestCase):
 
     def test_string_path_accepted(self):
         """classify_dataset_type should accept both str and Path for the file argument."""
-        from batch_profiles import classify_dataset_type, DATASET_TYPE_RESULTS
+        from batch_profiles import DATASET_TYPE_RESULTS, classify_dataset_type
         cols = ["trust_rating", "mental_demand"]
         # str path
         result_str = classify_dataset_type("results.csv", cols)
@@ -1081,8 +1080,8 @@ class TestIRTRescalingWarnings(unittest.TestCase):
     """Test ordinal rescaling / IRT linking warnings."""
 
     def test_warns_on_likert_rescaling(self):
-        from multi_study_analysis import check_ordinal_rescaling_warnings
         import numpy as np
+        from multi_study_analysis import check_ordinal_rescaling_warnings
 
         # Study A has a 1-7 scale for trust_rating (canonical is 1-5)
         rng = np.random.default_rng(42)
@@ -1096,8 +1095,8 @@ class TestIRTRescalingWarnings(unittest.TestCase):
         self.assertIn("IRT", warnings_df["warning"].iloc[0])
 
     def test_no_warning_when_in_range(self):
-        from multi_study_analysis import check_ordinal_rescaling_warnings
         import numpy as np
+        from multi_study_analysis import check_ordinal_rescaling_warnings
 
         rng = np.random.default_rng(42)
         studies = {
@@ -1121,8 +1120,8 @@ class TestBootstrapCausalStability(unittest.TestCase):
     """Test bootstrap causal edge stability analysis."""
 
     def test_returns_dataframe(self):
-        from multi_study_analysis import bootstrap_causal_stability
         import numpy as np
+        from multi_study_analysis import bootstrap_causal_stability
 
         rng = np.random.default_rng(42)
         n = 100
@@ -1152,8 +1151,8 @@ class TestPCAlgorithm(unittest.TestCase):
     """Test PC algorithm causal discovery."""
 
     def test_discovers_skeleton(self):
-        from multi_study_analysis import discover_causal_structure_pc
         import numpy as np
+        from multi_study_analysis import discover_causal_structure_pc
 
         rng = np.random.default_rng(42)
         n = 200
@@ -1187,8 +1186,9 @@ class TestSurveyParsers(unittest.TestCase):
     """Test Qualtrics, LimeSurvey, and REDCap parsers."""
 
     def test_qualtrics_parser_3_header_rows(self):
-        from survey_parsers import QualtricsParser
         import tempfile
+
+        from survey_parsers import QualtricsParser
 
         # Simulate a Qualtrics CSV with 3 header rows
         content = (
@@ -1209,8 +1209,9 @@ class TestSurveyParsers(unittest.TestCase):
         self.assertTrue(any("satisfied" in str(c).lower() for c in df.columns))
 
     def test_redcap_parser_checkbox_detection(self):
-        from survey_parsers import REDCapParser
         import tempfile
+
+        from survey_parsers import REDCapParser
 
         content = (
             "record_id,age,nasa_mental_demand,comfort___1,comfort___2,comfort___3\n"
@@ -1227,8 +1228,9 @@ class TestSurveyParsers(unittest.TestCase):
         self.assertIn("record_id", df.columns)
 
     def test_detect_and_parse_raises_on_unknown(self):
-        from survey_parsers import detect_and_parse
         import tempfile
+
+        from survey_parsers import detect_and_parse
 
         # Plain CSV (not a survey platform export) should raise ValueError
         content = "id,score\n1,4\n2,5\n"
@@ -1240,8 +1242,9 @@ class TestSurveyParsers(unittest.TestCase):
             detect_and_parse(path)
 
     def test_detect_and_parse_with_hint(self):
-        from survey_parsers import detect_and_parse
         import tempfile
+
+        from survey_parsers import detect_and_parse
 
         # REDCap-style CSV with format hint
         content = "record_id,age,nasa_mental_demand\n1,25,15\n2,30,18\n"

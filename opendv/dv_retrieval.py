@@ -29,8 +29,8 @@ import yaml
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import linear_kernel
 
-from opendv.llm_plausibility import name_tokens, normalize_name
 from opendv._paths import SCHEMAS_DIR
+from opendv.llm_plausibility import name_tokens, normalize_name
 
 SCHEMAS_DIR = SCHEMAS_DIR
 DEFAULT_DV_SCHEMA_PATH = SCHEMAS_DIR / "standard_dv_mapping.yaml"

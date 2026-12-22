@@ -6,8 +6,8 @@ in the DV Standardization Tool.
 """
 
 import matplotlib.pyplot as plt
-import seaborn as sns
 import pandas as pd
+import seaborn as sns
 
 
 def plot_column_comparison(original_df, standardized_df):

@@ -233,7 +233,7 @@ class EncodingTests(unittest.TestCase):
     def test_utf8_cut_at_the_sample_boundary_stays_utf8(self):
         # The 32 KB sample ends inside the two-byte "ü"; the file is valid UTF-8.
         head = b"a,b\n" + b"1,x\n" * ((32767 - 4) // 4)
-        text = head + b"x" * (32767 - len(head)) + "ü,Grüße\n".encode("utf-8")
+        text = head + b"x" * (32767 - len(head)) + "ü,Grüße\n".encode()
         self.assertEqual(codecs.lookup(detect_text_encoding(text)).name, "utf-8")
 
 

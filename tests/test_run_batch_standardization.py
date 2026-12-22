@@ -2,14 +2,13 @@ import contextlib
 import io
 import json
 import os
-import socket
 import stat
-import zipfile
 import tempfile
 import unittest
-from unittest import mock
-from pathlib import Path
+import zipfile
 from email.message import Message
+from pathlib import Path
+from unittest import mock
 
 import httpx
 import pandas as pd
@@ -1732,7 +1731,7 @@ class BatchStandardizationTests(unittest.TestCase):
             self.assertEqual(sources[0]["source_type"], "osf_project")
 
     def test_example_manifest_contains_acm_chi26_supplemental_entry(self):
-        with open(EXAMPLE_MANIFEST_PATH, "r", encoding="utf-8") as f:
+        with open(EXAMPLE_MANIFEST_PATH, encoding="utf-8") as f:
             manifest = yaml.safe_load(f)
         source_ids = [entry["source_id"] for entry in manifest["sources"]]
         self.assertIn("acm_chi26_3790738", source_ids)

@@ -1,17 +1,18 @@
-import yaml
-import sys
 import pathlib
+import sys
+
+import yaml
 
 # Base path for schema files
 base = pathlib.Path("schemas")
 
 # Load clusters
-with open(base / "thematic_clusters.yaml", "r") as f:
+with open(base / "thematic_clusters.yaml") as f:
     clusters = yaml.safe_load(f)["clusters"]
 cluster_ids = {c["id"] for c in clusters}
 
 # Load DVs
-with open(base / "standard_dv_mapping.yaml", "r") as f:
+with open(base / "standard_dv_mapping.yaml") as f:
     dvs = yaml.safe_load(f)["dvs"]
 
 # Validate

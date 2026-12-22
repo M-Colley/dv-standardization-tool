@@ -11,7 +11,6 @@ from scripts.run_catalog_meta_analysis import (
     run_catalog_meta_analysis,
 )
 
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE_CATALOG_PATH = REPO_ROOT / "data" / "raw" / "study_catalog_example.csv"
 

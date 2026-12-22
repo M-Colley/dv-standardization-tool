@@ -23,7 +23,7 @@ import io
 import logging
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import pandas as pd
 
@@ -36,7 +36,6 @@ from opendv.survey_parser_base import (
     _detect_delimiter,
     _detect_encoding,
     _ensure_unique_columns,
-    _read_file_bytes,
     _slugify,
 )
 
@@ -230,9 +229,9 @@ class LimeSurveyParser(SurveyParser):
         self,
         file_path: str | Path,
         *,
-        structure_file: Optional[str | Path] = None,
+        structure_file: str | Path | None = None,
         expand_multichoice: bool = True,
-        delimiter_hint: Optional[str] = None,
+        delimiter_hint: str | None = None,
     ) -> pd.DataFrame:
         """Parse a LimeSurvey export.
 
@@ -482,7 +481,7 @@ class REDCapParser(SurveyParser):
         self,
         file_path: str | Path,
         *,
-        data_dictionary: Optional[str | Path] = None,
+        data_dictionary: str | Path | None = None,
         collapse_checkboxes: bool = True,
         strip_instrument_prefix: bool = False,
     ) -> pd.DataFrame:
@@ -805,7 +804,7 @@ def _sniff_limesurvey(file_path: Path) -> bool:
 def detect_and_parse(
     file_path: str | Path,
     *,
-    format_hint: Optional[str] = None,
+    format_hint: str | None = None,
     **kwargs: Any,
 ) -> pd.DataFrame:
     """Auto-detect the survey platform format and parse the file.

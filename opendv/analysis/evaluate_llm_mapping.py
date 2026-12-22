@@ -51,7 +51,7 @@ import os
 import sys
 import time
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -60,9 +60,10 @@ import numpy as np
 import pandas as pd
 from scipy.stats import binomtest
 
-
 from opendv import llm_utils  # noqa: E402
+from opendv._paths import SCHEMAS_DIR
 from opendv.batch_profiles import classify_dataset_type, llm_eligible_dataset_types  # noqa: E402
+from opendv.data_loaders import table_options_for  # noqa: E402
 from opendv.dv_retrieval import (  # noqa: E402
     DEFAULT_DV_SCHEMA_PATH,
     N_DENSE_EXTRA,
@@ -74,16 +75,6 @@ from opendv.dv_retrieval import (  # noqa: E402
     reciprocal_rank_fusion,
     without_zero_scores,
 )
-from opendv.value_labels import (  # noqa: E402
-    apply_missing_values,
-    apply_reverse_keying,
-    apply_row_exclusions,
-    apply_scale_conversions,
-    apply_unit_conversions,
-    apply_value_labels,
-    recode_negative_answer_codes,
-    recode_survey_answer_codes,
-)
 from opendv.llm_coordinator import _select_llm_candidate_shortlist  # noqa: E402
 from opendv.llm_plausibility import (  # noqa: E402
     check_llm_suggestion,
@@ -93,7 +84,6 @@ from opendv.llm_plausibility import (  # noqa: E402
     normalize_name,
     profile_columns,
 )
-from opendv.data_loaders import table_options_for  # noqa: E402
 from opendv.run_batch_standardization import (  # noqa: E402
     NEVER_MAP_NORMALIZED_COLUMNS,
     SchemaFamilies,
@@ -105,7 +95,16 @@ from opendv.run_batch_standardization import (  # noqa: E402
     discover_source_files,
     load_manifest,
 )
-from opendv._paths import SCHEMAS_DIR
+from opendv.value_labels import (  # noqa: E402
+    apply_missing_values,
+    apply_reverse_keying,
+    apply_row_exclusions,
+    apply_scale_conversions,
+    apply_unit_conversions,
+    apply_value_labels,
+    recode_negative_answer_codes,
+    recode_survey_answer_codes,
+)
 
 logger = logging.getLogger("evaluate_llm_mapping")
 MIN_ATTEMPT_SCORE = 65.0  # same gate as llm_coordinator._augment_mapping_with_llm_deductions
@@ -706,7 +705,7 @@ def main() -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     items.to_csv(output_dir / "llm_mapping_evaluation_items.csv", index=False)
     summary = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "models": models,
         "model_placement": model_placement(models),
         "cuda_peak_memory_gb": cuda_peak_memory_gb(),

@@ -12,12 +12,13 @@ import json
 import logging
 import os
 import re
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from functools import lru_cache
 from itertools import combinations
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any
 
 import lingam
 import matplotlib.pyplot as plt
@@ -28,15 +29,13 @@ import yaml
 from scipy import stats
 from sklearn.decomposition import PCA
 
-
-
 from opendv import instruments as instruments_registry  # noqa: E402
+from opendv._paths import SCHEMAS_DIR
 from opendv.batch_reporting import categorize_mapping_source  # noqa: E402
 from opendv.convert_dv import strip_duplicate_suffix as _strip_dup_suffix  # noqa: E402
 from opendv.data_loaders import PICKLE_SUFFIXES as _PICKLE_SUFFIXES  # noqa: E402
 from opendv.data_loaders import PickleRefusedError, pickle_refusal_message  # noqa: E402
 from opendv.item_composition import is_item_suffixed, strip_item_suffix  # noqa: E402
-from opendv._paths import SCHEMAS_DIR
 
 # libyaml's C parser is ~7x faster on the 2k-line DV schema and yields
 # identical objects; fall back to the pure-Python loader when unavailable.
@@ -45,7 +44,7 @@ _YAML_SAFE_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 @lru_cache(maxsize=16)
 def _read_yaml_cached(path_str: str, mtime_ns: int) -> Any:
-    with open(path_str, "r", encoding="utf-8") as f:
+    with open(path_str, encoding="utf-8") as f:
         return yaml.load(f, Loader=_YAML_SAFE_LOADER)
 
 
@@ -124,7 +123,7 @@ _MAPPING_SOURCE_PRIORITY = {
 _categorize_mapping_source = categorize_mapping_source
 
 
-def load_mapping_provenance(meta_view_path: Path) -> Dict[tuple, str]:
+def load_mapping_provenance(meta_view_path: Path) -> dict[tuple, str]:
     """Build a ``{(source_id, canonical_dv): category}`` index from meta_view.csv.
 
     ``meta_view.csv`` is emitted by ``scripts/run_batch_standardization.py``
@@ -200,7 +199,7 @@ LLM_COLUMN_MODES = ("keep", "prefer_curated", "exclude")
 
 # (source_id, dataset_id) -> one (canonical_dv, item_of, category) per column of
 # the standardized table, in column order.
-ColumnProvenance = Dict[tuple, List[tuple]]
+ColumnProvenance = dict[tuple, list[tuple]]
 
 
 def _most_cautious(categories: Iterable[str]) -> str:
@@ -254,7 +253,7 @@ def _column_base(column: str) -> str:
     return strip_item_suffix(column) if is_item_suffixed(column) else _strip_dup_suffix(column)
 
 
-def _file_column_categories(columns: Iterable[Any], entries: List[tuple]) -> Dict[str, str]:
+def _file_column_categories(columns: Iterable[Any], entries: list[tuple]) -> dict[str, str]:
     """Mapping category of every column of one standardized table.
 
     ``entries`` are the table's :func:`load_column_provenance` entries. They
@@ -277,11 +276,11 @@ def _file_column_categories(columns: Iterable[Any], entries: List[tuple]) -> Dic
             "meta_view rows do not match the columns of a table (%d rows, %d columns); "
             "matching them by canonical name", len(entries), len(names),
         )
-        by_base: Dict[str, List[str]] = {}
+        by_base: dict[str, list[str]] = {}
         for canonical, _item_of, category in entries:
             by_base.setdefault(canonical, []).append(category)
         categories = {name: _most_cautious(by_base.get(base, [])) for name, base in zip(names, bases, strict=True)}
-    item_categories: Dict[str, List[str]] = {}
+    item_categories: dict[str, list[str]] = {}
     for _canonical, item_of, category in entries:
         if item_of:
             item_categories.setdefault(item_of, []).append(category)
@@ -303,8 +302,8 @@ def _analysis_dv_key(column: Any, derived_items: frozenset[str]) -> str | None:
 
 
 def _llm_columns_to_drop(
-    tables: List[Dict[str, str]], mode: str, derived_items: frozenset[str]
-) -> List[set[str]]:
+    tables: list[dict[str, str]], mode: str, derived_items: frozenset[str]
+) -> list[set[str]]:
     """Per table of one study (its column categories), the LLM-mapped DV
     columns ``mode`` leaves out (see ``llm_columns`` of :func:`load_studies`)."""
     if mode == "keep":
@@ -325,7 +324,7 @@ def _llm_columns_to_drop(
     return [{name for name in names if key[name] in curated} for names, key in zip(llm, keys, strict=True)]
 
 
-def reclaim_freed_names(columns: Iterable[Any], removed: Iterable[Any]) -> Dict[str, str]:
+def reclaim_freed_names(columns: Iterable[Any], removed: Iterable[Any]) -> dict[str, str]:
     """``{column: new name}``: each bare name a removed column held goes to
     the first remaining column of the same DV in the table.
 
@@ -349,7 +348,7 @@ def reclaim_freed_names(columns: Iterable[Any], removed: Iterable[Any]) -> Dict[
     freed = {
         str(c) for c in removed if not is_item_suffixed(str(c)) and _strip_dup_suffix(str(c)) == str(c)
     } - set(remaining)
-    renames: Dict[str, str] = {}
+    renames: dict[str, str] = {}
     for name in remaining:
         if is_item_suffixed(name):
             continue
@@ -367,10 +366,10 @@ class StudyFrames(dict):
     LLM-mapped columns left out, one dict per table and column.
     """
 
-    def __init__(self, *args: Any, column_provenance: Dict[str, Dict[str, str]] | None = None, **kwargs: Any):
+    def __init__(self, *args: Any, column_provenance: dict[str, dict[str, str]] | None = None, **kwargs: Any):
         super().__init__(*args, **kwargs)
         self.column_provenance = column_provenance
-        self.set_aside: List[Dict[str, str]] = []
+        self.set_aside: list[dict[str, str]] = []
 
 
 class CanonicalFrames(dict):
@@ -380,10 +379,10 @@ class CanonicalFrames(dict):
 
     def __init__(self, *args: Any, **kwargs: Any):
         super().__init__(*args, **kwargs)
-        self.mapping_sources: Dict[tuple, str] = {}
+        self.mapping_sources: dict[tuple, str] = {}
 
 
-def _study_column_provenance(studies: Any, study: str) -> Dict[str, str] | None:
+def _study_column_provenance(studies: Any, study: str) -> dict[str, str] | None:
     provenance = getattr(studies, "column_provenance", None)
     if provenance is None:
         return None
@@ -410,7 +409,7 @@ _SCALE_RANGE_PATTERNS = [
     re.compile(r"\d+-point\s*\((\-?\+?\d+(?:\.\d+)?)\s+to\s+(\+?\-?\d+(?:\.\d+)?)\)"),
 ]
 
-_KNOWN_UNIT_RANGES: Dict[str, tuple[float, float]] = {
+_KNOWN_UNIT_RANGES: dict[str, tuple[float, float]] = {
     "proportion": (0.0, 1.0),
     "percentage": (0.0, 100.0),
     "5-point": (1.0, 5.0),
@@ -437,12 +436,12 @@ def _normalize_colname(name: str) -> str:
     return "".join(ch for ch in name.lower() if ch.isalnum())
 
 
-def _column_lookup(df: pd.DataFrame) -> Dict[str, str]:
+def _column_lookup(df: pd.DataFrame) -> dict[str, str]:
     return {_normalize_colname(col): col for col in df.columns}
 
 
 @lru_cache(maxsize=4)
-def _load_standard_dv_lookup(schema_path: str = str(DEFAULT_DV_SCHEMA_PATH)) -> Dict[str, str]:
+def _load_standard_dv_lookup(schema_path: str = str(DEFAULT_DV_SCHEMA_PATH)) -> dict[str, str]:
     path = Path(schema_path)
     if not path.is_file():
         return {}
@@ -452,7 +451,7 @@ def _load_standard_dv_lookup(schema_path: str = str(DEFAULT_DV_SCHEMA_PATH)) -> 
     except OSError:
         return {}
 
-    lookup: Dict[str, str] = {}
+    lookup: dict[str, str] = {}
     for entry in data.get("dvs", []):
         if not isinstance(entry, dict):
             continue
@@ -472,7 +471,7 @@ def _load_standard_dv_lookup(schema_path: str = str(DEFAULT_DV_SCHEMA_PATH)) -> 
 @lru_cache(maxsize=4)
 def _load_dv_measurement_metadata(
     schema_path: str = str(DEFAULT_DV_SCHEMA_PATH),
-) -> Dict[str, dict]:
+) -> dict[str, dict]:
     """Return measurement metadata per canonical DV id.
 
     Each value dict has keys: primary_unit, scale_type, direction, cluster,
@@ -487,7 +486,7 @@ def _load_dv_measurement_metadata(
     except OSError:
         return {}
 
-    meta: Dict[str, dict] = {}
+    meta: dict[str, dict] = {}
     for entry in data.get("dvs", []):
         if not isinstance(entry, dict):
             continue
@@ -638,7 +637,7 @@ def _rescale_to_canonical(
 
 # ── Derived scale scores ────────────────────────────────────────────────────
 
-def _resolve_series(df: pd.DataFrame, candidates: Iterable[str]) -> Optional[pd.Series]:
+def _resolve_series(df: pd.DataFrame, candidates: Iterable[str]) -> pd.Series | None:
     lookup = _column_lookup(df)
     for cand in candidates:
         col = lookup.get(_normalize_colname(cand))
@@ -766,7 +765,7 @@ def load_studies(
     max_workers: int | None = None,
     column_provenance: ColumnProvenance | None = None,
     llm_columns: str = "prefer_curated",
-) -> "StudyFrames":
+) -> StudyFrames:
     """Load studies, combining all files that share the same subdirectory.
 
     Directory layout
@@ -835,12 +834,12 @@ def load_studies(
 
 def load_study_variants(
     input_dir: Path,
-    variants: Dict[str, Dict[str, Any]],
+    variants: dict[str, dict[str, Any]],
     *,
     skip_files_without_dvs: bool = False,
     max_workers: int | None = None,
     column_provenance: ColumnProvenance | None = None,
-) -> Dict[str, "StudyFrames"]:
+) -> dict[str, StudyFrames]:
     """:func:`load_studies` for several settings, reading every file once.
 
     ``variants`` maps a name to the keyword arguments ``repeated_measures_studies``
@@ -891,7 +890,7 @@ def load_study_variants(
 
     # Group files by their immediate parent directory relative to input_dir.
     # Files sitting directly in input_dir are treated as separate studies.
-    groups: Dict[str, List[Path]] = {}
+    groups: dict[str, list[Path]] = {}
     for path in files:
         rel_parent = path.parent.relative_to(input_dir)
         key = path.stem if str(rel_parent) == "." else str(rel_parent)
@@ -1042,8 +1041,8 @@ def _assemble_study(
 
 
 def _add_derived_scale_scores_with_provenance(
-    df: pd.DataFrame, column_categories: Dict[str, str]
-) -> tuple[pd.DataFrame, Dict[str, str]]:
+    df: pd.DataFrame, column_categories: dict[str, str]
+) -> tuple[pd.DataFrame, dict[str, str]]:
     """:func:`add_derived_scale_scores`, plus the category of every score it
     wrote: the most cautious category of the columns it was computed from."""
     instruments = instruments_registry.load_instruments(INSTRUMENTS_PATH)
@@ -1121,8 +1120,8 @@ def _canonical_series_priority(series: pd.Series, raw_name: str, canonical_name:
 
 def _canonical_numeric_frame(
     df: pd.DataFrame,
-    column_provenance: Dict[str, str] | None = None,
-    sources: Dict[str, str] | None = None,
+    column_provenance: dict[str, str] | None = None,
+    sources: dict[str, str] | None = None,
 ) -> pd.DataFrame:
     """One numeric column per canonical DV.
 
@@ -1193,14 +1192,14 @@ def _canonical_numeric_frame(
     return pd.DataFrame(ordered, index=df.index)
 
 
-def _canonicalize_studies(studies: Dict[str, pd.DataFrame]) -> CanonicalFrames:
+def _canonicalize_studies(studies: dict[str, pd.DataFrame]) -> CanonicalFrames:
     """Canonical frame of every study. With the column provenance of
     :func:`load_studies`, ``mapping_sources`` holds the category of what
     stands for each study × DV."""
     out = CanonicalFrames()
     for name, df in studies.items():
         provenance = _study_column_provenance(studies, name)
-        sources: Dict[str, str] = {}
+        sources: dict[str, str] = {}
         out[name] = _canonical_numeric_frame(df, provenance, sources)
         if provenance is not None:
             out.mapping_sources.update({(name, dv): category for dv, category in sources.items()})
@@ -1208,9 +1207,9 @@ def _canonicalize_studies(studies: Dict[str, pd.DataFrame]) -> CanonicalFrames:
 
 
 def _resolve_canonical(
-    studies: Dict[str, pd.DataFrame],
-    canonical_studies: Dict[str, pd.DataFrame] | None,
-) -> Dict[str, pd.DataFrame]:
+    studies: dict[str, pd.DataFrame],
+    canonical_studies: dict[str, pd.DataFrame] | None,
+) -> dict[str, pd.DataFrame]:
     """Return precomputed canonical frames, or canonicalize on demand.
 
     Canonicalization scans every column of every study; orchestrators
@@ -1222,26 +1221,26 @@ def _resolve_canonical(
     return _canonicalize_studies(studies)
 
 
-def numeric_dvs(df: pd.DataFrame) -> List[str]:
+def numeric_dvs(df: pd.DataFrame) -> list[str]:
     return list(_canonical_numeric_frame(df).columns)
 
 
-def _study_numeric_dv_sets_from_canonical(studies: Dict[str, pd.DataFrame]) -> Dict[str, set[str]]:
+def _study_numeric_dv_sets_from_canonical(studies: dict[str, pd.DataFrame]) -> dict[str, set[str]]:
     return {name: set(df.columns) for name, df in studies.items()}
 
 
 def study_numeric_dv_sets(
-    studies: Dict[str, pd.DataFrame],
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
-) -> Dict[str, set[str]]:
+    studies: dict[str, pd.DataFrame],
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
+) -> dict[str, set[str]]:
     return _study_numeric_dv_sets_from_canonical(_resolve_canonical(studies, canonical_studies))
 
 
 # ── Overlap analysis ─────────────────────────────────────────────────────────
 
 def compute_overlap(
-    studies: Dict[str, pd.DataFrame],
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
+    studies: dict[str, pd.DataFrame],
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
 ) -> pd.DataFrame:
     dv_sets = _study_numeric_dv_sets_from_canonical(_resolve_canonical(studies, canonical_studies))
     index = list(studies.keys())
@@ -1254,8 +1253,8 @@ def compute_overlap(
 
 
 def compute_dv_presence_matrix(
-    studies: Dict[str, pd.DataFrame],
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
+    studies: dict[str, pd.DataFrame],
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
 ) -> pd.DataFrame:
     dv_sets = _study_numeric_dv_sets_from_canonical(_resolve_canonical(studies, canonical_studies))
     all_dvs = sorted({dv for dvs in dv_sets.values() for dv in dvs})
@@ -1267,8 +1266,8 @@ def compute_dv_presence_matrix(
 
 
 def compute_overlap_details(
-    studies: Dict[str, pd.DataFrame],
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
+    studies: dict[str, pd.DataFrame],
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
 ) -> pd.DataFrame:
     dv_sets = _study_numeric_dv_sets_from_canonical(_resolve_canonical(studies, canonical_studies))
     rows = []
@@ -1293,10 +1292,10 @@ def compute_overlap_details(
 # ── Harmonized summary (with optional scale harmonization) ───────────────────
 
 def harmonized_summary(
-    studies: Dict[str, pd.DataFrame],
+    studies: dict[str, pd.DataFrame],
     harmonize_scales: bool = False,
-    mapping_provenance: Dict[tuple, str] | None = None,
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
+    mapping_provenance: dict[tuple, str] | None = None,
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
 ) -> pd.DataFrame:
     """Mean, SD and size of every study x DV.
 
@@ -2028,8 +2027,8 @@ def studies_needed_for_power(
 # ── Data quality / outlier flagging ─────────────────────────────────────────
 
 def flag_data_quality(
-    studies: Dict[str, pd.DataFrame],
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
+    studies: dict[str, pd.DataFrame],
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
 ) -> pd.DataFrame:
     """Produce a data quality report for each study × DV.
 
@@ -2089,9 +2088,9 @@ def flag_data_quality(
 # ── Non-Gaussianity testing ────────────────────────────────────────────────
 
 def test_non_gaussianity(
-    studies: Dict[str, pd.DataFrame],
+    studies: dict[str, pd.DataFrame],
     min_n: int = 8,
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
 ) -> pd.DataFrame:
     """Shapiro-Wilk normality test per study × DV.
 
@@ -2124,8 +2123,8 @@ def test_non_gaussianity(
 # ── Reverse-coding detection ───────────────────────────────────────────────
 
 def detect_potential_reverse_coding(
-    studies: Dict[str, pd.DataFrame],
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
+    studies: dict[str, pd.DataFrame],
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
 ) -> pd.DataFrame:
     """Flag DVs that might be reverse-coded based on inter-DV correlations.
 
@@ -2174,8 +2173,8 @@ def detect_potential_reverse_coding(
 # ── Overlap statistics ──────────────────────────────────────────────────────
 
 def compute_extended_overlap_stats(
-    studies: Dict[str, pd.DataFrame],
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
+    studies: dict[str, pd.DataFrame],
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
 ) -> dict:
     """Compute Jaccard, Sørensen-Dice, overlap coefficient, and DV frequency table."""
     dv_sets = _study_numeric_dv_sets_from_canonical(_resolve_canonical(studies, canonical_studies))
@@ -2396,9 +2395,9 @@ def subgroup_meta_analysis(
 # ── PCA composite index ─────────────────────────────────────────────────────
 
 def _prepare_composite_matrix(
-    studies: Dict[str, pd.DataFrame],
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
-) -> tuple[pd.DataFrame, List[str]]:
+    studies: dict[str, pd.DataFrame],
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
+) -> tuple[pd.DataFrame, list[str]]:
     canonical_studies = _resolve_canonical(studies, canonical_studies)
     counts = {}
     for df in canonical_studies.values():
@@ -2445,9 +2444,9 @@ def _prepare_composite_matrix(
 
 
 def compute_composite_scores(
-    studies: Dict[str, pd.DataFrame],
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
-) -> tuple[pd.DataFrame, List[str], float]:
+    studies: dict[str, pd.DataFrame],
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
+) -> tuple[pd.DataFrame, list[str], float]:
     """Per-row PC1 scores on within-study z-scored shared DVs.
 
     Returns ``(scores, usable_cols, explained_variance_ratio)`` where
@@ -2463,9 +2462,9 @@ def compute_composite_scores(
 
 
 def build_composite_index(
-    studies: Dict[str, pd.DataFrame],
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
-    scores: tuple[pd.DataFrame, List[str], float] | None = None,
+    studies: dict[str, pd.DataFrame],
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
+    scores: tuple[pd.DataFrame, list[str], float] | None = None,
 ) -> pd.DataFrame:
     z, usable_cols, explained_variance_ratio = scores or compute_composite_scores(studies, canonical_studies)
 
@@ -2524,10 +2523,10 @@ def save_plots(overlap: pd.DataFrame, summary: pd.DataFrame, output_dir: Path) -
 
 
 def save_composite_plot(
-    studies: Dict[str, pd.DataFrame],
+    studies: dict[str, pd.DataFrame],
     output_dir: Path,
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
-    scores: tuple[pd.DataFrame, List[str], float] | None = None,
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
+    scores: tuple[pd.DataFrame, list[str], float] | None = None,
 ) -> None:
     if scores is None:
         try:
@@ -2838,7 +2837,7 @@ _lingam_logger = logging.getLogger(__name__ + ".lingam")
 
 
 def _pool_standardized_shared_dvs(
-    canonical_studies: Dict[str, pd.DataFrame],
+    canonical_studies: dict[str, pd.DataFrame],
     min_shared_studies: int,
     min_rows: int,
 ) -> tuple[pd.DataFrame, list[str]] | None:
@@ -2853,7 +2852,7 @@ def _pool_standardized_shared_dvs(
     qualify. Shared by the LiNGAM, bootstrap and PC passes so they all see
     the same data.
     """
-    dv_counts: Dict[str, int] = {}
+    dv_counts: dict[str, int] = {}
     for df in canonical_studies.values():
         for dv in df.columns:
             dv_counts[dv] = dv_counts.get(dv, 0) + 1
@@ -2905,11 +2904,11 @@ STUDY_COLUMN = "_study"
 
 
 def discover_causal_structure(
-    studies: Dict[str, pd.DataFrame],
+    studies: dict[str, pd.DataFrame],
     min_shared_studies: int = 2,
     min_rows: int = 200,
     refuse_synthetic: bool = False,
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
 ) -> dict | None:
     """Discover causal ordering among shared DVs using DirectLiNGAM.
 
@@ -3123,9 +3122,9 @@ def save_causal_dag_plot(
 # ── IRT linking / ordinal rescaling warnings ─────────────────────────────────
 
 def check_ordinal_rescaling_warnings(
-    studies: Dict[str, pd.DataFrame],
+    studies: dict[str, pd.DataFrame],
     harmonize_scales: bool = True,
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
 ) -> pd.DataFrame:
     """Emit warnings when linear rescaling is applied to ordinal Likert data.
 
@@ -3195,13 +3194,13 @@ def check_ordinal_rescaling_warnings(
 # ── Bootstrap causal edge stability ──────────────────────────────────────────
 
 def bootstrap_causal_stability(
-    studies: Dict[str, pd.DataFrame],
+    studies: dict[str, pd.DataFrame],
     n_bootstrap: int = 100,
     min_shared_studies: int = 2,
     min_rows: int = 30,
     edge_threshold: float = 0.1,
     random_seed: int = 42,
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
     data: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """Assess stability of LiNGAM causal edges via bootstrap resampling.
@@ -3273,11 +3272,11 @@ def bootstrap_causal_stability(
 # ── PC algorithm for Gaussian data ──────────────────────────────────────────
 
 def discover_causal_structure_pc(
-    studies: Dict[str, pd.DataFrame],
+    studies: dict[str, pd.DataFrame],
     alpha: float = 0.05,
     min_shared_studies: int = 2,
     min_rows: int = 30,
-    canonical_studies: Dict[str, pd.DataFrame] | None = None,
+    canonical_studies: dict[str, pd.DataFrame] | None = None,
     data: pd.DataFrame | None = None,
 ) -> dict | None:
     """Constraint-based causal discovery using the PC algorithm skeleton.
@@ -3631,7 +3630,7 @@ def main(argv: list[str] | None = None) -> None:
 
     # Build JSON results dict incrementally
     results_json: dict = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "input_dir": str(input_dir),
         "n_studies": len(studies),
         "studies": sorted(studies.keys()),

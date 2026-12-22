@@ -63,9 +63,8 @@ import pandas as pd
 import yaml
 from scipy import special
 
-
-from opendv.analysis import multi_study_analysis as msa  # noqa: E402
 from opendv._paths import SCHEMAS_DIR
+from opendv.analysis import multi_study_analysis as msa  # noqa: E402
 
 logger = logging.getLogger(__name__)
 

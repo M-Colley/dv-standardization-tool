@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
-import json
 import hashlib
+import json
 import logging
 import os
 import re
@@ -18,13 +18,14 @@ import shutil
 import stat
 import subprocess
 import time
+from collections.abc import Callable
 from concurrent.futures import Future, ProcessPoolExecutor
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any, Callable
+from typing import Any
 from urllib import request
 from urllib.parse import urlparse
 
@@ -32,8 +33,8 @@ import httpx
 import pandas as pd
 import yaml
 from tqdm import tqdm
-from opendv._paths import REPO_ROOT
-from opendv._paths import SCHEMAS_DIR
+
+from opendv._paths import REPO_ROOT, SCHEMAS_DIR
 
 logger = logging.getLogger(__name__)
 
@@ -131,7 +132,21 @@ def _validate_manifest(raw: dict) -> list[str]:
 
 # DATASET_TYPE_* are re-exported for callers that import them from here;
 # dataset-type behaviour itself is driven by schemas/dataset_type_profiles.yaml.
-from opendv.fair_export import frictionless_type
+# archive_utils owns the suffix sets and the recursive zip extraction helpers.
+# We re-export them so existing test imports
+# (e.g. ``from opendv.run_batch_standardization import _extract_zip_files_recursive``)
+# continue to work after the Wave C extraction.
+from opendv.archive_utils import (
+    ARCHIVE_SUFFIXES,
+    DATA_FILE_SUFFIXES,
+    DEFAULT_ARCHIVE_MAX_DEPTH,
+    MAPPING_SUFFIXES,
+    OPT_IN_SUFFIXES,
+    _extract_archives_in_tree,
+    _is_within_directory,
+    _resolve_archive_max_depth,
+    _should_skip_archive_member,
+)
 from opendv.batch_profiles import (  # noqa: F401
     DATASET_TYPE_DETECTION,
     DATASET_TYPE_PROCESS,
@@ -151,7 +166,6 @@ from opendv.batch_profiles import (  # noqa: F401
 )
 from opendv.batch_reporting import build_mapping_debug_summary, build_unknown_alias_summary
 from opendv.convert_dv import (
-    _FORMAT_REGISTRY as _CDV_FORMAT_REGISTRY,
     build_original_column_lookup,
     identify_unmapped_columns,
     load_input_file,
@@ -161,38 +175,33 @@ from opendv.convert_dv import (
     strip_duplicate_suffix,
 )
 from opendv.data_loaders import PICKLE_SUFFIXES, table_options_for
+from opendv.fair_export import frictionless_type
 from opendv.header_matching import HeaderMatch, match_headers
+
+# http_utils owns the URL retry/backoff client, the landing-page parser, and
+# the Cloudflare/login challenge detector. Re-exported here so existing
+# tests (e.g. ``from opendv.run_batch_standardization import _read_url_response``)
+# continue to import them from the same location.
+from opendv.http_utils import (
+    HTTP_USER_AGENT,
+    NETWORK_TIMEOUTS,
+    SourceAccessError,
+    _build_web_dataset_access_error,
+    _decode_http_text,
+    _extract_html_download_urls,
+    _is_supported_download_response,
+    _LandingPageParser,
+    _looks_like_challenge_response,
+    _read_url_response,
+    _write_download_payload,
+)
 from opendv.instruments import keying_check
 from opendv.item_composition import (
     compose_item_groups,
     is_item_suffixed,
     strip_item_suffix,
 )
-from opendv.llm_utils import (
-    collect_repository_context,
-    context_fingerprint,
-    deduce_standard_name_with_local_llm,
-    generation_errors,
-)
-from opendv.llm_plausibility import load_rules as load_plausibility_rules
-from opendv.value_labels import (
-    apply_missing_values,
-    apply_reverse_keying,
-    apply_row_exclusions,
-    apply_scale_conversions,
-    apply_unit_conversions,
-    apply_value_labels,
-    recode_negative_answer_codes,
-    recode_survey_answer_codes,
-)
-from opendv.llm_plausibility import (
-    ColumnProfile,
-    canonical_ranges_from_schema,
-    check_llm_suggestion,
-    profile_columns,
-    rating_scale_dvs_from_schema,
-    screen_llm_candidates,
-)
+
 # llm_coordinator owns the alias-scoring, candidate-shortlisting, and
 # LLM-deduction aggregation helpers. Re-exported here so existing tests
 # (e.g. ``from opendv.run_batch_standardization import _augment_mapping_with_llm_deductions``)
@@ -202,69 +211,42 @@ from opendv.llm_coordinator import (
     _build_llm_deduction_log_lines,
     _collect_llm_deduction,
     _finalize_llm_deductions,
-    _score_alias_match,
-    _select_llm_candidate_shortlist,
 )
+from opendv.llm_plausibility import (
+    ColumnProfile,
+    canonical_ranges_from_schema,
+    check_llm_suggestion,
+    profile_columns,
+    rating_scale_dvs_from_schema,
+    screen_llm_candidates,
+)
+from opendv.llm_plausibility import load_rules as load_plausibility_rules
+from opendv.llm_utils import (
+    collect_repository_context,
+    context_fingerprint,
+    generation_errors,
+)
+
 # scripts.sources owns the per-source-type loaders (currently github URL
 # parsing + OSF JSON-API traversal). Re-exported here so existing imports
 # continue to work.
 from opendv.sources import repositories
-from opendv.sources.github import GITHUB_HOSTS, GitHubLocation, _parse_github_location
+from opendv.sources.github import _parse_github_location
 from opendv.sources.osf import (
-    OSF_API_BASE,
     _download_osf_file,
     _extract_osf_project_id,
-    _iter_osf_child_node_ids,
     _iter_osf_file_entries,
     _iter_osf_node_ids,
-    _iter_osf_provider_urls,
-    _osf_json_get,
 )
-# archive_utils owns the suffix sets and the recursive zip extraction helpers.
-# We re-export them so existing test imports
-# (e.g. ``from opendv.run_batch_standardization import _extract_zip_files_recursive``)
-# continue to work after the Wave C extraction.
-from opendv.archive_utils import (
-    ARCHIVE_SUFFIXES,
-    DATA_FILE_SUFFIXES,
-    DEFAULT_ARCHIVE_MAX_DEPTH,
-    MAPPING_SUFFIXES,
-    OPT_IN_SUFFIXES,
-    _extract_archives_in_tree,
-    _extract_zip_files_recursive,
-    _is_within_directory,
-    _resolve_archive_max_depth,
-    _should_skip_archive_member,
-)
-# http_utils owns the URL retry/backoff client, the landing-page parser, and
-# the Cloudflare/login challenge detector. Re-exported here so existing
-# tests (e.g. ``from opendv.run_batch_standardization import _read_url_response``)
-# continue to import them from the same location.
-from opendv.http_utils import (
-    HTTP_USER_AGENT,
-    NETWORK_TIMEOUTS,
-    SourceAccessError,
-    WEB_CHALLENGE_BODY_MARKERS,
-    WEB_CHALLENGE_HOSTS,
-    WEB_CHALLENGE_TITLE_MARKERS,
-    WEB_LOGIN_MARKERS,
-    WEB_NO_DATA_MARKERS,
-    WEB_NO_DATA_MARKERS_ASCII,
-    _LandingPageParser,
-    _build_unique_destination,
-    _build_web_dataset_access_error,
-    _decode_http_text,
-    _extract_content_disposition_filename,
-    _extract_html_download_urls,
-    _infer_extension_from_content_type,
-    _is_supported_download_response,
-    _iter_content_urls,
-    _looks_like_challenge_response,
-    _looks_like_supported_download_url,
-    _normalize_remote_filename,
-    _read_url_bytes,
-    _read_url_response,
-    _write_download_payload,
+from opendv.value_labels import (
+    apply_missing_values,
+    apply_reverse_keying,
+    apply_row_exclusions,
+    apply_scale_conversions,
+    apply_unit_conversions,
+    apply_value_labels,
+    recode_negative_answer_codes,
+    recode_survey_answer_codes,
 )
 
 # TABULAR_SUFFIXES is the historical alias for DATA_FILE_SUFFIXES used by
@@ -412,7 +394,7 @@ class SourceRunResult:
 
 def load_manifest(manifest_path: Path) -> list[dict[str, Any]]:
     try:
-        with open(manifest_path, "r", encoding="utf-8") as f:
+        with open(manifest_path, encoding="utf-8") as f:
             manifest = yaml.safe_load(f)
     except yaml.YAMLError as exc:
         raise ValueError(
@@ -1507,7 +1489,7 @@ class SchemaFamilies:
     schema_version: str = ""
 
     @classmethod
-    def load(cls, dv_schema_path: Path) -> "SchemaFamilies":
+    def load(cls, dv_schema_path: Path) -> SchemaFamilies:
         mappings: dict[str, dict[str, str]] = {}
         paths: dict[str, str | None] = {}
         aliases_ci: dict[str, set[str]] = {}
@@ -1949,7 +1931,7 @@ def _process_dataset(
             "path": relative_path,
             "commit": source.commit_sha,
             "source_mapping": resolved.mapping_path,
-            "run_timestamp": datetime.now(timezone.utc).isoformat(),
+            "run_timestamp": datetime.now(UTC).isoformat(),
         }
         rows, quality = _summarize_dataset(
             source.source_id,
@@ -2775,7 +2757,7 @@ def run_batch(
     summary = {
         "manifest": str(manifest_path),
         "schema": str(schema_path),
-        "run_timestamp": datetime.now(timezone.utc).isoformat(),
+        "run_timestamp": datetime.now(UTC).isoformat(),
         "total_sources": len(sources),
         "successful_sources": sum(1 for r in run_results if r.status in {"completed", "partial"}),
         "failed_sources": failed_sources,

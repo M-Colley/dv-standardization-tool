@@ -16,9 +16,9 @@ Usage:
 import logging
 import re
 import warnings
-from typing import Any, Callable, Dict, List, Literal, Optional, Sequence, Union
+from collections.abc import Callable, Sequence
+from typing import Any, Literal
 
-import numpy as np
 import pandas as pd
 
 logger = logging.getLogger(__name__)
@@ -109,9 +109,7 @@ def detect_data_shape(df: pd.DataFrame) -> Literal["wide", "long", "ambiguous"]:
 
     if has_variable_col and has_value_col:
         long_score += 3
-    elif has_variable_col:
-        long_score += 1
-    elif has_value_col:
+    elif has_variable_col or has_value_col:
         long_score += 1
 
     # --- Content-based signals ---------------------------------------------
@@ -158,7 +156,7 @@ def detect_data_shape(df: pd.DataFrame) -> Literal["wide", "long", "ambiguous"]:
     return "ambiguous"
 
 
-def detect_long_format_columns(df: pd.DataFrame) -> Dict[str, Any]:
+def detect_long_format_columns(df: pd.DataFrame) -> dict[str, Any]:
     """Auto-detect which columns serve as ID, variable name, and value.
 
     Uses a combination of column-name matching and content heuristics:
@@ -185,9 +183,9 @@ def detect_long_format_columns(df: pd.DataFrame) -> Dict[str, Any]:
     norm_cols = {_normalize(c): c for c in df.columns}
     n_rows = len(df)
 
-    id_col: Optional[str] = None
-    variable_col: Optional[str] = None
-    value_col: Optional[str] = None
+    id_col: str | None = None
+    variable_col: str | None = None
+    value_col: str | None = None
 
     # --- Pass 1: name-based matching (strongest signal) --------------------
     for norm, raw in norm_cols.items():
@@ -203,7 +201,7 @@ def detect_long_format_columns(df: pd.DataFrame) -> Dict[str, Any]:
 
     if variable_col is None:
         # Pick the string column with moderate cardinality
-        best_candidate: Optional[str] = None
+        best_candidate: str | None = None
         best_score: float = -1.0
         for col in df.columns:
             if col in assigned:
@@ -261,7 +259,7 @@ def long_to_wide(
     id_col: str,
     variable_col: str,
     value_col: str,
-    aggfunc: Union[str, Callable] = "mean",
+    aggfunc: str | Callable = "mean",
 ) -> pd.DataFrame:
     """Pivot a long-format DataFrame to wide format.
 
@@ -332,7 +330,7 @@ def long_to_wide(
     # Detect whether variable_col contains multi-level keys
     # (e.g. "condition_A__trust_score") separated by a common delimiter.
     sample_values = df[variable_col].dropna().unique()
-    delimiter: Optional[str] = None
+    delimiter: str | None = None
     for sep in ("__", "::", " - ", "/"):
         if all(sep in str(v) for v in sample_values[:20]):
             delimiter = sep

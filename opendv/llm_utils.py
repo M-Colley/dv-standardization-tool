@@ -14,14 +14,16 @@ import logging
 import os
 import re
 from collections import Counter
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Callable, Iterable
+from typing import Any
 from urllib.parse import urljoin
 
 import httpx
 import yaml
+
 from opendv._paths import SCHEMAS_DIR
 
 logger = logging.getLogger(__name__)

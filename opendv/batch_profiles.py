@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import logging
 import re
+from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterable
 
 import yaml
+
 from opendv._paths import SCHEMAS_DIR
 
 logger = logging.getLogger(__name__)

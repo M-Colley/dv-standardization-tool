@@ -41,7 +41,6 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-
 from opendv.analysis import multi_study_analysis as msa  # noqa: E402
 
 CHOICES = {

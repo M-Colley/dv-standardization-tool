@@ -11,7 +11,6 @@ and exercises the same code through the orchestrator.
 
 from __future__ import annotations
 
-import io
 import unittest
 import zipfile
 from pathlib import Path

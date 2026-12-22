@@ -24,11 +24,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import yaml
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 from matplotlib.lines import Line2D
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-from opendv.analysis.multi_study_analysis import _load_dv_measurement_metadata  # noqa: E402
 from opendv._paths import REPO_ROOT as REPO
+from opendv.analysis.multi_study_analysis import _load_dv_measurement_metadata  # noqa: E402
 
 # Overridable so alternative runs can be rendered without touching the
 # committed figure set.

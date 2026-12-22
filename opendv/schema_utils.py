@@ -6,13 +6,13 @@ for the DV Standardization Tool. Supports both legacy and new schema formats.
 """
 
 import copy
-from typing import Dict, List, Optional, Set
 
 import yaml
+
 from opendv._paths import SCHEMAS_DIR
 
 
-def load_schema(path: str) -> Dict:
+def load_schema(path: str) -> dict:
     """
     Load DV schema from YAML file.
 
@@ -24,11 +24,11 @@ def load_schema(path: str) -> Dict:
     Returns:
         Loaded schema dictionary
     """
-    with open(path, 'r', encoding='utf-8') as f:
+    with open(path, encoding='utf-8') as f:
         return yaml.safe_load(f)
 
 
-def load_measurement_categories(path: Optional[str] = None) -> Dict:
+def load_measurement_categories(path: str | None = None) -> dict:
     """
     Load measurement categories schema.
 
@@ -43,11 +43,11 @@ def load_measurement_categories(path: Optional[str] = None) -> Dict:
         current_dir = Path(__file__).parent
         path = SCHEMAS_DIR / "measurement_categories.yaml"
 
-    with open(path, 'r', encoding='utf-8') as f:
+    with open(path, encoding='utf-8') as f:
         return yaml.safe_load(f)
 
 
-def flatten_aliases(schema: Dict) -> Set[str]:
+def flatten_aliases(schema: dict) -> set[str]:
     """
     Return a set of all known aliases from a DV schema.
 
@@ -78,7 +78,7 @@ def flatten_aliases(schema: Dict) -> Set[str]:
     return aliases
 
 
-def get_dv_by_id(schema: Dict, dv_id: str) -> Optional[Dict]:
+def get_dv_by_id(schema: dict, dv_id: str) -> dict | None:
     """
     Get a specific DV entry by its ID from the schema.
 
@@ -96,7 +96,7 @@ def get_dv_by_id(schema: Dict, dv_id: str) -> Optional[Dict]:
     return None
 
 
-def update_schema_with_suggestions(existing_schema: Dict, suggestions: Dict) -> Dict:
+def update_schema_with_suggestions(existing_schema: dict, suggestions: dict) -> dict:
     """
     Merge new suggestions into an existing schema.
 
@@ -146,7 +146,7 @@ def update_schema_with_suggestions(existing_schema: Dict, suggestions: Dict) -> 
     return updated
 
 
-def save_schema(schema: Dict, output_path: str) -> None:
+def save_schema(schema: dict, output_path: str) -> None:
     """
     Export schema to YAML format.
 
@@ -158,7 +158,7 @@ def save_schema(schema: Dict, output_path: str) -> None:
         yaml.dump(schema, f, sort_keys=False, allow_unicode=True)
 
 
-def build_alias_mapping(schema: Dict) -> Dict[str, str]:
+def build_alias_mapping(schema: dict) -> dict[str, str]:
     """
     Build a flat alias -> standard_name mapping from schema.
 
@@ -193,7 +193,7 @@ def build_alias_mapping(schema: Dict) -> Dict[str, str]:
     return mapping
 
 
-def get_measurement_metadata(schema: Dict, dv_id: str) -> Optional[Dict]:
+def get_measurement_metadata(schema: dict, dv_id: str) -> dict | None:
     """
     Extract measurement metadata for a specific DV.
 
@@ -210,7 +210,7 @@ def get_measurement_metadata(schema: Dict, dv_id: str) -> Optional[Dict]:
     return None
 
 
-def validate_measurement_metadata(measurement: Dict) -> List[str]:
+def validate_measurement_metadata(measurement: dict) -> list[str]:
     """
     Validate measurement metadata structure.
 
