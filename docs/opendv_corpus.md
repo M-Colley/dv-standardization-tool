@@ -111,7 +111,7 @@ Correlations need no common scale. The analysis computes every correlation insid
 
 A finding is a pooled correlation from at least three studies whose HKSJ interval excludes 0 after a correction for multiple tests (false-discovery rate of 5%). Pairs that share items are left out. A finding generalizes if its prediction interval excludes 0 as well.
 
-Without the mappings of the studies, no correlation between two different constructs can be pooled over enough studies to become a finding. Pairs found by column name are parts of one questionnaire.
+Column names alone link three pairs of different constructs over three or more studies, and none of these pairs is a finding. With the mappings of the studies there are 102 such pairs and 13 findings. The three findings by column name are pairs from one questionnaire.
 
 <!-- table: relations -->
 | Relation | Level | k | Pooled r [HKSJ 95% CI] | I² | Finding | Generalizes |
