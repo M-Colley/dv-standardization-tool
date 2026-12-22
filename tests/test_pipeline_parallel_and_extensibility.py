@@ -130,7 +130,7 @@ class ParallelBatchTests(unittest.TestCase):
                         mock.patch("scripts.run_batch_standardization.collect_repository_context", return_value=""), \
                         mock.patch("scripts.llm_coordinator._select_llm_candidate_shortlist",
                                    return_value=(["trust_rating"], 100.0)):
-                    out, summary = self._run(tmp, f"w{workers}", workers=workers, llm_deduction_enabled=True)
+                    out, summary = self._run(tmp, f"w{workers}", workers=workers, llm_backend="generative")
                 outputs[workers] = (out, summary, list(calls))
 
             (out1, sum1, calls1), (out2, sum2, calls2) = outputs[1], outputs[2]
@@ -157,7 +157,7 @@ class ParallelBatchTests(unittest.TestCase):
                         mock.patch("scripts.run_batch_standardization.collect_repository_context", return_value=""), \
                         mock.patch("scripts.llm_coordinator._select_llm_candidate_shortlist",
                                    return_value=(["trust_rating"], 100.0)):
-                    _, summary = self._run(tmp, f"fail_w{workers}", workers=workers, llm_deduction_enabled=True)
+                    _, summary = self._run(tmp, f"fail_w{workers}", workers=workers, llm_backend="generative")
                     result = summary["results"][0]
                     self.assertEqual(result["status"], "partial")
                     self.assertGreaterEqual(result["failed_files"], 1)

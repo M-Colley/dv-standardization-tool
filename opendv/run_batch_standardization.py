@@ -327,8 +327,9 @@ NEVER_MAP_NORMALIZED_COLUMNS = {
     "locationlongitude",
 }
 
-#: Values of ``--llm-backend``.
-LLM_BACKENDS = ("decision", "names", "generative")
+#: Values of ``--llm-backend``, the default first. In the held-out studies, 86% of the mappings that ``names``
+#: and ``decision`` accept are right, and 26% of those of ``generative`` (analyses/decision_mapping).
+LLM_BACKENDS = ("names", "decision", "generative")
 
 # Technical/admin columns that should never be inferred by the LLM unless an
 # explicit schema mapping exists. This keeps metadata streams out of the DV path.
@@ -2186,10 +2187,12 @@ def _decision_mapper(backend: str, models: list[str] | None) -> DecisionMapper |
     """The mapper of ``--llm-backend``. Fails before any download when the model cannot answer."""
     if backend == "generative":
         return None
-    if backend == "names":
-        return DecisionMapper(None)
-    if backend != "decision":
+    if backend not in LLM_BACKENDS:
         raise ValueError(f"llm_backend must be one of {', '.join(LLM_BACKENDS)}, got {backend!r}")
+    if backend == "names":
+        if models:
+            raise ValueError("llm_backend 'names' uses no model; choose 'decision' or 'generative' to use one")
+        return DecisionMapper(None)
     model = models[0] if models else DEFAULT_MODEL
     require_model(model)
     return DecisionMapper(model)
@@ -2399,7 +2402,7 @@ def run_batch(
     output_format: str = "native",
     fair_export: bool = True,
     header_matching: bool = True,
-    llm_backend: str = "generative",
+    llm_backend: str = LLM_BACKENDS[0],
 ) -> dict[str, Any]:
     """Standardize every source in the manifest and write run-level artefacts.
 
@@ -2420,11 +2423,12 @@ def run_batch(
     (``opendv/header_matching.py``); such mappings are recorded as
     ``header_match``.
 
-    ``llm_backend`` chooses who maps the columns that are left: ``"decision"``
-    (a decision model in a local Ollama server, ``opendv/decision_mapping.py``),
-    ``"names"`` (the same mapper without a model) or ``"generative"`` (a Hugging Face model
-    that names one of eight candidates, ``opendv/llm_utils.py``). The first two write every
-    suggestion with its probabilities to ``column_suggestions.csv``.
+    ``llm_backend`` chooses who maps the columns that are left: ``"names"`` (their names
+    alone, without a model; the default), ``"decision"`` (names and a decision model in a local
+    Ollama server, ``opendv/decision_mapping.py``; it finds more columns) or ``"generative"`` (a
+    Hugging Face model that names one of eight candidates, ``opendv/llm_utils.py``; most of its
+    mappings are wrong, so use it to repeat the earlier benchmarks). The first two write
+    every suggestion with its probabilities to ``column_suggestions.csv``.
 
     ``workers > 1`` processes each source's datasets in that many worker
     processes. Outputs are aggregated in file order, so they match a
@@ -2935,7 +2939,7 @@ def add_batch_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--disable-llm-deduction",
         action="store_true",
-        help="Disable local LLM-based alias deduction for deterministic runs.",
+        help="Map only the columns that a mapping or the schema covers, and leave the others unlabelled.",
     )
     parser.add_argument(
         "--cache-dir",
@@ -2950,7 +2954,7 @@ def add_batch_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--llm-models",
         default=None,
-        help="Comma-separated local model ids for LLM deduction priority.",
+        help="Models of --llm-backend decision (an Ollama tag) or generative (Hugging Face ids by priority).",
     )
     parser.add_argument(
         "--debug-mappings",
@@ -2987,11 +2991,12 @@ def add_batch_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--llm-backend",
         choices=LLM_BACKENDS,
-        default="generative",
+        default=LLM_BACKENDS[0],
         help=(
-            "Who maps the columns that no mapping covers: a decision model in a local Ollama server (decision; "
-            "--llm-models names its tag), the column names alone (names), or a Hugging Face model that names one "
-            "of eight candidates (generative, default). The first two write column_suggestions.csv."
+            "Who maps the columns that no mapping covers: their names alone (names, default), names and a decision "
+            "model in a local Ollama server (decision, finds more; --llm-models names its tag), or a Hugging Face "
+            "model that names one of eight candidates (generative, mostly wrong; for earlier benchmarks). The "
+            "first two write column_suggestions.csv."
         ),
     )
     parser.add_argument(
@@ -3013,6 +3018,7 @@ def add_batch_arguments(parser: argparse.ArgumentParser) -> None:
         action="store_true",
         help="Skip the Frictionless data packages and the RO-Crate written after the run.",
     )
+
 
 def batch_options(args: argparse.Namespace) -> dict[str, Any]:
     """The arguments of :func:`run_batch` that :func:`add_batch_arguments` parsed."""

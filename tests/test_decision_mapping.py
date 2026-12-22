@@ -152,7 +152,9 @@ def batch(tmp_path, monkeypatch):
 
     def run(backend, **kwargs):
         out = tmp_path / f"out_{backend}_{kwargs.get('workers', 1)}"
-        summary = rb.run_batch(manifest, out, dm.SCHEMAS_DIR / "standard_dv_mapping.yaml", llm_backend=backend,
+        if backend:
+            kwargs["llm_backend"] = backend
+        summary = rb.run_batch(manifest, out, dm.SCHEMAS_DIR / "standard_dv_mapping.yaml",
                                fair_export=False, header_matching=False, **kwargs)
         return summary, out, log
 
@@ -175,10 +177,16 @@ def test_the_batch_maps_with_the_decision_model(batch, workers):
     assert (summary["llm_backend"], summary["llm_models_used"]) == ("decision", [dm.DEFAULT_MODEL])
 
 
-def test_the_batch_maps_with_the_names_alone(batch):
-    summary, out, log = batch("names")
-    assert (log, summary["llm_models_used"]) == ([], [])
+def test_the_batch_maps_with_the_names_alone_by_default(batch):
+    summary, out, log = batch(None)
+    assert (log, summary["llm_backend"], summary["llm_models_used"]) == ([], "names", [])
     assert (out / "column_suggestions.csv").is_file()
+
+
+@pytest.mark.parametrize(("backend", "message"), [("names", "uses no model"), ("other", "must be one of")])
+def test_the_batch_refuses_a_model_it_would_ignore(batch, backend, message):
+    with pytest.raises(ValueError, match=message):
+        batch(backend, preferred_models=["m"])
 
 
 def test_the_batch_stops_early_without_a_model(batch, monkeypatch):

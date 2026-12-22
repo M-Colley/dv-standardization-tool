@@ -148,7 +148,8 @@ class BatchIntegrationTests(unittest.TestCase):
                 mock.patch("scripts.run_batch_standardization.collect_repository_context", return_value=""), \
                 mock.patch("scripts.llm_coordinator._select_llm_candidate_shortlist",
                            return_value=(["trust_rating"], 100.0)):
-            summary = run_batch(tmp / "manifest.yaml", tmp / name, SCHEMA, cache_root=tmp / "cache", **kwargs)
+            summary = run_batch(tmp / "manifest.yaml", tmp / name, SCHEMA, cache_root=tmp / "cache",
+                                llm_backend="generative", **kwargs)
         return summary, calls
 
     def test_check_filters_llm_input_and_output_and_logs_rejections(self):

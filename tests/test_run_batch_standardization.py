@@ -353,7 +353,7 @@ class BatchStandardizationTests(unittest.TestCase):
                 "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
                 return_value="task_completion_time",
             ):
-                summary = run_batch(manifest_path, output_dir, SCHEMA_PATH)
+                summary = run_batch(manifest_path, output_dir, SCHEMA_PATH, llm_backend="generative")
 
             standardized_path = output_dir / "standardized" / "study_source" / "study_csv-standardized.csv"
             standardized_df = pd.read_csv(standardized_path)
@@ -727,7 +727,7 @@ class BatchStandardizationTests(unittest.TestCase):
                 "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
                 return_value="task_completion_time",
             ):
-                run_batch(manifest_path, output_dir, SCHEMA_PATH)
+                run_batch(manifest_path, output_dir, SCHEMA_PATH, llm_backend="generative")
 
             mocked_context.assert_called_once()
             self.assertEqual(
@@ -982,7 +982,7 @@ class BatchStandardizationTests(unittest.TestCase):
                 "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
                 return_value=None,
             ):
-                run_batch(manifest_path, output_dir, SCHEMA_PATH)
+                run_batch(manifest_path, output_dir, SCHEMA_PATH, llm_backend="generative")
 
             standardized_path = output_dir / "standardized" / "study_source" / "study_csv-standardized.csv"
             meta_view_path = output_dir / "meta_view.csv"
@@ -1047,7 +1047,7 @@ class BatchStandardizationTests(unittest.TestCase):
                 "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
                 return_value="task_completion_time",
             ) as mocked:
-                run_batch(manifest_path, output_dir, SCHEMA_PATH)
+                run_batch(manifest_path, output_dir, SCHEMA_PATH, llm_backend="generative")
 
             mocked.assert_called_once()
             standardized_path = output_dir / "standardized" / "study_source" / "study_csv-standardized.csv"
@@ -1112,7 +1112,7 @@ class BatchStandardizationTests(unittest.TestCase):
                 "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
                 return_value="task_completion_time",
             ) as mocked:
-                summary = run_batch(manifest_path, output_dir, SCHEMA_PATH)
+                summary = run_batch(manifest_path, output_dir, SCHEMA_PATH, llm_backend="generative")
 
             mocked.assert_called_once()
             standardized_path = output_dir / "standardized" / "study_source" / "study_csv-standardized.csv"
@@ -1175,7 +1175,7 @@ class BatchStandardizationTests(unittest.TestCase):
                 "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
                 return_value="task_completion_time",
             ) as mocked:
-                summary = run_batch(manifest_path, output_dir, SCHEMA_PATH)
+                summary = run_batch(manifest_path, output_dir, SCHEMA_PATH, llm_backend="generative")
 
             mocked.assert_called_once()
             llm_log = Path(summary["llm_deductions_log"]).read_text(encoding="utf-8")
@@ -1240,6 +1240,7 @@ class BatchStandardizationTests(unittest.TestCase):
                     output_dir,
                     SCHEMA_PATH,
                     debug_mappings=True,
+                    llm_backend="generative",
                 )
 
             # Both "DurationX" and "Unknown Alias" pass the heuristic shortlist
@@ -2142,7 +2143,7 @@ class BatchStandardizationTests(unittest.TestCase):
                 "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
                 return_value="task_completion_time",
             ) as mocked:
-                run_batch(manifest_path, output_dir, SCHEMA_PATH)
+                run_batch(manifest_path, output_dir, SCHEMA_PATH, llm_backend="generative")
 
             mocked.assert_called()
             standardized_path = output_dir / "standardized" / "osf_source" / "study_csv-standardized.csv"
@@ -2192,7 +2193,7 @@ class BatchStandardizationTests(unittest.TestCase):
                 "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
                 return_value="task_completion_time",
             ) as mocked:
-                run_batch(manifest_path, output_dir, SCHEMA_PATH)
+                run_batch(manifest_path, output_dir, SCHEMA_PATH, llm_backend="generative")
 
             mocked.assert_not_called()
             standardized_path = output_dir / "standardized" / "osf_source" / "study_csv-standardized.csv"
@@ -2242,7 +2243,7 @@ class BatchStandardizationTests(unittest.TestCase):
                 "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
                 return_value="task_completion_time",
             ) as mocked:
-                run_batch(manifest_path, output_dir, SCHEMA_PATH)
+                run_batch(manifest_path, output_dir, SCHEMA_PATH, llm_backend="generative")
 
             mocked.assert_called_once()
             standardized_path = output_dir / "standardized" / "osf_source" / "study_csv-standardized.csv"

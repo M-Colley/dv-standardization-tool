@@ -239,15 +239,15 @@ def _render_catalog_workflow_tab() -> None:
     )
     mapper = st.selectbox(
         "Columns that no mapping covers",
-        options=[None, *LLM_BACKENDS],
+        options=[*LLM_BACKENDS, None],
         format_func={
+            "names": "map from the column names, without a model",
+            "decision": "map with names and a local decision model (Ollama)",
+            "generative": "map with a generative model (Hugging Face; mostly wrong)",
             None: "leave unmapped",
-            "decision": "suggest with a local decision model (Ollama)",
-            "names": "suggest from the column names, without a model",
-            "generative": "suggest with a generative model (Hugging Face)",
         }.get,
         key="catalog_mapper",
-        help="Suggested columns enter the pools. The files ending in _llm_excluded leave them out.",
+        help="Columns mapped here enter the pools. The files ending in _llm_excluded leave them out.",
     )
     preferred_models_text = st.text_input(
         "Model (optional; several names separated by commas)",
@@ -304,8 +304,8 @@ def _render_catalog_workflow_tab() -> None:
                 source_type_column=source_type_column,
                 context_columns=context_columns,
                 llm_deduction_enabled=mapper is not None,
-                llm_backend=mapper or "names",
-                preferred_models=preferred_models,
+                llm_backend=mapper or LLM_BACKENDS[0],
+                preferred_models=preferred_models if mapper in ("decision", "generative") else None,
                 refresh_remote_cache=refresh_remote_cache,
                 debug_mappings=debug_mappings,
             )
