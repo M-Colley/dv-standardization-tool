@@ -137,6 +137,7 @@ class StudyDesign:
     participant_scope: str = "study"
     domain: str = "unknown"
     participant_from_file: str | None = None
+    conditions_as_columns: tuple[str, ...] = ()
 
     def participant_series(self, df: pd.DataFrame) -> pd.Series | None:
         """Participant id of every row; the first listed column that has one
@@ -292,6 +293,7 @@ def load_study_designs(path: Path = DEFAULT_DESIGNS_PATH) -> DesignRegistry:
             participant_scope=scope,
             domain=str(raw.get("domain", "unknown")).strip(),
             participant_from_file=_file_pattern(study, raw.get("participant_from_file")),
+            conditions_as_columns=_as_tuple(raw.get("conditions_as_columns")),
         )
     return DesignRegistry(
         version=str(data.get("version", "")),

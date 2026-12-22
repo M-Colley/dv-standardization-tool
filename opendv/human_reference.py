@@ -28,9 +28,9 @@ import argparse
 import json
 import re
 import sys
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass
-from functools import lru_cache
+from functools import lru_cache, reduce
 from pathlib import Path
 
 import numpy as np
@@ -42,7 +42,7 @@ from opendv.analysis import construct_relations as relations
 from opendv.analysis import multi_study_analysis as msa
 from opendv.analysis.contrast_meta_analysis import DEFAULT_DESIGNS_PATH, StudyDesign, load_study_designs
 from opendv.convert_dv import RESERVED_MAPPING_KEYS, load_schema, strip_duplicate_suffix
-from opendv.instruments import item_column_names, load_instruments, normalize_column_name
+from opendv.instruments import item_column_names, load_instruments, normalize_column_name, score_item_columns
 
 MEASURES_PATH = SCHEMAS_DIR / "human_reference_measures.csv"
 RELATIONS_PATH = SCHEMAS_DIR / "human_reference_relations.csv"
@@ -54,50 +54,69 @@ MIN_PARTICIPANTS = 8
 MIN_STUDIES = 5
 #: More rows per participant than this are a log; they say nothing about the retest correlation.
 MAX_ANSWERS = 50
-_DUP = re.compile(r"^(?P<base>.+)__dup_(?P<n>\d+)$")
+_REPEATED = re.compile(r"(?P<measure>.+)__(?P<kind>dup|item)_(?P<n>\d+)")
+REPETITION = "repetition"
 
 
 # ── Statistics of one study ──────────────────────────────────────────────────
 
-def _repetitions(df: pd.DataFrame) -> Iterator[pd.DataFrame]:
-    """The table once per repetition: ``x__dup_2`` is a further answer on ``x`` (wide data)."""
-    columns: dict[int, dict[str, str]] = {}
+def stack_conditions(df: pd.DataFrame, conditions: Iterable[str] | None = None) -> pd.DataFrame:
+    """The table with conditions that stand side by side below each other, as in a long table.
+
+    Several columns of one measure are ``x``, ``x__dup_2``, ... Where the batch averaged them, ``x`` holds
+    the mean and ``x__item_1``, ``x__item_2``, ... hold the columns. They are separate answers on the items of
+    a questionnaire and on the measures in *conditions* (None: on every measure). Columns of any other
+    measure are the items of a scale, and their mean stays the answer. Questionnaire scores are
+    computed for each condition. The index holds the repetition and the row of *df*."""
+    items = item_column_names(load_instruments())
+    columns: dict[str, dict[int, dict[str, str]]] = {}
     for column in map(str, df.columns):
-        match = _DUP.match(column)
-        n, base = (int(match["n"]), match["base"]) if match else (1, column)
-        columns.setdefault(n, {})[column] = base
-    for _, renames in sorted(columns.items()):
-        yield df[list(renames)].rename(columns=renames)
+        match = _REPEATED.fullmatch(column)
+        if match and (conditions is None or match["measure"] in conditions
+                      or normalize_column_name(match["measure"]) in items):
+            columns.setdefault(match["measure"], {}).setdefault(int(match["n"]), {})[match["kind"]] = column
+    if not columns:
+        return pd.concat({1: df}, names=[REPETITION])
+    scores = [score for score, used in score_item_columns(df).items()
+              if any(strip_duplicate_suffix(column) in columns for column in used)]
+    repeated = [column for numbers in columns.values() for kinds in numbers.values() for column in kinds.values()]
+    first = df.drop(columns=[*repeated, *(score for score in scores if score in df)])
+    further: dict[int, dict[str, pd.Series]] = {}
+    for measure, numbers in columns.items():
+        averaged = df[[kinds["item"] for kinds in numbers.values() if "item" in kinds]].notna().any(axis=1)
+        if 1 in numbers:
+            first[measure] = df[measure].where(~averaged, df[numbers.pop(1)["item"]])
+        for n, kinds in numbers.items():
+            further.setdefault(n, {})[measure] = reduce(pd.Series.combine_first, (df[c] for c in kinds.values()))
+    tables = {n: pd.DataFrame(answers).dropna(how="all") for n, answers in sorted(further.items())}
+    return msa.add_derived_scale_scores(pd.concat({1: first, **tables}, names=[REPETITION]))
 
 
 def _answers(df: pd.DataFrame, participant: pd.Series, design: StudyDesign | None) -> dict[str, pd.DataFrame]:
     """``{measure: participant, value}`` with one row per participant and condition.
 
-    Rows of one participant in the same condition (trials) are averaged. Without a declared
-    design every row counts as one answer. ``attrs["recorded"]`` holds the lowest and highest
+    Rows of one participant in the same condition (trials) are averaged. Without declared factors every
+    row counts as one answer. Without a *design* the table comes straight from a file, and
+    several columns of one measure are separate answers. ``attrs["recorded"]`` holds the lowest and highest
     answer before averaging."""
+    levels = [factor.level_series(df) for factor in design.factors] if design else []
+    levels += [df[column] for column in design.timepoint if column in df.columns] if design else []
     condition = pd.Series("", index=df.index)
-    for factor in design.factors if design else ():
-        condition = condition + "|" + factor.level_series(df).astype(str)
-    for column in design.timepoint if design else ():
-        if column in df.columns:
-            condition = condition + "|" + df[column].astype(str)
-    parts: dict[str, list[pd.DataFrame]] = {}
-    ranges: dict[str, list[tuple[float, float]]] = {}
-    for number, table in enumerate(_repetitions(df)):
-        recorded: dict[str, tuple[float, float]] = {}
-        canonical = msa._canonical_numeric_frame(table, recorded=recorded)
-        for dv in relations.construct_level_dvs(canonical.columns, "curated"):
-            part = pd.DataFrame({"participant": participant, "condition": condition + f"|{number}",
-                                 "value": canonical[dv]}).dropna()
-            if design and design.factors:
-                part = part.groupby(["participant", "condition"], as_index=False)["value"].mean()
-            parts.setdefault(dv, []).append(part)
-            ranges.setdefault(dv, []).append(recorded[dv])
-    tables = {dv: pd.concat(frames, ignore_index=True) for dv, frames in parts.items()}
-    for dv, table in tables.items():
-        lowest, highest = zip(*ranges[dv], strict=True)
-        table.attrs["recorded"] = min(lowest), max(highest)
+    for level in levels:  # a file without the column of a factor leaves its level empty
+        condition = condition + "|" + level.astype("string").fillna("")
+    table = stack_conditions(df.reset_index(drop=True), design.conditions_as_columns if design else None)
+    row = table.index.get_level_values(1)
+    keys = pd.DataFrame({"participant": participant.to_numpy()[row], "condition": condition.to_numpy()[row],
+                         REPETITION: table.index.get_level_values(REPETITION)})
+    recorded: dict[str, tuple[float, float]] = {}
+    canonical = msa._canonical_numeric_frame(table, recorded=recorded)
+    tables = {}
+    for dv in relations.construct_level_dvs(canonical.columns, "curated"):
+        answers = keys.assign(value=canonical[dv].to_numpy()).dropna(subset=["participant", "value"])
+        if design and design.factors:
+            answers = answers.groupby(["participant", "condition", REPETITION], as_index=False)["value"].mean()
+        answers.attrs["recorded"] = recorded[dv]
+        tables[dv] = answers
     return tables
 
 
@@ -185,7 +204,8 @@ def batch_tables(input_dir: Path, only: Iterable[str] | None = None,
     for study, df in sorted(studies.items()):
         participant = None if only and study not in only else msa._participant_ids(study, df)
         if participant is not None:
-            measures += study_measures(study, df, participant, registry.studies.get(study))
+            design = registry.studies.get(study) or StudyDesign(study, ())
+            measures += study_measures(study, df, participant, design)
             pairs += study_relations(study, df, participant) if with_relations else []
     return pd.DataFrame(measures, columns=MEASURE_COLUMNS), pd.DataFrame(pairs, columns=RELATION_COLUMNS)
 
@@ -385,7 +405,9 @@ def compare_tables(measures: pd.DataFrame, pairs: pd.DataFrame,
 def compare(df: pd.DataFrame, participant: str, mapping: Mapping[str, str] | None = None) -> pd.DataFrame:
     """Compare one table with the human studies. Columns are matched to measures by *mapping*
     (raw name -> measure) and by the names of the schema; questionnaire totals are scored from their items.
-    ``attrs["not_compared"]`` of the result lists the columns that no check covers."""
+    ``attrs["not_compared"]`` of the result lists the columns that no check covers, and
+    ``attrs["separate_answers"]`` the measures with several columns. Each of these columns counts as one answer
+    of a participant (a condition), so the items of one scale must be averaged first."""
     from opendv import standardize
 
     ids = df[participant]
@@ -401,6 +423,9 @@ def compare(df: pd.DataFrame, participant: str, mapping: Mapping[str, str] | Non
     table.attrs["not_compared"] = [
         str(column) for column, name in zip(raw.columns, map(strip_duplicate_suffix, named.columns), strict=True)
         if name not in compared and normalize_column_name(name) not in items and not str(name).startswith("meta_")]
+    table.attrs["separate_answers"] = sorted({
+        name for name in map(strip_duplicate_suffix, map(str, named.columns[named.columns.str.contains("__dup_")]))
+        if name in compared and normalize_column_name(name) not in item_column_names(load_instruments())})
     return table
 
 
@@ -475,6 +500,9 @@ def main(argv: list[str] | None = None) -> int:
                   file=sys.stderr)
         table = compare(load_input_file(str(args.table)), args.participant, study["mapping"])
         print(table.round(3).to_string(index=False))
+        if several := table.attrs["separate_answers"]:
+            print(f"Several columns: {', '.join(several)}. Each column counts as one answer, such as one condition. "
+                  "Average the columns first if they are the items of one scale.", file=sys.stderr)
         if missed := table.attrs["not_compared"]:
             print(f"Not compared: {', '.join(missed)}. The name matches no measure, or the measure has too few "
                   "participants or human studies.", file=sys.stderr)

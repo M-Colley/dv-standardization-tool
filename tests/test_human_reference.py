@@ -9,6 +9,7 @@ import yaml
 
 from opendv import human_reference as hr
 from opendv._paths import SCHEMAS_DIR
+from opendv.analysis.contrast_meta_analysis import FactorSpec, StudyDesign, load_study_designs
 
 
 def _answers(rng, participants=4000, answers=3, sd_between=3.0, sd_within=4.0, mean=10.0):
@@ -87,6 +88,71 @@ def test_wide_columns_are_further_answers_and_other_scales_are_converted():
     assert "0-100" in converted["scale_note"]
 
 
+def _tlx(rng, participants=30, conditions=3):
+    """A long table: NASA-TLX subscales and one trust rating per participant and condition."""
+    person = np.repeat(rng.normal(0, 3, participants), conditions)
+    rows = participants * conditions
+    subscales = ("mental_demand", "physical_demand", "temporal_demand", "performance", "effort", "frustration")
+    return pd.DataFrame({
+        "pid": np.repeat(np.arange(participants), conditions), "condition": np.tile(np.arange(conditions), participants),
+        **{s: np.clip(9 + person + rng.normal(0, 4, rows), 0, 20).round() for s in subscales},
+        "trust_rating": np.clip(3 + person / 4 + rng.normal(0, 1, rows), 1, 5).round()})
+
+
+def _side_by_side(long, averaged):
+    """The same answers with one row per participant. *averaged*: as the batch writes them."""
+    wide = {}
+    for measure in long.columns.drop(["pid", "condition"]):
+        columns = long.pivot(index="pid", columns="condition", values=measure)
+        names = [f"{measure}__item_{n + 1}" if averaged else measure if n == 0 else f"{measure}__dup_{n + 1}"
+                 for n in columns.columns]
+        wide |= dict(zip(names, columns.to_numpy().T, strict=True))
+        if averaged:
+            wide[measure] = columns.mean(axis=1).to_numpy()
+    return pd.DataFrame(wide).assign(pid=long["pid"].unique())
+
+
+def _rows(frame, design=None):
+    scored = hr.msa.add_derived_scale_scores(frame)
+    return pd.DataFrame(hr.study_measures("s", scored, scored["pid"], design)).set_index("dv")
+
+
+def test_conditions_side_by_side_count_like_a_long_table():
+    long = _tlx(np.random.default_rng(7))
+    expected = _rows(long)
+    assert {"TLX_SCORE", "mental_demand", "trust_rating"} <= set(expected.index)
+    design = StudyDesign("s", ("pid",), conditions_as_columns=("trust_rating",))
+    pd.testing.assert_frame_equal(_rows(_side_by_side(long, averaged=False)), expected)
+    pd.testing.assert_frame_equal(_rows(_side_by_side(long, averaged=False), design), expected)
+    pd.testing.assert_frame_equal(_rows(_side_by_side(long, averaged=True), design), expected)
+
+
+def test_items_of_a_scale_count_as_one_answer():
+    long = _tlx(np.random.default_rng(8))
+    for averaged in (False, True):
+        found = _rows(_side_by_side(long, averaged), StudyDesign("s", ("pid",)))
+        assert found.loc["trust_rating", "answers"] == 30
+        assert found.loc["mental_demand", "answers"] == found.loc["TLX_SCORE", "answers"] == 90
+
+
+def test_answers_without_a_condition_level_are_kept():
+    long = _tlx(np.random.default_rng(9))
+    # Two files of one study name their time point differently; a third file has no condition column.
+    late = long["pid"] >= 20
+    frame = long.assign(day=long["condition"].where(~late), session=long["condition"].where(late))
+    design = StudyDesign("s", ("pid",), timepoint=("day", "session"))
+    pd.testing.assert_frame_equal(_rows(frame, design), _rows(long))
+    factor = FactorSpec("day", "within", {"day": None})
+    found = _rows(frame.assign(day=frame["day"].astype("string")), StudyDesign("s", ("pid",), (factor,)))
+    assert (found["participants"] == 30).all()
+
+
+def test_compare_names_measures_whose_columns_count_as_separate_answers():
+    frame = _side_by_side(_tlx(np.random.default_rng(10)), averaged=False)
+    table = hr.compare(frame, "pid")
+    assert table.attrs["separate_answers"] == ["trust_rating"]  # an item of the NASA-TLX has no items
+
+
 def test_compare_flags_answers_that_vary_too_little():
     reference = _measures(), pd.DataFrame(columns=hr.RELATION_COLUMNS)
 
@@ -123,6 +189,11 @@ def test_compare_names_the_columns_that_it_leaves_out(tmp_path, capsys):
     out, err = capsys.readouterr()
     assert all(measure in out for measure in ("mental_demand", "effort", "usability"))
     assert "also applies: missing_values" in err and "Not compared: Alter." in err
+
+
+def test_conditions_as_columns_name_measures_with_a_scale():
+    declared = {dv for design in load_study_designs().studies.values() for dv in design.conditions_as_columns}
+    assert declared and declared <= hr._scales().keys()
 
 
 def test_shipped_reference_names_only_schema_measures():

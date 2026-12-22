@@ -183,14 +183,16 @@ def compare_with_human_studies(path: str, participant_column: str,
 
     For answers that a language model simulated, and for finding mis-scaled or wrongly mapped columns in real data.
     `mapping` gives raw column names and their measures, in addition to the names of the schema.
-    `not_compared` lists the columns that no check covers."""
+    `not_compared` lists the columns that no check covers. `separate_answers` lists the measures with several
+    columns, which count as conditions. Average them first if they are the items of one scale."""
     from opendv.convert_dv import load_input_file
     from opendv.human_reference import compare
 
     table = compare(load_input_file(path), participant_column, mapping)
     flagged = table[table["flag"]].drop(columns="flag").round(3)
     return {"checks": len(table), "measures": sorted(set(table.loc[table["check"] == "spread", "measure"])),
-            "flagged": flagged.to_dict(orient="records"), "not_compared": table.attrs["not_compared"]}
+            "flagged": flagged.to_dict(orient="records"), "not_compared": table.attrs["not_compared"],
+            "separate_answers": table.attrs["separate_answers"]}
 
 
 @server.resource("opendv://measures", mime_type="text/csv")

@@ -26,7 +26,7 @@ The third and fourth question matter most. Undeclared answer scales and undocume
 
 Add a mapping file next to the data. It lists `raw column: measure` pairs and declares reversed items, recorded scales and missing-value codes ([mapping guide](sigchi_mapping_guide.md)). `opendv suggest <table> --yaml` drafts it, and `opendv check-mapping` checks it.
 
-Then add the participant and condition columns of the study to `schemas/study_designs.yaml`. The analysis needs them to count participants and to compare conditions.
+Then add the participant and condition columns of the study to `schemas/study_designs.yaml`. The analysis needs them to count participants and to compare conditions. If the conditions of a measure are columns of one row, list the measure under `conditions_as_columns`. The human reference values then count each column as one answer. Without the entry, they count the mean of the columns, as for the items of a scale.
 
 ## Repository
 
