@@ -93,8 +93,13 @@ def load_items(path: Path) -> pd.DataFrame:
     """The E1 items of a committed benchmark run, one row per column."""
     items = pd.read_csv(path, low_memory=False)
     items = items[items["experiment"] == "E1"].copy()
-    items["alias"] = items["alias"].astype(str)
+    items["alias"] = items["alias"].astype(str).map(_unix_lines)
     return items.reset_index(drop=True)
+
+
+def _unix_lines(name: str) -> str:
+    """A header with line breaks as ``\\n``. Git writes them as ``\\r\\n`` when it checks out a CSV file on Windows."""
+    return name.replace("\r\n", "\n")
 
 
 # ── prepare ──────────────────────────────────────────────────────────────────
@@ -109,16 +114,17 @@ def prepare(items: pd.DataFrame, manifest: Path, cache_dir: Path) -> Iterable[di
     for item, df, _, _ in prepared_tables(manifest, cache_dir, families, asked):
         alias = item.original_alias
         names = [str(c) for c in df.columns]
-        if alias not in names:
+        column = {_unix_lines(name): name for name in names}.get(alias)
+        if column is None:
             logger.warning("%s / %s: column %r is not in the table", item.source_id, item.dataset_id, alias)
             continue
-        profile = profile_columns(df, [alias])[alias]
+        profile = profile_columns(df, [column])[column]
         yield {
             "source_id": item.source_id, "dataset_id": item.dataset_id, "alias": alias,
             "label_kind": item.label_kind, "gold": item.gold if isinstance(item.gold, str) else None,
-            "evidence": asdict(column_evidence(df, [alias], settings)[0]),
+            "evidence": asdict(column_evidence(df, [column], settings)[0]),
             "profile": {f.name: getattr(profile, f.name) for f in fields(ColumnProfile)},
-            "pre_rejection": name_rejection_reason(alias, names) or data_rejection_reason(profile),
+            "pre_rejection": name_rejection_reason(column, names) or data_rejection_reason(profile),
         }
 
 

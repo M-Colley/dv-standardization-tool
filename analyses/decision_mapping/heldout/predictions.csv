@@ -132,6 +132,8 @@ dev_creativity_eyetracking_2026,agg_metrics_codeGrits_task1(in).csv,participant_
 dev_creativity_eyetracking_2026,post-questionnaire.csv,1. What is your age?,curated_non_dv,,,,0.0,,,,,
 dev_creativity_eyetracking_2026,post-questionnaire.csv,10. For how many years have you been programming?,curated_non_dv,,,,0.0,,,,,
 dev_creativity_eyetracking_2026,post-questionnaire.csv,11. For how many years have you been programming with Python?,curated_non_dv,,,,0.0,,,,,
+dev_creativity_eyetracking_2026,post-questionnaire.csv,"12. On a scale from 1 to 10, How experienced are you with Python?
+(very inexperienced: 1 - very experienced: 10)",curated_non_dv,,ipq_experienced_realism,ipq_experienced_realism,0.5002,0.3807,,ipq_experienced_realism,,ipq_experienced_realism
 dev_creativity_eyetracking_2026,post-questionnaire.csv,"13.Are you familiar with coding smells? If yes, name the ones that you are familiar with. (minimum 2)",curated_non_dv,,,,0.0,,,,,
 dev_creativity_eyetracking_2026,post-questionnaire.csv,2. What best describes your gender?,curated_non_dv,,,,0.0,,,,,
 dev_creativity_eyetracking_2026,post-questionnaire.csv,"21. Having performed the tasks, would you do anything different the next time around? Please specify.",curated_non_dv,,,,0.0,,,,,
@@ -142,6 +144,8 @@ dev_creativity_eyetracking_2026,post-questionnaire.csv,"5. Do you speak other la
 dev_creativity_eyetracking_2026,post-questionnaire.csv,6.What is your English proficiency level?,curated_non_dv,,,,0.0,,,,,
 dev_creativity_eyetracking_2026,post-questionnaire.csv,7.  What is your highest level of formal education (educational attainment)?,curated_non_dv,,,,0.0,,,,,
 dev_creativity_eyetracking_2026,post-questionnaire.csv,8. What is your department?,curated_non_dv,,,,0.0,,,,,
+dev_creativity_eyetracking_2026,post-questionnaire.csv,"9. On a scale from 1 to 10, how do you estimate your programming experience? 
+(very inexperienced: 1 - very experienced: 10)",curated_non_dv,,,ipq_experienced_realism,0.3721,0.4337,,paas_mental_effort,,ipq_experienced_realism
 dev_creativity_eyetracking_2026,task1-final.csv,AOI,curated_non_dv,,,,0.0,,,,,
 dev_creativity_eyetracking_2026,task1-final.csv,AOI_NO,curated_non_dv,,,dwell_time,0.1385,0.7556,,dwell_time,,dwell_time
 dev_creativity_eyetracking_2026,agg_metrics_codeGrits_task1(in).csv,DAT_group,curated_non_dv,,,,0.0,,,,,
@@ -158,6 +162,18 @@ dev_creativity_eyetracking_2026,NASA_TLX_Scores.csv,dat_score,curated_non_dv,,,d
 dev_creativity_eyetracking_2026,NASA_TLX_Scores.csv,rat_duration,curated_non_dv,,,task_completion_time,0.363,0.4673,,,,fixation_duration
 dev_creativity_eyetracking_2026,NASA_TLX_Scores.csv,rat_group,curated_non_dv,,,,0.0,,,,,
 dev_creativity_eyetracking_2026,NASA_TLX_Scores.csv,rat_score,curated_non_dv,,,TLX_SCORE,0.1955,0.6902,,TLX_SCORE,,TLX_SCORE
+dev_creativity_eyetracking_2026,post-questionnaire.csv,"15. Mental Demand : How much mental and perceptual activity was required (e.g., thinking, deciding, calculating, remembering, looking, searching, etc)? Was the mission easy or demanding, simple or complex, exacting or forgiving? 
+ (0 = Very Low –  100 = Very High)",dv,mental_demand,mental_demand,mental_demand,0.8872,0.8872,1.0,mental_demand,,mental_demand
+dev_creativity_eyetracking_2026,post-questionnaire.csv,"16. Physical Demand : How much physical activity was required (e.g., pushing, pulling, turning, controlling, activating, etc.)? Was the mission easy or demanding, slow or brisk, slack or strenuous, restful or laborious? 
+ (0 = Very Low –  100 = Very High)",dv,physical_demand,physical_demand,physical_demand,0.937,0.937,1.0,mental_demand,physical_demand,physical_demand
+dev_creativity_eyetracking_2026,post-questionnaire.csv,"17. Temporal Demand : How much time pressure did you feel due to the rate or pace at which the mission occurred? Was the pace slow and leisurely or rapid and frantic? 
+ (0 = Very Low –  100 = Very High)",dv,temporal_demand,temporal_demand,temporal_demand,0.8015,0.8015,1.0,mental_demand,,temporal_demand
+dev_creativity_eyetracking_2026,post-questionnaire.csv,"18. Performance Demand : How successful do you think you were in accomplishing the goals of the mission? How satisfied were you with your performance in accomplishing these goals? 
+ (0 = Very Low –  100 = Very High)",dv,performance,performance,performance,0.8282,0.8282,1.0,performance,,performance
+dev_creativity_eyetracking_2026,post-questionnaire.csv,"19. Effort : How hard did you have to work (mentally and physically) to accomplish your level of performance? 
+ (0 = Very Low –  100 = Very High)",dv,effort,effort,effort,0.551,0.551,1.0,mental_demand,,effort
+dev_creativity_eyetracking_2026,post-questionnaire.csv,"20. Frustration : How discouraged, stressed, irritated, and annoyed versus gratified, relaxed, content, and complacent did you feel during your mission? 
+ (0 = Very Low –  100 = Very High)",dv,frustration,frustration,frustration,0.7205,0.7205,1.0,paas_mental_effort,,frustration
 dev_creativity_eyetracking_2026,task1-final.csv,Average_duration_of_fixations,dv,fixation_duration,fixation_duration,fixation_duration,0.6634,0.6634,1.0,fixation_duration,fixation_duration,fixation_duration
 dev_creativity_eyetracking_2026,task1-final.csv,Average_pupil_diameter,dv,pupil_dilation,pupil_dilation,pupil_dilation,0.8508,0.8508,1.0,fixation_duration,,pupil_dilation
 dev_creativity_eyetracking_2026,task1-final.csv,Number_of_fixations,dv,fixation_count,fixation_count,fixation_count,0.7697,0.7697,1.0,fixation_count,,fixation_count
@@ -749,18 +765,88 @@ p300_attention_bci_2024,Questionnaire scores.csv,Mental Demand (NASA TLX),dv,men
 p300_attention_bci_2024,Questionnaire scores.csv,Performance (NASA TLX),dv,performance,performance,performance,0.8086,0.8086,1.0,mental_demand,performance,performance
 p300_attention_bci_2024,Questionnaire scores.csv,Physical Demand (NASA TLX),dv,physical_demand,physical_demand,physical_demand,0.922,0.922,1.0,physical_demand,physical_demand,physical_demand
 p300_attention_bci_2024,Questionnaire scores.csv,Temporal Demand (NASA TLX),dv,temporal_demand,temporal_demand,temporal_demand,0.8934,0.8934,1.0,temporal_demand,temporal_demand,temporal_demand
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Effort vs. Performance
+Effort: ""How hard did you have to work (mentally and physically)?""
+Performance: ""How successful were you in accomplishing the task’s goals?""",curated_non_dv,,,,0.0,,,,,
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Effort vs. Physical Demand
+Effort: ""How hard you had to work.""
+Physical Demand: ""Physical activity required.""",curated_non_dv,,,,0.0,,,,,
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Frustration vs. Effort
+Frustration: ""How stressed or annoyed you felt.""
+Effort: ""How hard you had to work.""",curated_non_dv,,,,0.0,,,,,
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Frustration vs. Mental Demand
+Frustration: ""How stressed or annoyed you felt.""
+Mental Demand: ""Mental activity required.""",curated_non_dv,,,,0.0,,,,,
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Mental Demand vs. Effort
+Mental Demand: ""Mental activity required.""
+Effort: ""How hard you had to work.""",curated_non_dv,,,,0.0,,,,,
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Mental Demand vs. Physical Demand
+Mental Demand: ""Mental activity required.""
+Physical Demand: ""Physical activity required.""",curated_non_dv,,,,0.0,,,,,
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Performance vs. Frustration
+Performance: ""How successful you were in the task.""
+Frustration: ""How stressed or annoyed you felt.""",curated_non_dv,,,,0.0,,,,,
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Performance vs. Mental Demand
+Performance: ""How successful you were.""
+Mental Demand: ""Mental activity required.""",curated_non_dv,,,,0.0,,,,,
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Performance vs. Temporal Demand
+Performance: ""How successful you were.""
+Temporal Demand: ""Time pressure you felt.""",curated_non_dv,,,,0.0,,,,,
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Physical Demand vs. Frustration
+Physical Demand: ""Physical activity required (e.g., pushing, pulling).""
+Frustration: ""How stressed or annoyed you felt.""",curated_non_dv,,,,0.0,,,,,
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Physical Demand vs. Performance
+Physical Demand: ""Physical activity required.""
+Performance: ""How successful you were.""",curated_non_dv,,,,0.0,,,,,
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Physical Demand vs. Temporal Demand
+Physical Demand: ""Physical activity required.""
+Temporal Demand: ""Time pressure you felt.""",curated_non_dv,,,,0.0,,,,,
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Study number
+(You study number)",curated_non_dv,,,fixation_count,0.0578,0.8513,,sts_ad_trust,,number_of_collisions
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Temporal Demand vs. Effort
+Temporal Demand: ""Time pressure you felt during the task.""
+Effort: ""How hard you had to work.""",curated_non_dv,,,,0.0,,,,,
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Temporal Demand vs. Frustration
+Temporal Demand: ""Time pressure you felt during the task.""
+Frustration: ""How stressed or annoyed you felt.""",curated_non_dv,,,,0.0,,,,,
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Temporal Demand vs. Mental Demand
+Temporal Demand: ""Time pressure you felt.""
+Mental Demand: ""Mental activity required (e.g., thinking, calculating).""",curated_non_dv,,,,0.0,,,,,
 pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,Timestamp,curated_non_dv,,,,0.0,,,,,
 pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,Tool,curated_non_dv,,,,0.0,,,,,
 pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,Total score,curated_non_dv,,,,0.0,,,,,
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Effort 
+How hard did you have to work (mentally and physically) to achieve your performance level?
+
+Scale: 0 (Low) – 20 (High).",dv,effort,effort,effort,0.6851,0.6851,1.0,effort,,performance
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Frustration
+How insecure, irritated, or stressed did you feel during the task?
+
+Scale: 0 (Low) – 20 (High).",dv,frustration,frustration,frustration,0.8255,0.8255,1.0,frustration,,frustration
 pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I felt very confident using the system.,dv,SUS9,SUS9,SUS9,0.6945,0.6945,1.0,usability,,SUS9
 pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I found the system unnecessarily complex.,dv,SUS2,SUS2,SUS2,0.5872,0.5872,1.0,usability,,SUS2
 pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I found the system very cumbersome to use.,dv,SUS8,SUS8,SUS8,0.5914,0.5914,1.0,usability,,usability
 pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I found the various functions in this system were well integrated.,dv,SUS5,,SUS5,0.473,0.473,1.0,retention_time,,SUS5
 pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I needed to learn a lot of things before I could get going with this system.,dv,SUS10,,SUS10,0.3894,0.3894,1.0,rsme,,SUS10
 pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I think that I would like to use this system frequently.,dv,SUS1,,SUS1,0.3353,0.3353,1.0,usability,,SUS1
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,"I think that I would need the support of a technical person to be able to use this
+system.",dv,SUS4,SUS4,SUS4,0.5764,0.5764,1.0,tam_perceived_ease_of_use,,SUS4
 pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I thought the system was easy to use.,dv,SUS3,,tam_perceived_ease_of_use,0.3264,0.1929,3.0,tam_perceived_ease_of_use,,usability
 pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I thought there was too much inconsistency in this system.,dv,SUS6,SUS6,SUS6,0.538,0.538,1.0,usability,,SUS6
 pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I would imagine that most people would learn to use this system very quickly.,dv,SUS7,,SUS7,0.4616,0.4616,1.0,tam_perceived_ease_of_use,,SUS7
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Mental Demand
+How much mental and perceptual activity was required (e.g., thinking, deciding, calculating, remembering, looking, searching, etc.)? Was the task easy or demanding, simple or complex?
+Scale: 0 (Low) – 20 (High).",dv,mental_demand,mental_demand,mental_demand,0.8637,0.8637,1.0,mental_demand,,mental_demand
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Performance
+How successful were you in accomplishing the task’s goals? How satisfied were you with your performance?
+
+Scale: 0 (Low) – 20 (High).",dv,performance,performance,performance,0.8418,0.8418,1.0,performance,,performance
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Physical Demand 
+How much physical activity was required (e.g., pushing, pulling, turning, controlling, activating, etc.)? Was the task easy or demanding, slow or brisk, slack or strenuous?
+Scale: 0 (Low) – 20 (High).",dv,physical_demand,physical_demand,physical_demand,0.8998,0.8998,1.0,physical_demand,physical_demand,physical_demand
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Temporal Demand 
+How much time pressure did you feel due to the pace of the task? Was the pace slow and leisurely or rapid and frantic?
+Scale: 0 (Low) – 20 (High).",dv,temporal_demand,temporal_demand,temporal_demand,0.7809,0.7809,1.0,mental_demand,,temporal_demand
 remote_takeover_replay_2026,02_data/bayesian-RMANOVA.csv,ID,blocklisted_non_dv,,,,0.0,,,,,
 remote_takeover_replay_2026,02_data/bayesian-RMANOVA.csv,Scenario,blocklisted_non_dv,,,,0.0,,,,,
 remote_takeover_replay_2026,02_data/bayesian-RMANOVA.csv,GUI,curated_non_dv,,,,0.0,,,,,

@@ -89,6 +89,31 @@ Weights come from the studies of the other nine folds of a cross-validation over
 
 Neither new mapper reaches the 80% that automatic mapping would need. The probabilities are close to the observed shares below .7. Above .8, 64% of the answers of `model` are right although it states 88%.
 
+## Held-out results
+
+The mapper, the weights and the rules above were fixed in commit `e39d7a6`. All three primary tests favour `model` (Holm-corrected p < .001 each).
+
+| | `model` | `names` | `baseline` |
+|---|---|---|---|
+| Likeliest DV is right (DV columns) | .489 | .434 | .277 |
+| Right DV among the first three | .690 | .674 | |
+| Columns that receive a DV | 149 | 92 | 537 |
+| Share of these that is right | .859 [.674, .974] | .859 [.738, .930] | .263 [.196, .354] |
+| Right minus wrong mappings per column | .115 [.051, .185] | .071 [.029, .128] | −.273 [−.374, −.161] |
+| Mean log probability of the right option | −1.183 | −1.507 | |
+
+| Test | Difference | Corrected p |
+|---|---|---|
+| A, first choice right, `model` against `baseline` | .212 [.118, .317] | .0006 |
+| B, right minus wrong mappings, `model` against `baseline` | .388 [.277, .486] | .0006 |
+| C, log probability, `model` against `names` | .324 [.152, .544] | .0006 |
+
+**Decision 1.** 86% of the accepted mappings of both mappers are right, so automatic mapping stays the default. The lower ends of the intervals are 67% and 74%. A person should therefore still check the accepted mappings. **Decision 2.** Test C favours `model`, so it is the recommended mapper.
+
+Both mappers accept few columns. `model` maps 25% of the DV columns correctly without help, and the right DV is among its first three for 69%.
+
+**Deviation from the design.** The first run covered 903 of the 934 columns (commit `7d2c3bd`). Git writes line breaks in CSV headers as CRLF on Windows, and the preparation did not find 31 headers in the tables. The same mapper then answered the missing columns. The first run led to the same decisions (85% and 86% right, corrected p = .0006 in every test).
+
 ## Reproduce
 
 ```bash
