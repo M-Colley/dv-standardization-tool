@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 """Publication-quality figures for the OpenDV-HCI cross-study analysis (CHI format).
 
-Reads the artifacts produced by batch standardization
-(``run_batch_standardization.py`` or ``run_catalog_meta_analysis.py``: the run
-whose ``standardized`` folder the analysis read, as recorded in its
-``analysis_results.json``; OPENDV_BATCH_DIR overrides it) and ``multi_study_analysis.py``
-(the full meta-analysis suite, ``analyses/output_python_full``) and renders a
-cohesive figure set sized for the ACM
-CHI two-column template. Every figure is written as both a vector PDF (for
-LaTeX inclusion) and a 300-dpi PNG (for preview).
+Reads the outputs of the 88-study corpus (``analyses/opendv_corpus``): the analysis
+(``multi_study_analysis.py``), the cross-study relations (``construct_relations.py``), the
+harmonization shares (``value.py``) and the batch run behind them, which the analysis names in
+its ``analysis_results.json``. Another run is drawn by setting OPENDV_ANALYSIS_DIR,
+OPENDV_RELATIONS_DIR, OPENDV_VALUE_DIR and OPENDV_BATCH_DIR. The figures fit the ACM CHI
+two-column template, each as a vector PDF for LaTeX and a 300-dpi PNG.
 
 Run:
     python analyses/make_chi_figures.py
@@ -24,15 +22,18 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import yaml
-from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 from opendv._paths import REPO_ROOT as REPO
-from opendv.analysis.multi_study_analysis import _load_dv_measurement_metadata  # noqa: E402
+from opendv.analysis import construct_relations as relations
+from opendv.analysis.multi_study_analysis import _load_dv_measurement_metadata, participant_level
 
 # Overridable so alternative runs can be rendered without touching the
 # committed figure set.
-ANALYSIS_DIR = Path(os.environ.get("OPENDV_ANALYSIS_DIR", REPO / "analyses" / "output_python_full"))
+CORPUS = REPO / "analyses" / "opendv_corpus"
+ANALYSIS_DIR = Path(os.environ.get("OPENDV_ANALYSIS_DIR", CORPUS / "analysis"))
+RELATIONS_DIR = Path(os.environ.get("OPENDV_RELATIONS_DIR", CORPUS / "relations"))
+VALUE_DIR = Path(os.environ.get("OPENDV_VALUE_DIR", CORPUS / "value"))
 
 
 def _analysed_batch_dir(analysis_dir: Path) -> Path | None:
@@ -141,7 +142,9 @@ DV_LABEL = {
     "sart_understanding": "SART Underst.", "sart_total": "SART Total",
     "tia_understanding_predictability": "TiA Underst./Pred.", "tia_trust_in_automation": "TiA Trust",
     "tia_intention_of_developers": "TiA Intention Dev.", "tia_reliability_competence": "TiA Reliab./Comp.",
-    "acceptance_rating": "Acceptance",
+    "task_completion_time": "Completion Time", "task_success": "Task Success", "sart_demand": "SART Demand",
+    "sart_supply": "SART Supply", "hr_bpm": "Heart Rate", "hrv_rmssd": "HRV (RMSSD)", "arousal": "Arousal",
+    "valence": "Valence", "aesthetics_rating": "Aesthetics", "error_rate": "Error Rate",
 }
 
 
@@ -177,17 +180,13 @@ if _missing:
         f"{', '.join(_missing)} not found in {ANALYSIS_DIR}; Fig. 4 is drawn from the analysis "
         "without LLM-mapped columns. Run `opendv analyze ... --exclude-llm-deduced` first."
     )
-summary_primary = pd.read_csv(_PRIMARY["summary"])
+summary_primary = participant_level(pd.read_csv(_PRIMARY["summary"]))
 meta_primary = pd.read_csv(_PRIMARY["meta"])
 freq = pd.read_csv(ANALYSIS_DIR / "dv_frequency.csv")
 run_summary = json.loads((BATCH_DIR / "run_summary.json").read_text(encoding="utf-8"))
 results = pd.DataFrame(run_summary["results"])
-causal = json.loads((ANALYSIS_DIR / "analysis_results.json").read_text(encoding="utf-8")).get("causal_discovery")
-causal_edges = (
-    pd.read_csv(ANALYSIS_DIR / "causal_edges.csv")
-    if (ANALYSIS_DIR / "causal_edges.csv").is_file()
-    else pd.DataFrame(columns=["from", "to", "coefficient"])
-)
+pooled_relations = pd.read_csv(RELATIONS_DIR / "relations_pooled.csv")
+study_relations = pd.read_csv(RELATIONS_DIR / "relations_by_study.csv")
 
 # Every number quoted in a caption below is derived from these artifacts, so
 # the figures stay correct when sources, schemas or the LLM setting change.
@@ -308,8 +307,8 @@ def fig_presence():
     ax_right = fig.add_subplot(gs[1, 1], sharey=ax)
 
     # main presence grid
-    for j, d in enumerate(dv_order):
-        for i, s in enumerate(study_order):
+    for j in range(nD):
+        for i in range(nS):
             if P.iloc[i, j]:
                 ax.add_patch(plt.Rectangle((j + 0.08, i + 0.08), 0.84, 0.84,
                                            facecolor=colors[j], edgecolor="none", alpha=0.92))
@@ -456,17 +455,17 @@ def fig_overlap():
 # FIGURE 4 — Forest plot: NASA-TLX Mental Demand, without LLM-mapped columns
 # ══════════════════════════════════════════════════════════════════════════════
 def _forest_rows(dv, summary, meta):
-    """Per-study rows and the pooled estimate that Fig. 4 and the teaser's panel (c) draw."""
+    """Per-study rows (participants' mean answers) and the pooled estimate with its HKSJ interval."""
     sub = summary[(summary["dv"] == dv) & (summary["n"] > 1) & (summary["sd"] > 0)].copy()
     sub = sub.sort_values("mean").reset_index(drop=True)
     mrow = meta[meta["dv"] == dv].iloc[0]
     means = sub["mean"].values
     ses = sub["sd"].values / np.sqrt(sub["n"].values)
-    w = 1.0 / ses ** 2
+    w = 1.0 / (ses ** 2 + mrow["tau2"])
     return {
         "dv": dv, "sub": sub, "mrow": mrow, "k": len(sub), "means": means,
         "lo": means - 1.96 * ses, "hi": means + 1.96 * ses, "wpct": 100 * w / w.sum(),
-        "pm": mrow["random_effects_mean"], "plo": mrow["ci95_low"], "phi": mrow["ci95_high"],
+        "pm": mrow["random_effects_mean"], "plo": mrow["hksj_ci95_low"], "phi": mrow["hksj_ci95_high"],
         "pi_lo": mrow.get("prediction_interval_low"), "pi_hi": mrow.get("prediction_interval_high"),
     }
 
@@ -511,9 +510,9 @@ def fig_forest(dv="mental_demand", fname="fig4_forest_mental_demand", summary=No
     pm, plo, phi = d["pm"], d["plo"], d["phi"]
 
     fig, (axf, axt) = plt.subplots(
-        1, 2, figsize=(COL2, 0.55 * k + 1.7),
+        1, 2, figsize=(COL2, 0.165 * k + 1.1),
         gridspec_kw={"width_ratios": [3.1, 2.0], "wspace": 0.02})
-    _draw_forest(axf, d)
+    _draw_forest(axf, d, label_size=6.2, marker_base=2.4, marker_per_pct=0.5)
     ys = np.arange(k, 0, -1)
 
     # annotation table
@@ -523,7 +522,7 @@ def fig_forest(dv="mental_demand", fname="fig4_forest_mental_demand", summary=No
     cx = {"n": 0.02, "mean": 0.30, "w": 0.55, "ci": 0.74}
     hf = {"family": "monospace", "size": 6.6, "weight": "bold"}
     mf = {"family": "monospace", "size": 6.6}
-    axt.text(cx["n"], k + 0.55, "N obs", fontdict=hf)
+    axt.text(cx["n"], k + 0.55, "People", fontdict=hf)
     axt.text(cx["mean"], k + 0.55, "Mean", fontdict=hf)
     axt.text(cx["w"], k + 0.55, "Wt", fontdict=hf)
     axt.text(cx["ci"], k + 0.55, "95% CI", fontdict=hf)
@@ -541,102 +540,49 @@ def fig_forest(dv="mental_demand", fname="fig4_forest_mental_demand", summary=No
 
     i2, tau2, q, qp = mrow["heterogeneity_i2_pct"], mrow["tau2"], mrow["heterogeneity_q"], mrow["q_pvalue"]
     pstr = "p < 0.001" if qp < 0.001 else f"p = {qp:.3f}"
-    het = (f"Random-effects (DerSimonian–Laird), k = {k} studies.   "
-           f"Heterogeneity: I² = {i2:.1f}%,  τ² = {tau2:.2f},  Q({k-1}) = {q:.0f}, {pstr}")
-    if pd.notna(mrow.get("hksj_ci95_low")):
-        het += (f"\nHartung–Knapp–Sidik–Jonkman 95% CI (t, {k - 1} df): "
-                f"[{mrow['hksj_ci95_low']:.1f}, {mrow['hksj_ci95_high']:.1f}]")
-    fig.text(0.5, -0.015, het, ha="center", va="top", fontsize=6.4, color="#555555",
-             family="monospace")
-    fig.suptitle("Evidence synthesis unlocked by standardization: NASA-TLX Mental Demand",
-                 x=0.045, y=1.02, ha="left", fontsize=9, fontweight="bold")
-    fig.text(0.045, 0.965,
-             "Pooling is only possible because heterogeneous source labels were mapped to one canonical DV "
-             "(curated mappings only; LLM-mapped columns left out).\n"
-             "Very high I² shows that shared names still mask scale/population differences.",
-             ha="left", va="top", fontsize=6.2, color="#777777")
+    het = (f"Random effects ({mrow['estimator']}, HKSJ interval), k = {k} studies. "
+           f"I² = {i2:.1f}%, τ² = {tau2:.2f}, Q({k - 1}) = {q:,.0f}, {pstr}. Dashed: 95% prediction interval.")
+    axf.set_title(f"{dv_label(dv)}: mean answer per study", loc="left", fontsize=8.5, fontweight="bold")
+    fig.text(0.5, axf.get_position().y0 - 0.48 / fig.get_figheight(), het, ha="center", va="top", fontsize=6.4,
+             color="#444444")
     save(fig, fname)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# FIGURE 5 — Cross-study causal structure (LiNGAM DAG)
+# FIGURE 5 — Correlations between constructs, pooled over studies
 # ══════════════════════════════════════════════════════════════════════════════
-def _causal_scope() -> str:
-    """'Within-study' when the DAG was fitted on one study's rows, else 'Cross-study'."""
-    return "Cross-study" if len((causal or {}).get("studies_used") or []) != 1 else "Within-study"
+def _matrix_labels(dvs):
+    return {dv: dv_label(dv) if dv in DV_LABEL else dv.replace("_", " ") for dv in dvs}
 
 
-def fig_causal():
-    order = causal["causal_order"]
-    edges = causal_edges
-    # layout: causal order left -> right, alternating vertical offset
-    pos = {}
-    for i, dv in enumerate(order):
-        pos[dv] = (i * 1.0, 0.32 if i % 2 else -0.32)
+def _covered_by_one_study(pairs) -> int:
+    """Most of these pairs that any single study measured."""
+    wanted = {frozenset(pair) for pair in pairs}
+    rows = study_relations[(study_relations["level"] == "curated")
+                           & (study_relations["association"] == "between_person")]
+    covered = [frozenset(pair) in wanted for pair in zip(rows["dv_x"], rows["dv_y"], strict=True)]
+    return int(rows[covered].groupby("study").size().max())
 
-    fig, ax = plt.subplots(figsize=(COL2, 2.25))
-    ax.set_xlim(-0.6, (len(order) - 1) + 0.6)
-    ax.set_ylim(-1.0, 1.0)
-    ax.axis("off")
 
-    # edges
-    emax = edges["coefficient"].abs().max()
-    for _, e in edges.iterrows():
-        if e["from"] not in pos or e["to"] not in pos:
-            continue
-        x0, y0 = pos[e["from"]]
-        x1, y1 = pos[e["to"]]
-        coef = e["coefficient"]
-        col = BLUE if coef > 0 else RED
-        lw = 1.0 + 3.2 * abs(coef) / emax
-        arr = FancyArrowPatch(
-            (x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=12,
-            linewidth=lw, color=col, alpha=0.85,
-            connectionstyle="arc3,rad=0.18", shrinkA=20, shrinkB=20, zorder=1)
-        ax.add_patch(arr)
-        mx, my = (x0 + x1) / 2, (y0 + y1) / 2 + (0.16 if abs(y1 - y0) < 0.1 else 0.0)
-        ax.text(mx, my + 0.10, f"{coef:+.2f}", ha="center", va="center", fontsize=7,
-                color=col, fontweight="bold",
-                bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85))
-
-    # nodes
-    for dv, (x, y) in pos.items():
-        c = CLUSTER_COLOR[dv_cluster(dv)]
-        ax.scatter([x], [y], s=2300, color=c, alpha=0.9, edgecolor="white", linewidth=1.5, zorder=2)
-        ax.text(x, y, dv_label(dv).replace(" ", "\n"), ha="center", va="center",
-                fontsize=6.6, color="white", fontweight="bold", zorder=3, linespacing=0.9)
-
-    # causal-order baseline annotation
-    for i in range(len(order) - 1):
-        ax.annotate("", xy=(i + 0.62, -0.78), xytext=(i + 0.38, -0.78),
-                    arrowprops=dict(arrowstyle="-|>", color="#bbbbbb", lw=0.8))
-    ax.text((len(order) - 1) / 2, -0.93, "inferred causal order (DirectLiNGAM)",
-            ha="center", va="center", fontsize=6, color="#999999", style="italic")
-
-    legend = [
-        Line2D([0], [0], color=BLUE, lw=2.4, label="positive effect"),
-        Line2D([0], [0], color=RED, lw=2.4, label="negative effect"),
-    ]
-    ax.legend(handles=legend, loc="upper right", fontsize=6.5, bbox_to_anchor=(1.0, 1.02))
-    ax.set_title(f"{_causal_scope()} causal structure among standardized DVs",
-                 x=0.0, ha="left", fontsize=9, loc="left", pad=2)
-    method = {
-        "complete_case": "complete-case",
-        "clique_complete_case": "complete-case on the largest co-observed DV set",
-        "synthetic_cholesky": "SYNTHETIC rows from a pairwise correlation matrix",
-    }.get(causal.get("used_method"), str(causal.get("used_method")))
-    studies_used = causal.get("studies_used") or []
-    if len(studies_used) == 1:
-        scope = f"all rows from one study ({study_label(studies_used[0])}), i.e. a within-study DAG"
-    elif studies_used:
-        scope = f"{len(studies_used)} studies"
-    else:
-        scope = "studies not recorded"
-    fig.text(0.045, 0.02,
-             f"DirectLiNGAM on within-study z-scores ({method}; n = {causal['n_observations']:,} obs; "
-             f"{scope}). Edge weights are structural coefficients.",
-             ha="left", va="bottom", fontsize=6.2, color="#777777")
-    save(fig, "fig5_causal_dag")
+def fig_relations():
+    dvs = relations.matrix_dvs(pooled_relations)
+    fig, ax = plt.subplots(figsize=(COL2, 0.27 * len(dvs) + 0.95))
+    relations.plot_matrix(pooled_relations, ax=ax, dvs=dvs, labels=_matrix_labels(dvs))
+    shown = pooled_relations[
+        (pooled_relations["level"] == "curated") & (pooled_relations["association"] == "between_person")
+        & (pooled_relations["k_studies"] >= relations.FINDING_MIN_K) & (pooled_relations["pair_type"] != "shared_items")
+        & pooled_relations["dv_x"].isin(dvs) & pooled_relations["dv_y"].isin(dvs)]
+    best = _covered_by_one_study(zip(shown["dv_x"], shown["dv_y"], strict=True))
+    ax.text(1.0, 1.0, "\n".join([
+        "Pooled correlation of participant means (upper number)",
+        "and number of studies (lower number), 3 or more studies.",
+        "Bold: false-discovery rate below 5%.",
+        "Frame: 95% prediction interval excludes 0.",
+        "Hatched: the total contains the item.",
+        f"{len(shown)} pairs of measures; no single study has more than {best}.",
+    ]), transform=ax.transAxes, ha="right", va="top", fontsize=7, color="#444444", linespacing=1.5)
+    fig.tight_layout()
+    save(fig, "fig5_construct_relations")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -675,82 +621,71 @@ def fig_coverage():
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# TEASER — presence, overlap, forest and causal panels for page 1
+# TEASER — what a shared vocabulary makes comparable
 # ══════════════════════════════════════════════════════════════════════════════
-def fig_teaser(dv="mental_demand", summary=None, meta=None):
-    """Panels (a), (b) and (d) are the saved Fig. 2, 3 and 5 PNGs, each placed in a box of its
-    own aspect ratio. Panel (c) is drawn here: Fig. 4's 0.56 aspect (k rows plus a table) would
-    shrink it to a third of its width in a 2x2 grid of equal cells. Layout, in inches:
-    (a) and (b) side by side over (d) on the left, (c) the full height of the right column."""
-    import matplotlib.image as mpimg
-    summary = summary_primary if summary is None else summary
-    meta = meta_primary if meta is None else meta
-    imgs = {key: (mpimg.imread(OUT / png) if (OUT / png).exists() else None)
-            for key, png in (("a", "fig2_presence_matrix.png"), ("b", "fig3_overlap_heatmap.png"),
-                             ("d", "fig5_causal_dag.png"))}
-    if causal is None:
-        imgs["d"] = None  # an old fig5 PNG would show a DAG this analysis did not fit
+def _teaser_shares(ax) -> None:
+    """Study pairs that have a measure in common, by how the columns are identified."""
+    table = pd.read_csv(VALUE_DIR / "poolability.csv")
+    table = table[table["subset"] == "all"].set_index("strategy")
+    rows = [("raw_label", "column name"), ("normalized_label", "name, case and\npunctuation ignored"),
+            ("opendv", "OpenDV mapping")]
+    for i, (strategy, _) in enumerate(rows):
+        share = 100 * table.loc[strategy, "share_of_pairs_sharing"]
+        ax.barh(i, share, height=0.55, color=BLUE if strategy == "opendv" else GREY)
+        ax.text(share + 0.8, i, f"{share:.1f}%", va="center", ha="left", fontsize=6.5, color=INK)
+    ax.set_yticks(range(len(rows)), [label for _, label in rows], fontsize=6.5)
+    ax.set_ylim(len(rows) - 0.5, -0.5)
+    ax.set_xlim(0, 42)
+    ax.set_xticks([])
+    ax.tick_params(length=0)
+    for side in ("top", "right", "bottom"):
+        ax.spines[side].set_visible(False)
 
-    def aspect(key, default):
-        img = imgs[key]
-        return img.shape[1] / img.shape[0] if img is not None else default
 
-    W, gap, cap, top, bottom = COL2, 0.12, 0.2, 0.3, 0.04
-    stat_h = 0.16                                   # (c)'s statistics line under its caption
-    w_right = 2.3                                   # forest column
-    w_left = W - w_right - gap
-    asp_a, asp_b, asp_d = aspect("a", 1.35), aspect("b", 1.09), aspect("d", 3.6)
-    h1 = (w_left - gap) / (asp_a + asp_b)           # (a) and (b) share one row height
-    wa, wb = asp_a * h1, asp_b * h1
-    h2 = w_left / asp_d                             # (d) spans the left column
-    H = top + cap + h1 + gap + cap + h2 + bottom
-    fig = plt.figure(figsize=(W, H))
+def _teaser_forest(ax, dv_x: str, dv_y: str) -> str:
+    """Study correlations of one pair with the pooled value; returns its statistics as text."""
+    def rows(frame):
+        return frame[(frame["level"] == "curated") & (frame["association"] == "between_person")
+                     & (frame["dv_x"] == dv_x) & (frame["dv_y"] == dv_y)]
+    studies = rows(study_relations).sort_values("r", ascending=False)
+    pooled = rows(pooled_relations).iloc[0]
+    y = np.arange(len(studies))
+    ax.hlines(y, studies["ci95_low"], studies["ci95_high"], color=GREY, lw=1.2)
+    ax.scatter(studies["r"], y, s=14, color=GREY, zorder=3)
+    bottom = len(studies) + 0.2
+    ax.hlines(bottom, pooled["hksj_ci95_low"], pooled["hksj_ci95_high"], color=BLUE, lw=2.2)
+    ax.scatter([pooled["pooled_r"]], [bottom], marker="D", s=26, color=BLUE, zorder=3)
+    ax.axvline(0, color="#777777", lw=0.7)
+    names = [f"{study_label(s).replace('_', ' ')} (n = {n})" for s, n in
+             zip(studies["study"], studies["n_participants"], strict=True)]
+    ax.set_yticks([*y, bottom], [*names, "pooled"], fontsize=6)
+    ax.set_ylim(bottom + 0.7, -0.7)
+    ax.set_xlim(-1, 0.6)
+    ax.set_xlabel("correlation r", fontsize=6.5)
+    ax.tick_params(axis="x", labelsize=6)
+    ax.tick_params(axis="y", length=0)
+    for side in ("top", "right", "left"):
+        ax.spines[side].set_visible(False)
+    return (f"r = {pooled['pooled_r']:.2f} [{pooled['hksj_ci95_low']:.2f}, {pooled['hksj_ci95_high']:.2f}], "
+            f"{int(pooled['k_studies'])} studies, I² = {pooled['heterogeneity_i2_pct']:.0f}%").replace("-", "−")
 
-    def axes_at(x, y_top, w, h):                    # inches from the top-left corner
-        return fig.add_axes([x / W, 1 - (y_top + h) / H, w / W, h / H])
 
-    def caption(x, y_top, text):
-        fig.text(x / W, 1 - (y_top + cap - 0.05) / H, text, fontsize=8, fontweight="bold",
-                 ha="left", va="bottom")
-
-    y1 = top + cap
-    y2 = y1 + h1 + gap + cap
-    placed = (("a", 0.0, y1, wa, h1, f"(a) DV coverage across {N_STUDIES} datasets"),
-              ("b", wa + gap, y1, wb, h1, "(b) Pairwise overlap (Jaccard)"),
-              ("d", 0.0, y2, w_left, h2, f"(d) {_causal_scope()} causal structure"))
-    for key, x, y, w, h, text in placed:
-        ax = axes_at(x, y, w, h)
-        if imgs[key] is not None:
-            ax.imshow(imgs[key], aspect="auto")
-        ax.axis("off")
-        caption(x, y - cap, text)
-
-    d = _forest_rows(dv, summary, meta)
-    labels = [study_label(s) for s in d["sub"]["study"]] + ["Pooled (RE)"]
-    renderer = fig.canvas.get_renderer()
-    probe = [fig.text(0, 0, lab, fontsize=5.5, fontweight="bold") for lab in labels]
-    label_w = max(t.get_window_extent(renderer=renderer).width for t in probe) / fig.dpi + 0.06
-    for t in probe:
-        t.remove()
-    x_c = w_left + gap
-    y_c = y1 + stat_h
-    axc = axes_at(x_c + label_w, y_c, w_right - label_w, H - y_c - bottom - 0.32)
-    unit = DV_META.get(dv, {}).get("primary_unit", "")
-    _draw_forest(axc, d, label_size=5.5, xlabel_size=6, line_width=0.8, pi_width=0.7,
-                 marker_base=1.6, marker_per_pct=0.09, pooled_label="Pooled (RE)",
-                 xlabel="group mean" + (f", {unit}" if unit else ""))
-    axc.tick_params(axis="x", labelsize=5.5)
-    mrow = d["mrow"]
-    stat = f"k = {d['k']} studies, pooled {d['pm']:.2f}"
-    if pd.notna(mrow.get("hksj_ci95_low")):
-        stat += f", HKSJ [{mrow['hksj_ci95_low']:.1f}, {mrow['hksj_ci95_high']:.1f}]"
-    stat += f", I² = {mrow['heterogeneity_i2_pct']:.1f}%"
-    fig.text(x_c / W, 1 - (y1 + 0.02) / H, stat, ha="left", va="top", fontsize=5.5, color="#555555")
-    caption(x_c, top, f"(c) Meta-analysis: {dv_label(dv)}")
-
-    fig.text(0.5, 1 - 0.06 / H, "OpenDV-HCI: standardizing dependent variables turns fragmented "
-             "open datasets into comparable, synthesizable evidence",
-             ha="center", va="top", fontsize=8.5, fontweight="bold")
+def fig_teaser():
+    """Page-1 overview: (a) shared measures, (b) one relation study by study, (c) all relations."""
+    dvs = relations.matrix_dvs(pooled_relations, min_pairs=8)
+    fig = plt.figure(figsize=(COL2, 3.75))
+    captions = dict(fontsize=7.5, fontweight="bold", color=INK, ha="left", va="top")
+    fig.text(0.0, 1.0, f"(a) Pairs of the {N_WITH_DVS} studies with a\ncommon measure, matched by", **captions)
+    _teaser_shares(fig.add_axes([0.155, 0.70, 0.225, 0.20]))
+    fig.text(0.0, 0.64, "(b) Workload (NASA-TLX) and usability (SUS)", **captions)
+    text = _teaser_forest(fig.add_axes([0.205, 0.09, 0.175, 0.47]), "TLX_SCORE", "usability")
+    fig.text(0.0, 0.602, text, fontsize=6.3, color="#444444", ha="left", va="top")
+    fig.text(0.43, 1.0, "(c) Correlations between measures, pooled over 3 or more studies", **captions)
+    fig.text(0.43, 0.962, "Lower number: studies. Bold: false-discovery rate < 5%. "
+             "Frame: prediction interval excludes 0.", fontsize=5.6, color="#444444", ha="left", va="top")
+    ax = fig.add_axes([0.555, 0.175, 0.445, 0.765])
+    relations.plot_matrix(pooled_relations, ax=ax, dvs=dvs, labels=_matrix_labels(dvs), text_size=5.2)
+    ax.tick_params(labelsize=6)
     save(fig, "fig0_teaser")
 
 
@@ -760,10 +695,7 @@ if __name__ == "__main__":
     fig_presence()
     fig_overlap()
     fig_forest()
-    if causal is not None:
-        fig_causal()
-    else:
-        print("  skipped fig5_causal_dag (no causal result in analysis_results.json)")
+    fig_relations()
     fig_coverage()
     fig_teaser()
     print("Done.")

@@ -64,36 +64,30 @@ def _summaries(input_dir: Path, meta_view: Path) -> dict[tuple[str, str, str], p
     """
     provenance = msa.load_mapping_provenance(meta_view)
     column_provenance = msa.load_column_provenance(meta_view) or None
-    variants = {
-        ("all", "observations"): {"llm_columns": "prefer_curated"},
-        ("all", "participants"): {"llm_columns": "prefer_curated", "repeated_measures_studies": True},
-    }
+    variants = {"all": {"llm_columns": "prefer_curated"}}
     if column_provenance is not None:
-        variants[("no_llm", "observations")] = {"llm_columns": "exclude"}
-        variants[("no_llm", "participants")] = {"llm_columns": "exclude", "repeated_measures_studies": True}
-    names = {key: "/".join(key) for key in variants}
+        variants["no_llm"] = {"llm_columns": "exclude"}
     loaded_studies = msa.load_study_variants(
         input_dir,
-        {names[key]: spec for key, spec in variants.items()},
+        variants,
         skip_files_without_dvs=True,
         column_provenance=column_provenance,
     )
     loaded = {}
     for mappings in CHOICES["mappings"]:
-        for unit in CHOICES["unit"]:
-            key = (mappings, unit) if (mappings, unit) in variants else ("all", unit)
-            studies = loaded_studies[names[key]]
-            canonical = msa._canonicalize_studies(studies)
-            for scales in CHOICES["scales"]:
-                summary = msa.harmonized_summary(
-                    studies,
-                    harmonize_scales=scales == "harmonized",
-                    mapping_provenance=provenance,
-                    canonical_studies=canonical,
-                )
-                if mappings == "no_llm":
-                    summary = summary[summary["mapping_source"] != msa.LLM_DEDUCED]
-                loaded[(mappings, unit, scales)] = summary
+        studies = loaded_studies.get(mappings, loaded_studies["all"])
+        canonical = msa._canonicalize_studies(studies)
+        for scales in CHOICES["scales"]:
+            summary = msa.harmonized_summary(
+                studies,
+                harmonize_scales=scales == "harmonized",
+                mapping_provenance=provenance,
+                canonical_studies=canonical,
+            )
+            if mappings == "no_llm":
+                summary = summary[summary["mapping_source"] != msa.LLM_DEDUCED]
+            loaded[(mappings, "observations", scales)] = summary
+            loaded[(mappings, "participants", scales)] = msa.participant_level(summary)
     return loaded
 
 
@@ -128,8 +122,8 @@ def summarize(specs: pd.DataFrame) -> pd.DataFrame:
     n_specs = int(np.prod([len(v) for v in CHOICES.values()]))
     for dv, sub in specs.groupby("dv", sort=True):
         reference = sub[
-            (sub["mappings"] == "all") & (sub["scales"] == "harmonized") & (sub["unit"] == "observations")
-            & (sub["tau2"] == "DL") & (sub["interval"] == "wald")
+            (sub["mappings"] == "all") & (sub["scales"] == "harmonized") & (sub["unit"] == "participants")
+            & (sub["tau2"] == "REML") & (sub["interval"] == "hksj")
         ]
         widths = sub["ci95_high"] - sub["ci95_low"]
         ref_row = reference.iloc[0] if len(reference) else None

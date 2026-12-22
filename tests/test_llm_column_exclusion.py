@@ -101,8 +101,7 @@ SUBSCALES = ["mental_demand", "effort", "frustration"]
 def _mixed_study_input(tmp_path: Path) -> Path:
     """Study ``s``: three curated NASA-TLX subscales in one table, EEG ratios
     LLM-mapped to mental demand in another, and an LLM-only trust column.
-    Study ``t``: the same curated subscales and a curated trust column. (Not
-    all six subscales, so the causal step does not replace them by the total.)"""
+    Study ``t``: the same curated subscales and a curated trust column."""
     rng = np.random.default_rng(20261114)
     root = tmp_path / "standardized"
     meta_rows: list[dict] = []
@@ -153,7 +152,6 @@ def test_llm_excluded_analysis_keeps_a_curated_column_that_shares_its_dv(tmp_pat
     msa.main([
         "--input-dir", str(root), "--output-dir", str(out), "--exclude-llm-deduced",
         "--no-measurement-invariance", "--study-designs", str(tmp_path / "designs.yaml"),
-        "--causal-min-rows", "50",
     ])
     curated = pd.read_csv(root / "s" / "labels-standardized.csv")["mental_demand"]
 
@@ -186,13 +184,6 @@ def test_llm_excluded_analysis_keeps_a_curated_column_that_shares_its_dv(tmp_pat
     effects = pd.read_csv(out / "contrast_effects.csv")
     assert set(effects.loc[effects["dv"] == "mental_demand", "mapping_source"]) == {"repo_mapping", "schema"}
 
-    # Causal discovery reads the studies without LLM-mapped columns: s's
-    # curated mental demand is shared with t, its LLM-only trust column is not.
-    causal = json.loads((out / "analysis_results.json").read_text(encoding="utf-8"))["causal_discovery"]
-    assert causal is not None
-    assert "mental_demand" in causal["dvs_used"]
-    assert "trust_rating" not in causal["dvs_used"]
-    assert sorted(causal["studies_used"]) == ["s", "t"]
 
 
 def test_multiverse_without_llm_keeps_curated_columns(tmp_path):
@@ -292,11 +283,13 @@ def test_variants_read_the_same_rows(tmp_path):
     provenance = msa.load_column_provenance(tmp_path / "meta_view.csv")
     loaded = msa.load_study_variants(
         root,
-        {"all": {}, "clean": {"llm_columns": "exclude"}, "means": {"repeated_measures_studies": True}},
+        {"all": {}, "same": {}, "clean": {"llm_columns": "exclude"}},
         column_provenance=provenance,
     )
     assert loaded["all"]["s"].index.equals(loaded["clean"]["s"].index)
-    assert len(loaded["means"]["s"]) == 60
+    # Variants that leave out the same columns share the frame.
+    assert loaded["same"]["s"] is loaded["all"]["s"]
+    assert loaded["clean"]["s"] is not loaded["all"]["s"]
     with pytest.raises(ValueError, match="llm_columns"):
         msa.load_study_variants(root, {"x": {"llm_columns": "drop"}})
 

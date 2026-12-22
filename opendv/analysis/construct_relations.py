@@ -1071,6 +1071,85 @@ def plot_findings(pooled: pd.DataFrame, study_rows: pd.DataFrame, path: Path, le
     plt.close(fig)
 
 
+# Diverging pair of the same guidance: blue and red around a neutral grey.
+_DIVERGING = ("#a3261f", "#d9756c", "#efefef", "#6aabf1", "#0f4a96")
+
+
+def matrix_dvs(pooled: pd.DataFrame, level: str = "curated", min_k: int = FINDING_MIN_K,
+               min_pairs: int = 4) -> list[str]:
+    """DVs related to at least *min_pairs* others in at least *min_k* studies each, by schema cluster."""
+    sub = pooled[(pooled["level"] == level) & (pooled["association"] == "between_person")
+                 & (pooled["k_studies"] >= min_k) & (pooled["pair_type"] != "shared_items")]
+    counts = pd.concat([sub["dv_x"], sub["dv_y"]]).value_counts()
+    metadata = msa._load_dv_measurement_metadata()
+    clusters = list(dict.fromkeys(m.get("cluster", "") for m in metadata.values()))
+    kept = [dv for dv in counts.index if counts[dv] >= min_pairs]
+
+    def position(dv: str):
+        cluster = metadata.get(dv, {}).get("cluster", "")
+        return clusters.index(cluster) if cluster in clusters else len(clusters), -counts[dv], dv
+
+    return sorted(kept, key=position)
+
+
+def plot_matrix(pooled: pd.DataFrame, path: Path | None = None, ax=None, level: str = "curated",
+                min_k: int = FINDING_MIN_K, dvs: list[str] | None = None, labels: Mapping[str, str] | None = None,
+                text_size: float = 6.2):
+    """Correlations between constructs pooled over studies, as a lower-triangle matrix.
+
+    A cell holds the pooled between-person r and, below it, the number of studies. Bold: a
+    finding (module docstring). Frame: the prediction interval excludes 0. Hatched: one
+    measure contains the other's items. Empty: fewer than *min_k* studies measured both."""
+    from matplotlib.colors import LinearSegmentedColormap
+    from matplotlib.patches import Rectangle
+
+    dvs = dvs or matrix_dvs(pooled, level, min_k)
+    n = len(dvs)
+    if n < 3:
+        return None
+    cmap = LinearSegmentedColormap.from_list("r", _DIVERGING)
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(0.36 * n + 1.6, 0.33 * n + 1.5))
+        fig.patch.set_facecolor(_SURFACE)
+    sub = pooled[(pooled["level"] == level) & (pooled["association"] == "between_person")
+                 & (pooled["k_studies"] >= min_k)]
+    cells = {frozenset((r.dv_x, r.dv_y)): r for r in sub.itertuples()}
+    for i, row_dv in enumerate(dvs):
+        for j, column_dv in enumerate(dvs[:i]):
+            r = cells.get(frozenset((row_dv, column_dv)))
+            if r is None:
+                ax.add_patch(Rectangle((j + 0.04, i + 0.04), 0.92, 0.92, facecolor="none", edgecolor=_GRID, lw=0.6))
+                continue
+            if r.pair_type == "shared_items":
+                ax.add_patch(Rectangle((j + 0.04, i + 0.04), 0.92, 0.92, facecolor=_SURFACE, edgecolor=_MUTED,
+                                       hatch="////", lw=0))
+                continue
+            ax.add_patch(Rectangle((j + 0.04, i + 0.04), 0.92, 0.92, facecolor=cmap((r.pooled_r + 1) / 2),
+                                   edgecolor=_INK if r.generalizes else "none", lw=1.3,
+                                   zorder=3 if r.generalizes else 2))
+            ink = "#ffffff" if abs(r.pooled_r) > 0.62 else _INK
+            text = f"{r.pooled_r:z.2f}".replace("0.", ".").replace("-", "−")
+            ax.text(j + 0.5, i + 0.4, text, ha="center", va="center", fontsize=text_size, color=ink, zorder=4,
+                    fontweight="bold" if r.finding else "normal")
+            ax.text(j + 0.5, i + 0.76, str(r.k_studies), ha="center", va="center", fontsize=0.75 * text_size, color=ink,
+                    zorder=4)
+    names = [(labels or {}).get(dv, _label(dv)) for dv in dvs]
+    ax.set_xlim(0, n - 1)
+    ax.set_ylim(n, 1)
+    ax.set_yticks(np.arange(1, n) + 0.5, names[1:], fontsize=7, color=_INK)
+    ax.set_xticks(np.arange(n - 1) + 0.5, names[:-1], fontsize=7, color=_INK, rotation=45, ha="right",
+                  rotation_mode="anchor")
+    ax.tick_params(length=0)
+    for side in ax.spines.values():
+        side.set_visible(False)
+    ax.set_facecolor("none")
+    if path is not None:
+        ax.figure.tight_layout()
+        ax.figure.savefig(path, dpi=200, facecolor=_SURFACE)
+        plt.close(ax.figure)
+    return ax
+
+
 def plot_ladder(table: pd.DataFrame, path: Path) -> None:
     """Relations measured in >= 2 and >= 3 studies, and findings, per level."""
     fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.2), sharey=True)
@@ -1157,6 +1236,7 @@ def run(
     attribution.to_csv(output_dir / "relations_attribution.csv", index=False)
     set_aside_table.to_csv(output_dir / "relations_llm_columns_set_aside.csv", index=False)
     plot_findings(pooled, study_rows, output_dir / "relations_findings.png", level="curated")
+    plot_matrix(pooled, output_dir / "relations_matrix.png")
     plot_ladder(table, output_dir / "harmonization_ladder.png")
     conclusions = None
     if replay_counts is not None:

@@ -1,3 +1,5 @@
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,12 +15,10 @@ from analyses.multi_study_analysis import (
     _estimate_tau2_reml,
     _parse_scale_range,
     _rescale_to_canonical,
-    build_composite_index,
     compute_dv_presence_matrix,
     compute_overlap_details,
     compute_standardized_effects,
     compute_study_vs_pool_standardized_deviation,
-    discover_causal_structure,
     eggers_test,
     harmonized_summary,
     leave_one_out_sensitivity,
@@ -103,35 +103,6 @@ class MultiStudyAnalysisTests(unittest.TestCase):
         # Prediction interval must be wider than CI
         self.assertLessEqual(meta.loc[0, "prediction_interval_low"], meta.loc[0, "ci95_low"])
         self.assertGreaterEqual(meta.loc[0, "prediction_interval_high"], meta.loc[0, "ci95_high"])
-
-    def test_build_composite_index_handles_partially_shared_dvs(self):
-        studies = {
-            "study_a": pd.DataFrame(
-                {
-                    "task_success": [0.8, 0.9, 0.85],
-                    "sus_score": [70, 75, 80],
-                }
-            ),
-            "study_b": pd.DataFrame(
-                {
-                    "task_success": [0.6, 0.7, 0.65],
-                    "sus_score": [60, 62, 64],
-                }
-            ),
-            "study_c": pd.DataFrame(
-                {
-                    "task_success": [0.75, 0.78, 0.8],
-                    "nasa_tlx_score": [55, 50, 52],
-                }
-            ),
-        }
-
-        composite = build_composite_index(studies)
-
-        self.assertEqual(set(composite["study"]), {"study_a", "study_b", "study_c"})
-        self.assertEqual(set(composite["n_shared_dvs_used"]), {2})
-        self.assertTrue(composite["mean"].notna().all())
-        self.assertTrue(composite["explained_variance_ratio"].notna().all())
 
     def test_overlap_outputs_include_presence_and_pairwise_details(self):
         studies = {
@@ -360,47 +331,6 @@ class MultiStudyAnalysisTests(unittest.TestCase):
         self.assertIn("cluster", subgroup.columns)
         self.assertIn("pooled_g", subgroup.columns)
 
-    # ── LiNGAM causal discovery test ───────────────────────────────────────
-
-    def test_causal_discovery_returns_none_for_no_shared_dvs(self):
-        studies = {
-            "study_a": pd.DataFrame({"task_success": np.random.rand(50)}),
-            "study_b": pd.DataFrame({"sus_score": np.random.rand(50)}),
-        }
-
-        result = discover_causal_structure(studies)
-
-        self.assertIsNone(result)
-
-    def test_causal_discovery_runs_with_shared_dvs(self):
-        np.random.seed(42)
-        n = 100
-        x = np.random.randn(n)
-        y = 0.5 * x + np.random.randn(n) * 0.3
-        z = 0.3 * x + 0.4 * y + np.random.randn(n) * 0.2
-
-        studies = {
-            "study_a": pd.DataFrame({
-                "mental_demand": x[:60],
-                "effort": y[:60],
-                "frustration": z[:60],
-            }),
-            "study_b": pd.DataFrame({
-                "mental_demand": x[40:],
-                "effort": y[40:],
-                "frustration": z[40:],
-            }),
-        }
-
-        result = discover_causal_structure(studies, min_rows=20)
-
-        self.assertIsNotNone(result)
-        self.assertEqual(result["n_dvs"], 3)
-        self.assertIn("adjacency_matrix", result)
-        self.assertIn("causal_order", result)
-        self.assertIn("edges", result)
-        self.assertEqual(len(result["causal_order"]), 3)
-
     # ── Provenance & sensitivity tests ─────────────────────────────────────
 
     def test_categorize_mapping_source_labels(self):
@@ -528,55 +458,6 @@ class MultiStudyAnalysisTests(unittest.TestCase):
             compute_standardized_effects,
         )
 
-    # ── Causal discovery fallback tests ────────────────────────────────────
-
-    def test_causal_discovery_reports_complete_case_method(self):
-        np.random.seed(7)
-        n = 80
-        x = np.random.randn(n)
-        y = 0.5 * x + np.random.randn(n) * 0.3
-
-        studies = {
-            "study_a": pd.DataFrame({"mental_demand": x[:50], "effort": y[:50]}),
-            "study_b": pd.DataFrame({"mental_demand": x[30:], "effort": y[30:]}),
-        }
-
-        result = discover_causal_structure(studies, min_rows=20)
-
-        self.assertIsNotNone(result)
-        self.assertFalse(bool(result["synthetic_fallback"]))
-        self.assertEqual(result["used_method"], "complete_case")
-        self.assertGreaterEqual(int(result["n_complete_rows"]), 20)
-
-    def test_refuse_synthetic_blocks_cholesky_fallback(self):
-        np.random.seed(11)
-
-        # Two studies that *share* DV names but never co-occur in the same row
-        # within a study (each study has only one of each DV available).
-        # This forces partial coverage and triggers the synthetic path in the
-        # default code path.
-        studies = {
-            "study_a": pd.DataFrame({
-                "mental_demand": np.random.randn(25),
-                "effort": np.nan,
-            }),
-            "study_b": pd.DataFrame({
-                "mental_demand": np.nan,
-                "effort": np.random.randn(25),
-            }),
-        }
-
-        # Without refuse_synthetic, this returns None because the per-study
-        # dropna leaves < min_rows rows anyway — so this test primarily
-        # ensures the new kwarg is accepted without raising.
-        result_strict = discover_causal_structure(
-            studies,
-            min_rows=10,
-            refuse_synthetic=True,
-        )
-        self.assertIsNone(result_strict)
-
-
 def test_standardized_tsv_files_are_read_as_tab_separated(tmp_path):
     """The batch writes .tsv inputs back as .tsv; the analyses read them as tab-separated text."""
     from opendv.analysis import multi_study_analysis as msa_module
@@ -586,3 +467,17 @@ def test_standardized_tsv_files_are_read_as_tab_separated(tmp_path):
         path, sep="\t", index=False)
     assert msa_module._read_header(path) == ["meta_participant_id", "task_completion_time"]
     assert msa_module._read_file(path)["task_completion_time"].tolist() == [3.5, 4.0]
+
+
+def test_first_excel_files_can_be_read_by_several_threads(tmp_path):
+    """pandas 3.1 fails when two threads read the first Excel file of a process (openpyxl half imported)."""
+    for i in range(12):
+        folder = tmp_path / f"study_{i:02d}"
+        folder.mkdir()
+        pd.DataFrame({"participant_id": range(10), "mental_demand": range(10)}).to_excel(
+            folder / "answers.xlsx", index=False)
+    code = ("import sys; from pathlib import Path; from opendv.analysis.multi_study_analysis import load_studies; "
+            "print(len(load_studies(Path(sys.argv[1]), max_workers=8)))")
+    result = subprocess.run([sys.executable, "-c", code, str(tmp_path)], capture_output=True, text=True, timeout=300,
+                            cwd=Path(__file__).resolve().parents[1])
+    assert result.stdout.split()[-1:] == ["12"], result.stderr[-2000:]

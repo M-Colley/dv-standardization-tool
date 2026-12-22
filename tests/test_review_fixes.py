@@ -79,6 +79,34 @@ def test_scale_conversions_are_validated():
     assert any("scale_conversions[0]" in e for e in errors)
 
 
+def test_conversions_can_be_limited_to_files():
+    from opendv.validate_schema import validate_dataset_mapping
+    from opendv.value_labels import apply_scale_conversions, apply_unit_conversions
+
+    df = pd.DataFrame({"effort": [0, 5, 10], "time": [1000, 2000, 3000]})
+    scale = {"columns": ["effort"], "files": ["*Experiment3*"], "from": [0, 10], "to": [0, 100]}
+    unit = {"columns": ["time"], "files": ["*Experiment3*"], "from": "ms", "to": "s"}
+    for dataset, effort, seconds in (("Data/Experiment3_Go2/tlx.csv", 100, 3), ("Data/Experiment1/tlx.csv", 10, 3000)):
+        assert apply_scale_conversions(df, [scale], dataset)[0]["effort"].iloc[-1] == effort
+        assert apply_unit_conversions(df, [unit], dataset)[0]["time"].iloc[-1] == seconds
+    assert apply_scale_conversions(df, [scale])[1] == {}  # no path given: a limited block does not apply
+    assert validate_dataset_mapping({"effort": "effort", "scale_conversions": [scale]})[0] == []
+    errors, _ = validate_dataset_mapping({"effort": "effort", "scale_conversions": [{**scale, "files": "a.csv"}]})
+    assert any("'files'" in e for e in errors)
+
+
+def test_summary_rows_are_excluded_by_an_empty_cell():
+    from opendv.validate_schema import validate_dataset_mapping
+    from opendv.value_labels import apply_row_exclusions
+
+    df = pd.DataFrame({"ResponseId": ["R_1", "R_2", None, " "], "Q1": [3, 5, 4, 1.41]})
+    spec = {"column": "ResponseId", "values": [None], "reason": "column means and SDs below the participants"}
+    out, report = apply_row_exclusions(df, [spec])
+    assert list(out["Q1"]) == [3, 5]
+    assert report["rows_dropped"] == 2
+    assert validate_dataset_mapping({"Q1": "trust_rating", "exclude_rows": [spec]})[0] == []
+
+
 def test_drop_columns_table_option(tmp_path):
     from opendv.data_loaders import load_input_file
 
@@ -170,9 +198,10 @@ def test_participant_means_use_the_declared_participant_column(tmp_path, monkeyp
     pd.DataFrame({"UserID": [1, 2], "mental_demand": [5.0, 7.0]}).to_csv(study / "survey.csv", index=False)
     registry = DesignRegistry("t", {}, {"st": StudyDesign("st", ("UserID", "user_id"))})
     monkeypatch.setattr(msa, "_study_designs", lambda: registry)
-    out = msa.load_studies(tmp_path, repeated_measures_studies={"st"})["st"]
-    assert len(out) == 2
-    assert out["mental_demand"].tolist() == [5.0, 7.0]
+    out = msa.harmonized_summary(msa.load_studies(tmp_path)).set_index("dv")
+    columns = ["n", "n_participants", "participant_mean"]
+    assert out.loc["mental_demand", columns].tolist() == [2, 2, 6.0]
+    assert out.loc["pedestrian_crossing_time", columns].tolist() == [4, 2, 2.5]
 
 
 # ── Synthesis ───────────────────────────────────────────────────────────────
@@ -233,7 +262,10 @@ def test_summary_counts_participants_and_caps_rows_without_an_id(monkeypatch):
     assert summary.loc[("log", "mental_demand"), ["n", "n_participants"]].tolist() == [300, 3]
     assert summary.loc[("log", "pedestrian_crossing_time"), ["n", "n_participants"]].tolist() == [50, 3]
     assert summary.loc[("survey", "mental_demand"), ["n", "n_participants"]].tolist() == [8, 8]
-    assert msa._participant_count(None, pd.RangeIndex(5)) == 5
+    # The log's participants without an id: the rows' SD over the study's 3 participants.
+    trace = summary.loc[("log", "pedestrian_crossing_time")]
+    assert trace["participant_sd"] == trace["sd"]
+    assert summary.loc[("log", "mental_demand"), "participant_sd"] < summary.loc[("log", "mental_demand"), "sd"]
 
 
 def test_study_vs_pool_deviations_use_participants_as_n():
@@ -264,7 +296,7 @@ def test_subgroups_pool_studies_with_random_effects():
     ux = msa.subgroup_meta_analysis(pd.DataFrame(rows)).set_index("cluster").loc["ux_satisfaction"]
     y = np.array([0.0, 1.0, 0.6, 1.4])
     v = np.array([1e-5, 0.05, 0.05, 0.05])
-    expected = msa.pool_effects(y, v, "DL")
+    expected = msa.pool_effects(y, v, "REML")
     assert ux["pooling_method"] == "random_effects"
     assert ux["pooled_g"] == pytest.approx(expected["random_effects_mean"])
     assert ux["se"] == pytest.approx(expected["random_effects_se"])
@@ -274,9 +306,9 @@ def test_subgroups_pool_studies_with_random_effects():
     assert ux["fixed_effect_largest_weight_pct"] > 99
     assert ux["largest_weight_study"] == "big" and ux["largest_weight_pct"] < 30
     assert ux["pooled_g"] > 0.5 > ux["fixed_effect_g"]
-    reml = msa.subgroup_meta_analysis(pd.DataFrame(rows), estimator="REML").set_index("cluster")
-    expected_reml = msa.pool_effects(y, v, "REML")["random_effects_mean"]
-    assert reml.loc["ux_satisfaction", "pooled_g"] == pytest.approx(expected_reml)
+    dl = msa.subgroup_meta_analysis(pd.DataFrame(rows), estimator="DL").set_index("cluster")
+    expected_dl = msa.pool_effects(y, v, "DL")["random_effects_mean"]
+    assert dl.loc["ux_satisfaction", "pooled_g"] == pytest.approx(expected_dl)
 
 
 def test_meta_regression_intercept_only_equals_dl_with_hksj():
