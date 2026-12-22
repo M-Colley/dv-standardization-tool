@@ -29,6 +29,8 @@ import pandas as pd
 from sklearn.cluster import AgglomerativeClustering
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from opendv.analysis.decision_benchmark import read_jsonl
+
 MODEL = "gemma4:e2b"
 PROMPT = """You prepare the data of a human-computer interaction study for a meta-analysis across many studies.
 Name the measure that the column "{name}" contains.
@@ -62,7 +64,7 @@ def normalize(name: object) -> str:
 
 def load(paths: Iterable[Path]) -> pd.DataFrame:
     """The dependent-variable columns with their curated DV."""
-    items = [json.loads(line) for path in paths for line in path.read_text(encoding="utf-8").splitlines()]
+    items = [item for path in paths for item in read_jsonl(path)]
     rows = [{"study": i["source_id"], "file": i["dataset_id"], "column": i["alias"], "dv": i["gold"],
              **{k: i["evidence"][k] for k in ("values", "before", "after")}} for i in items if i["label_kind"] == "dv"]
     return pd.DataFrame(rows).drop_duplicates(KEY, ignore_index=True)
@@ -75,7 +77,7 @@ def ask(columns: pd.DataFrame, model: str, output: Path) -> None:
 
     done = set()
     if output.exists():
-        done = {tuple(json.loads(line)[k] for k in KEY) for line in output.read_text(encoding="utf-8").splitlines()}
+        done = {tuple(answer[k] for k in KEY) for answer in read_jsonl(output)}
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("a", encoding="utf-8", newline="\n") as out:
         for row in columns.itertuples():
@@ -182,7 +184,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.step == "ask":
         ask(columns, args.model, args.output)
         return
-    answers = pd.DataFrame([json.loads(line) for line in args.answers.read_text(encoding="utf-8").splitlines()])
+    answers = pd.DataFrame(read_jsonl(args.answers))
     columns = columns.merge(answers[[*KEY, "measure"]], on=KEY, how="left", validate="one_to_one")
     decisions = pd.read_csv(args.decisions, keep_default_na=False, dtype=str)
     decisions = decisions.rename(columns={"source_id": "study", "dataset_id": "file", "alias": "column"})

@@ -1,0 +1,532 @@
+study,file,column,dv,measure,merged,baseline,names_first,best_dv
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q12.1_5,trust_rating,satisfaction_scale,11,SUS5,SUS5,SUS5
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q12.5_1,aesthetics_rating,q12_5_1,0,SUS5,SUS5,SUS5
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q12.6_1,AOA1,satisfaction_scale,11,SUS6,SUS6,SUS6
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q12.6_2,AOA2,q12_6_2,0,sts_ad_item_06,SUS6,SUS6
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q12.6_3,AOA3,q12_6_3,0,SUS3,SUS3,SUS3
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q12.6_4,AOA4,q12_6_4,0,AOA4,SUS6,SUS6
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q12.6_5,AOA5,q12_6_5,0,SUS5,SUS6,SUS6
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q12.6_6,AOA6,q12_6_6,0,SUS6,SUS6,SUS6
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q12.6_7,AOA7,satisfaction_scale,11,SUS7,SUS7,SUS7
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q12.6_8,AOA8,q12_6_8,0,AOA8,SUS8,SUS8
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q12.6_9,AOA9,satisfaction_scale,11,SUS9,SUS9,SUS9
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q35_5,trust_rating,satisfaction_scale,11,SUS5,SUS5,SUS5
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q38_1,understanding_rating,satisfaction_scale,11,SUS3,SUS1,SUS1
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q39_1,aesthetics_rating,satisfaction_scale,11,SUS3,SUS1,SUS1
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q40_3,AOA3,q40_3,25,SUS4,SUS3,SUS3
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q40_4,AOA4,q40_4,25,SUS4,SUS4,SUS4
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q40_5,AOA5,q40_5,25,SUS4,SUS5,SUS5
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q40_7,AOA7,q40_7,25,SUS4,SUS7,SUS7
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q40_8,AOA8,q40_8,25,SUS4,SUS8,SUS8
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q40_9,AOA9,q40_9,25,SUS4,SUS9,SUS9
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q42_5,trust_rating,q42_5,96,SUS4,SUS5,SUS5
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q45_1,understanding_rating,q45_1,97,SUS4,SUS1,SUS1
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q46_1,aesthetics_rating,satisfaction_scale,11,SUS4,SUS1,SUS1
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q47_1,AOA1,q47_1,24,SUS4,SUS1,SUS1
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q47_2,AOA2,satisfaction_scale,11,SUS4,SUS2,SUS2
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q47_3,AOA3,satisfaction_scale,11,SUS3,SUS3,SUS3
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q47_4,AOA4,satisfaction_scale,11,SUS4,SUS4,SUS4
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q47_5,AOA5,q47_5,24,SUS4,SUS5,SUS5
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q47_6,AOA6,q47_6,24,SUS6,SUS6,SUS6
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q47_7,AOA7,satisfaction_scale,11,SUS4,SUS7,SUS7
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q47_8,AOA8,q47_8,24,SUS4,SUS8,AOA8
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q47_9,AOA9,satisfaction_scale,11,SUS4,SUS9,SUS9
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q53_1,aesthetics_rating,satisfaction_scale,11,SUS5,SUS1,SUS1
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q54_2,AOA2,satisfaction_scale,11,SUS5,SUS2,SUS2
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q54_3,AOA3,satisfaction_scale,11,SUS5,SUS3,SUS3
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q54_5,AOA5,satisfaction_scale,11,SUS5,SUS5,SUS5
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q54_6,AOA6,satisfaction_scale,11,SUS5,SUS6,SUS6
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q54_7,AOA7,satisfaction_scale,11,SUS5,SUS7,SUS7
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q54_8,AOA8,satisfaction_scale,11,SUS5,SUS8,AOA8
+ar_pedestrian_outdoor_2024,Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx,Q54_9,AOA9,satisfaction_scale,11,SUS5,SUS9,SUS9
+av_acceptance_diverse_2025,supplementary material_data_MuC_DiverseFutureMobility.xlsx,Perceived Safety_6Items_Mean,perceived_safety,perceived_safety_6items_mean,33,perceived_safety,perceived_safety_item_01,perceived_safety_item_03
+av_acceptance_diverse_2025,supplementary material_data_MuC_DiverseFutureMobility.xlsx,QAAD_overall Acceptance_17Items_Weighted Mean,acceptance_rating,qaad_overall_acceptance_17items_weighted_mean,115,acceptance_rating,acceptance_rating,AOA1
+coupled_hmd_2022,Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx,Assisting/Worthless,AOA7,assisting_worthless,52,mental_demand,AOA7,AOA7
+coupled_hmd_2022,Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx,Bad/Good,AOA3,subjective_experience_scale,23,,AOA3,AOA3
+coupled_hmd_2022,Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx,Effective/Superfluous,AOA5,effective_superfluous,3,,AOA5,AOA5
+coupled_hmd_2022,Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx,Irritating/Likeable,AOA6,likeability,13,acceptance_rating,godspeed_likeability,AOA6
+coupled_hmd_2022,Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx,It was clear to you when the vehicle was going to yield.,understanding_rating,clarity_of_information,78,perceived_vehicle_influence,perceived_vehicle_influence,perceived_vehicle_influence
+coupled_hmd_2022,Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx,Nice/Annoying,AOA4,pleasant_unpleasant,18,,AOA4,AOA4
+coupled_hmd_2022,Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx,Pleasant/Unpleasant,AOA2,pleasant_unpleasant,18,effort,AOA2,AOA2
+coupled_hmd_2022,Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx,Raising Alertness/ Sleep Inducing,AOA9,alertness_sleep_inducing,146,,sleepiness,AOA9
+coupled_hmd_2022,Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx,Undesirable/Desirable,AOA8,pleasant_unpleasant,18,,AOA8,AOA8
+coupled_hmd_2022,Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx,Usefull/Useless,AOA1,usefulness_rating,9,AOA_USEFULNESS,AOA_USEFULNESS,AOA_USEFULNESS
+coupled_sim_2022,data/data/interim_questionnaire.xlsx,Begrijpt u wat de auto van plan is op een schaal van 1 tot 7? ( 1 begrijp het niet - 7 begrijp het),understanding_rating,comprehension_scale,107,AOA7,AOA7,AOA1
+coupled_sim_2022,data/data/interim_questionnaire.xlsx,Hoe veilig voelde jij je in dit scenario op een schaal van 1 tot 7? Waarin 1 heel onveilig is en 7 heel veilig.,perceived_safety,perceived_safety_scale,33,AOA7,AOA7,AOA3
+dev_creativity_eyetracking_2026,post-questionnaire.csv,"15. Mental Demand : How much mental and perceptual activity was required (e.g., thinking, deciding, calculating, remembering, looking, searching, etc)? Was the mission easy or demanding, simple or complex, exacting or forgiving? 
+ (0 = Very Low –  100 = Very High)",mental_demand,mental_demand,1,mental_demand,mental_demand,mental_demand
+dev_creativity_eyetracking_2026,post-questionnaire.csv,"16. Physical Demand : How much physical activity was required (e.g., pushing, pulling, turning, controlling, activating, etc.)? Was the mission easy or demanding, slow or brisk, slack or strenuous, restful or laborious? 
+ (0 = Very Low –  100 = Very High)",physical_demand,physical_demand,21,mental_demand,physical_demand,physical_demand
+dev_creativity_eyetracking_2026,post-questionnaire.csv,"17. Temporal Demand : How much time pressure did you feel due to the rate or pace at which the mission occurred? Was the pace slow and leisurely or rapid and frantic? 
+ (0 = Very Low –  100 = Very High)",temporal_demand,temporal_demand,110,mental_demand,temporal_demand,temporal_demand
+dev_creativity_eyetracking_2026,post-questionnaire.csv,"18. Performance Demand : How successful do you think you were in accomplishing the goals of the mission? How satisfied were you with your performance in accomplishing these goals? 
+ (0 = Very Low –  100 = Very High)",performance,performance_demand,41,performance,performance,performance
+dev_creativity_eyetracking_2026,post-questionnaire.csv,"19. Effort : How hard did you have to work (mentally and physically) to accomplish your level of performance? 
+ (0 = Very Low –  100 = Very High)",effort,effort_scale,20,mental_demand,effort,effort
+dev_creativity_eyetracking_2026,post-questionnaire.csv,"20. Frustration : How discouraged, stressed, irritated, and annoyed versus gratified, relaxed, content, and complacent did you feel during your mission? 
+ (0 = Very Low –  100 = Very High)",frustration,frustration_gratification,55,paas_mental_effort,frustration,frustration
+dev_creativity_eyetracking_2026,task1-final.csv,Average_duration_of_fixations,fixation_duration,average_duration_of_fixations,54,fixation_duration,fixation_duration,fixation_duration
+dev_creativity_eyetracking_2026,task1-final.csv,Average_pupil_diameter,pupil_dilation,average_pupil_diameter,47,fixation_duration,pupil_dilation,pupil_dilation
+dev_creativity_eyetracking_2026,task1-final.csv,Number_of_fixations,fixation_count,number_of_fixations,54,fixation_count,fixation_count,fixation_count
+dev_creativity_eyetracking_2026,NASA_TLX_Scores.csv,Raw_TLX,TLX_SCORE,nasa_tlx,26,mental_demand,TLX_SCORE,TLX_SCORE
+dev_creativity_eyetracking_2026,agg_metrics_codeGrits_task1(in).csv,avg_fixation_duration_s,fixation_duration,average_fixation_duration_s,54,fixation_duration,fixation_duration,fixation_duration
+dev_creativity_eyetracking_2026,agg_metrics_codeGrits_task1(in).csv,n_fixations,fixation_count,n_fixations,54,,fixation_count,fixation_count
+dev_creativity_eyetracking_2026,agg_metrics_codeGrits_task1(in).csv,total_time_s,task_completion_time,total_time_s,143,,dwell_time,dwell_time
+driving_style_takeover_2024,Supplementary data/Table.xlsx,A. Hands-on-wheel time (s)*,takeover_time,hands_on_wheel_time,79,takeover_time,takeover_time,ttc
+driving_style_takeover_2024,Supplementary data/Table.xlsx,A. Minimum TTC (s)*,ttc,minimum_time_to_collision,12,ttc,ttc,ttc
+driving_style_takeover_2024,Supplementary data/Table.xlsx,M1. Headway (m),headway,headway,119,headway,headway,headway
+driving_style_takeover_2024,Supplementary data/Table.xlsx,M2. Headway (m),headway,headway,119,headway,headway,headway
+ehmi_infrastructure_2024,Supplementary material/Open data.xlsx,Arousal (1 to 9),arousal,arousal,31,engagement_level,arousal,arousal
+ehmi_infrastructure_2024,Supplementary material/Open data.xlsx,Dominance (1 to 9),dominance,dominance,101,AOA9,dominance,dominance
+ehmi_infrastructure_2024,Supplementary material/Open data.xlsx,Effort (1 to 10),effort,effort,20,rsme,effort,effort
+ehmi_infrastructure_2024,Supplementary material/Open data.xlsx,Frustration (1 to 10),frustration,frustration,55,task_completion_time,frustration,frustration
+ehmi_infrastructure_2024,Supplementary material/Open data.xlsx,Mental demand (1 to 10),mental_demand,mental_demand,1,mental_demand,mental_demand,mental_demand
+ehmi_infrastructure_2024,Supplementary material/Open data.xlsx,"Perceived criticality of the interaction, from 1 (harmless) to 10 (uncontrollable)",perceived_risk,interaction_criticality,103,perceived_safety,interaction_events,perceived_safety
+ehmi_infrastructure_2024,Supplementary material/Open data.xlsx,Performance (1 to 10),performance,performance_rating,41,sdlp,performance,performance
+ehmi_infrastructure_2024,Supplementary material/Open data.xlsx,Physical demand (1 to 10),physical_demand,physical_demand,21,mental_demand,physical_demand,physical_demand
+ehmi_infrastructure_2024,Supplementary material/Open data.xlsx,Pleasure (1 to 9),valence,subjective_pleasure,23,perceived_risk,imi_pressure_tension,imi_pressure_tension
+ehmi_infrastructure_2024,Supplementary material/Open data.xlsx,Satisfaction (-2 to 2),AOA_SATISFYING,satisfaction,11,,user_satisfaction,user_satisfaction
+ehmi_infrastructure_2024,Supplementary material/Open data.xlsx,Temporal demand (1 to 10),temporal_demand,temporal_demand,110,mental_demand,dali_temporal_demand,dali_temporal_demand
+ehmi_infrastructure_2024,Supplementary material/Open data.xlsx,Total workload (1 to 10),TLX_SCORE,workload,62,mental_demand,dali_total,mental_demand
+ehmi_infrastructure_2024,Supplementary material/Open data.xlsx,"Trust in the interacting vehicle, from 1 (no trust) to 10 (extremely)",trust_rating,trust_in_vehicle,30,trust_rating,trust_rating,trust_rating
+ehmi_infrastructure_2024,Supplementary material/Open data.xlsx,Usefulness (-2 to 2),AOA_USEFULNESS,usefulness,9,AOA_USEFULNESS,AOA_USEFULNESS,AOA_USEFULNESS
+function_allocation_hrc_2026,data/data_fitts/Impact+of+roles+in+HRC.xlsx,NASA_Effort_1,effort,nasa_effort,20,mental_demand,effort,effort
+function_allocation_hrc_2026,data/data_fitts/Impact+of+roles+in+HRC.xlsx,NASA_Frustration_1,frustration,nasa_frustration_1,55,mental_demand,frustration,frustration
+function_allocation_hrc_2026,data/data_fitts/Impact+of+roles+in+HRC.xlsx,NASA_Mental_Demand_1,mental_demand,nasa_mental_demand_1,1,mental_demand,mental_demand,mental_demand
+function_allocation_hrc_2026,data/data_fitts/Impact+of+roles+in+HRC.xlsx,NASA_Performance_1,performance,nasa_performance_1,41,performance,performance,performance
+function_allocation_hrc_2026,data/data_fitts/Impact+of+roles+in+HRC.xlsx,NASA_Physical_Demand_1,physical_demand,nasa_physical_demand_1,21,physical_demand,physical_demand,physical_demand
+function_allocation_hrc_2026,data/data_fitts/Impact+of+roles+in+HRC.xlsx,NASA_Temporal_Demand_1,temporal_demand,nasa_temporal_demand_1,110,temporal_demand,temporal_demand,temporal_demand
+function_allocation_hrc_2026,data/data_fitts/Impact+of+roles+in+HRC.xlsx,VDL_Assisting_1,AOA7,vdl_assisting_1,52,,AOA_USEFULNESS,AOA7
+function_allocation_hrc_2026,data/data_fitts/Impact+of+roles+in+HRC.xlsx,VDL_Bad_1,AOA3,vdl_bad_1,105,,AOA_USEFULNESS,AOA1
+function_allocation_hrc_2026,data/data_fitts/Impact+of+roles+in+HRC.xlsx,VDL_Effective_1,AOA5,vd_effective_1,3,mental_demand,geq_positive_affect,AOA5
+function_allocation_hrc_2026,data/data_fitts/Impact+of+roles+in+HRC.xlsx,VDL_Irritating_1,AOA6,vd_irritating_1,120,,utaut_facilitating_conditions,AOA6
+function_allocation_hrc_2026,data/data_fitts/Impact+of+roles+in+HRC.xlsx,VDL_Nice_1,AOA4,vdl_nice_1,59,,AOA_SATISFYING,AOA4
+function_allocation_hrc_2026,data/data_fitts/Impact+of+roles+in+HRC.xlsx,VDL_Pleasant_1,AOA2,vd_pleasantness_1,18,,AOA2,AOA2
+function_allocation_hrc_2026,data/data_fitts/Impact+of+roles+in+HRC.xlsx,VDL_Raising_Alertnes_1,AOA9,vd_raising_alertness_1,93,,AOA_USEFULNESS,AOA9
+function_allocation_hrc_2026,data/data_fitts/Impact+of+roles+in+HRC.xlsx,VDL_Undesirable_1,AOA8,vdl_undesirable_1,113,,AOA8,AOA8
+function_allocation_hrc_2026,data/data_fitts/Impact+of+roles+in+HRC.xlsx,VDL_Useful_1,AOA1,vd_useful_1,9,,AOA_USEFULNESS,AOA_USEFULNESS
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Mid-Air Gesture_Q1,SUS1,mid_air_gesture_q1,57,SUS1,SUS1,SUS1
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Mid-Air Gesture_Q10,SUS10,mid_air_gesture_q10,57,SUS10,SUS10,SUS10
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Mid-Air Gesture_Q2,SUS2,mid_air_gesture_q2,57,SUS5,SUS2,SUS2
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Mid-Air Gesture_Q3,SUS3,mid_air_gesture_q3,57,SUS3,SUS3,SUS3
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Mid-Air Gesture_Q4,SUS4,mid_air_gesture_q4,57,SUS4,SUS4,SUS4
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Mid-Air Gesture_Q5,SUS5,mid_air_gesture_q5,57,SUS5,SUS5,SUS5
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Mid-Air Gesture_Q6,SUS6,mid_air_gesture_q6,57,SUS6,SUS6,SUS6
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Mid-Air Gesture_Q7,SUS7,mid_air_gesture_q7,57,SUS7,SUS7,SUS7
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Mid-Air Gesture_Q8,SUS8,mid_air_gesture_q8,57,SUS8,SUS8,SUS8
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Mid-Air Gesture_Q9,SUS9,mid_air_gesture_q9,57,SUS9,SUS9,SUS9
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Touch_Q1,SUS1,touch_q1,61,SUS1,touch_offset,touch_offset
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Touch_Q10,SUS10,touch_q10,61,SUS10,touch_offset,SUS10
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Touch_Q2,SUS2,touch_q2,61,SUS5,touch_offset,touch_offset
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Touch_Q3,SUS3,touch_q3,61,SUS3,touch_offset,SUS3
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Touch_Q4,SUS4,touch_q4,61,SUS4,touch_offset,touch_offset
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Touch_Q5,SUS5,touch_q5,61,SUS5,touch_offset,touch_offset
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Touch_Q6,SUS6,touch_q6,61,SUS6,touch_offset,touch_offset
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Touch_Q7,SUS7,touch_q7,61,SUS7,touch_offset,SUS7
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Touch_Q8,SUS8,touch_q8,61,SUS8,touch_offset,touch_offset
+midair_map_making_2026,SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv,Touch_Q9,SUS9,touch_q9,61,SUS9,touch_offset,SUS9
+multiscale_teleport_2024,ueq.csv,Attractiveness.A[-3.worst-3.best],ueq_attractiveness,attractiveness_a[-3.worst-3.best],112,attrakdiff_att,ueq_attractiveness,ueq_attractiveness
+multiscale_teleport_2024,ueq.csv,Attractiveness.B[-3.worst-3.best],ueq_attractiveness,attractiveness,112,attrakdiff_att,ueq_attractiveness,ueq_attractiveness
+multiscale_teleport_2024,ueq.csv,Attractiveness.C[-3.worst-3.best],ueq_attractiveness,attractiveness,112,attrakdiff_att,ueq_attractiveness,ueq_attractiveness
+multiscale_teleport_2024,ueq.csv,Dependability.A[-3.worst-3.best],ueq_dependability,dependability_a,13,ueq_dependability,ueq_dependability,ueq_dependability
+multiscale_teleport_2024,ueq.csv,Dependability.B[-3.worst-3.best],ueq_dependability,dependability,13,ueq_dependability,ueq_dependability,ueq_dependability
+multiscale_teleport_2024,ueq.csv,Dependability.C[-3.worst-3.best],ueq_dependability,dependability,13,ueq_dependability,ueq_dependability,ueq_dependability
+multiscale_teleport_2024,ueq.csv,Efficiency.A[-3.worst-3.best],ueq_efficiency,efficiency_a,19,rsme,ueq_efficiency,ueq_efficiency
+multiscale_teleport_2024,ueq.csv,Efficiency.B[-3.worst-3.best],ueq_efficiency,efficiency_b[-3.worst-3.best],19,rsme,ueq_efficiency,ueq_efficiency
+multiscale_teleport_2024,ueq.csv,Efficiency.C[-3.worst-3.best],ueq_efficiency,efficiency,19,rsme,ueq_efficiency,ueq_efficiency
+multiscale_teleport_2024,ueq.csv,Novelty.A[-3.worst-3.best],ueq_novelty,novelty,100,ueq_novelty,ueq_novelty,ueq_novelty
+multiscale_teleport_2024,ueq.csv,Novelty.B[-3.worst-3.best],ueq_novelty,novelty,100,ueq_novelty,ueq_novelty,ueq_novelty
+multiscale_teleport_2024,ueq.csv,Novelty.C[-3.worst-3.best],ueq_novelty,novelty,100,ueq_novelty,ueq_novelty,ueq_novelty
+multiscale_teleport_2024,ueq.csv,Perspicuity.A[-3.worst-3.best],ueq_perspicuity,perspicuity_a,66,ueq_perspicuity,ueq_perspicuity,ueq_perspicuity
+multiscale_teleport_2024,ueq.csv,Perspicuity.B[-3.worst-3.best],ueq_perspicuity,perspicuity,66,,ueq_perspicuity,ueq_perspicuity
+multiscale_teleport_2024,ueq.csv,Perspicuity.C[-3.worst-3.best],ueq_perspicuity,perspicuity,66,,ueq_perspicuity,ueq_perspicuity
+multiscale_teleport_2024,ueq.csv,Stimulation.A[-3.worst-3.best],ueq_stimulation,stimulation_a,37,ueq_stimulation,ueq_stimulation,ueq_stimulation
+multiscale_teleport_2024,ueq.csv,Stimulation.B[-3.worst-3.best],ueq_stimulation,stimulation_b,37,ueq_stimulation,ueq_stimulation,ueq_stimulation
+multiscale_teleport_2024,ueq.csv,Stimulation.C[-3.worst-3.best],ueq_stimulation,stimulation_c[-3.worst-3.best],37,ueq_stimulation,ueq_stimulation,ueq_stimulation
+multiscale_teleport_2024,tlx.csv,TLX.A.Route[0.best-100.worst],TLX_SCORE,tlx_a_route,129,effort,effort,mental_demand
+multiscale_teleport_2024,tlx.csv,TLX.A.Search[0.best-100.worst],TLX_SCORE,tlx_a_search,49,effort,mental_demand,mental_demand
+multiscale_teleport_2024,tlx.csv,TLX.B.Route[0.best-100.worst],TLX_SCORE,tlx_b_route,129,effort,effort,mental_demand
+multiscale_teleport_2024,tlx.csv,TLX.B.Search[0.best-100.worst],TLX_SCORE,tlx_b_search,49,effort,mental_demand,mental_demand
+multiscale_teleport_2024,tlx.csv,TLX.C.Route[0.best-100.worst],TLX_SCORE,tlx_c_route,129,effort,effort,mental_demand
+multiscale_teleport_2024,tlx.csv,TLX.C.Search[0.best-100.worst],TLX_SCORE,tlx_c_search,49,effort,mental_demand,mental_demand
+multiscale_teleport_2024,logging-route-task.csv,TaskCompletionTime.A,task_completion_time,task_completion_time,6,task_completion_time,task_completion_time,task_completion_time
+multiscale_teleport_2024,logging-route-task.csv,TaskCompletionTime.B,task_completion_time,task_completion_time_b,6,task_completion_time,task_completion_time,task_completion_time
+multiscale_teleport_2024,logging-route-task.csv,TaskCompletionTime.C,task_completion_time,task_completion_time_c,6,task_completion_time,task_completion_time,task_completion_time
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,ConTalkEff,rsme,contalk_effort,58,,ueq_efficiency,ueq_efficiency
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,ConTalkMeanHR,hr_bpm,contalk_mean_hr,53,hr_bpm,pxi_meaning,hr_bpm
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,ConTalkNASA2,physical_demand,contalk_nasa2,58,mental_demand,TLX_SCORE,effort
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,ConTalkNASA3,temporal_demand,contalknasa3,58,mental_demand,TLX_SCORE,temporal_demand
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,ConTalkNASA4,performance,contalk_nasa4,58,mental_demand,TLX_SCORE,performance
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,ConTalkNASA6,frustration,contalknasa6,58,TLX_SCORE,TLX_SCORE,frustration
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,ConTalkNASAScore,TLX_SCORE,contalknasascore,58,,TLX_SCORE,TLX_SCORE
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,ConTalkRMSSD,hrv_rmssd,contalkrmssd,35,,hrv_rmssd,hrv_rmssd
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,ConUrbNASA3,temporal_demand,conurbnasa3,17,mental_demand,effort,TLX_SCORE
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,ConUrbNASA5,effort,conurbnasa5,17,mental_demand,effort,TLX_SCORE
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,ConUrbNASAScore,TLX_SCORE,conurbnasascore,17,,TLX_SCORE,TLX_SCORE
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,ConUrbValence,valence,conurb_valence,17,valence,valence,valence
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,LyrLouAGArousal,arousal,lyrlou_agarousal,34,arousal,arousal,arousal
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,LyrLouAGValence,valence,lyrlouagvalence,34,valence,valence,valence
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,LyrLouMentEff,rsme,lyr_lumen_eff,10,,ueq_efficiency,paas_mental_effort
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,LyrLouNASA4,performance,lyrlou_nasa4,8,mental_demand,effort,performance
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,LyrLouNASA5,effort,lyrlou_nasa5,8,mental_demand,effort,TLX_SCORE
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,LyrLouRMSSD,hrv_rmssd,lyrlourmssd,35,dali_total,hrv_rmssd,hrv_rmssd
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,LyrSofMeanHR,hr_bpm,lyrsofmeanhr,53,hr_bpm,pxi_meaning,hr_bpm
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,LyrSofMentEff,rsme,lyr_sof_ment_eff,10,mental_demand,ueq_efficiency,rsme
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,LyrSofNASA2,physical_demand,lyrsofnasa2,15,mental_demand,effort,TLX_SCORE
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,LyrSofNASA6,frustration,lyrsofnasa6,15,mental_demand,effort,TLX_SCORE
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,LyrSofNASAScore,TLX_SCORE,lyrsof_nasa_score,15,,TLX_SCORE,TLX_SCORE
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,LyrSofRMSSD,hrv_rmssd,lyr_sof_rmssd,35,hrv_rmssd,hrv_rmssd,hrv_rmssd
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,NonLyrLouNASA2,physical_demand,nonly_lou_nasa2,8,mental_demand,effort,TLX_SCORE
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,NonLyrLouNASA4,performance,nonlylounasa4,8,mental_demand,effort,performance
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,NonLyrLouNASAScore,TLX_SCORE,nonly_lou_nasa_score,8,,TLX_SCORE,TLX_SCORE
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,NonLyrLouValence,valence,nonly_lou_valence,5,valence,valence,valence
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,NonLyrSofArousal,arousal,nonlyr_sofarousal,31,arousal,arousal,arousal
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,NonLyrSofEff,rsme,non_lyr_sof_effort,15,,ueq_efficiency,ueq_efficiency
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,NonLyrSofMeanHR,hr_bpm,nonlyrsofmeanhr,53,hr_bpm,pxi_meaning,hr_bpm
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,NonLyrSofNASA1,mental_demand,nonlyrsofnasa1,15,mental_demand,effort,mental_demand
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,NonLyrSofNASA2,physical_demand,nonlyrsofnasa2,15,mental_demand,effort,TLX_SCORE
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,NonLyrSofNASA3,temporal_demand,nonlyrsofnasa3,15,mental_demand,effort,TLX_SCORE
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,NonLyrSofNASA4,performance,nonlyrsofnasa4,15,mental_demand,effort,performance
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,NonLyrSofNASA5,effort,nonlyrsofnasa5,15,mental_demand,effort,TLX_SCORE
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,NonLyrSofNASA6,frustration,nonlyrsofnasa6,15,mental_demand,effort,mental_demand
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,NonLyrSofNASAScore,TLX_SCORE,nonlyrsofnasasscore,15,,TLX_SCORE,TLX_SCORE
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,NonLyrSofValence,valence,nonlyrsof_valence,5,valence,valence,valence
+music_intensity_driving_2021,Music and Simulated Urban Driving Dataset.sav,SSQTotalScore,ssq_total,ssq_total_score,142,ssq_total,ssq_total,ssq_total
+ndrt_takeover_l3_2025,data_Zenodo.xlsx,NDTR 1,takeover_time,ndtr_1,74,AOA1,SUS1,tia_item_01
+ndrt_takeover_l3_2025,data_Zenodo.xlsx,NDTR 2,takeover_time,ndtr_2,74,click_through_rate,SUS2,tia_item_02
+ndrt_takeover_l3_2025,data_Zenodo.xlsx,NDTR 3,takeover_time,ndtr_3,74,temporal_demand,SUS3,tia_item_03
+ndrt_takeover_l3_2025,data_Zenodo.xlsx,NDTR 4,takeover_time,ndtr_4,74,AOA4,SUS4,SUS4
+ndrt_takeover_l3_2025,data_Zenodo.xlsx,NDTR 5,takeover_time,ndtr_5,74,AOA5,SUS5,SUS5
+ndrt_takeover_l3_2025,data_Zenodo.xlsx,NDTR 6,takeover_time,ndtr_6,74,,SUS6,SUS6
+ndrt_takeover_l3_2025,data_Zenodo.xlsx,baseline 2,takeover_time,baseline_2,145,tam_perceived_ease_of_use,pupil_dilation,pupil_dilation
+ndrt_takeover_l3_2025,data_Zenodo.xlsx,baseline 3,takeover_time,baseline_3,145,sts_ad_item_03,pupil_dilation,pupil_dilation
+ndrt_takeover_l3_2025,data_Zenodo.xlsx,baseline1,takeover_time,baseline_score,145,tam_perceived_ease_of_use,pupil_dilation,pupil_dilation
+physio_hrc_2025,PhysioHRC_1.0/Experiment3_LeggedRobot_Simulation/questionnaires/performance.csv,collisions_per_run,number_of_collisions,collisions_per_run,12,number_of_collisions,number_of_collisions,number_of_collisions
+physio_hrc_2025,PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/performance.csv,completion_time_s,task_completion_time,completion_time_s,6,pedestrian_crossing_time,task_completion_time,task_completion_time
+physio_hrc_2025,PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/nasa_tlx.csv,effort,effort,effort,20,rsme,effort,effort
+physio_hrc_2025,PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/nasa_tlx.csv,frustration,frustration,frustration,55,frustration,frustration,frustration
+physio_hrc_2025,PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/nasa_tlx.csv,mental_demand,mental_demand,mental_demand,1,mental_demand,mental_demand,mental_demand
+physio_hrc_2025,PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/nasa_tlx.csv,overall_score,TLX_SCORE,tlx_score,29,TLX_SCORE,TLX_SCORE,TLX_SCORE
+physio_hrc_2025,PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/trust_hrts.csv,overall_trust,trust_rating,overall_trust,22,tia_trust_in_automation,tia_trust_in_automation,trust_rating
+physio_hrc_2025,PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/nasa_tlx.csv,performance,performance,nasa_tlx_performance,41,error_rate,performance,performance
+physio_hrc_2025,PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/nasa_tlx.csv,physical_demand,physical_demand,physical_demand,21,mental_demand,physical_demand,physical_demand
+physio_hrc_2025,PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/performance.csv,task_success,task_success,task_success,68,task_success,task_success,task_success
+physio_hrc_2025,PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/nasa_tlx.csv,temporal_demand,temporal_demand,temporal_demand,110,mental_demand,dali_temporal_demand,temporal_demand
+physio_hrc_2025,PhysioHRC_1.0/Experiment3_LeggedRobot_Simulation/questionnaires/performance.csv,total_completion_time_s,task_completion_time,completion_time_s,6,task_completion_time,task_completion_time,task_completion_time
+physio_hrc_2025,PhysioHRC_1.0/Experiment3_LeggedRobot_Simulation/questionnaires/trust_index.csv,trust_index,trust_rating,trust_index,30,jian_trust,csi_score,trust_rating
+proxemics_ar_agent_2022,df_holo_eda.csv,SCR_metric_mean,eda_gsr,scr_metric_mean,82,fixation_duration,umux_score,umux_score
+robot_feeding_2025,Study 2 Data/Quantitative/Subjective/NASA_TLX.csv,"How hard did you have to work to accomplish your level of performance? (0 very low, 100 very high, increments of 10)",effort,mental_demand,1,paas_mental_effort,performance,effort
+robot_feeding_2025,Study 2 Data/Quantitative/Subjective/NASA_TLX.csv,"How hurried or rushed was the pace of the task? (0 very low, 100 very high, increments of 10)",temporal_demand,task_difficulty,63,paas_mental_effort,temporal_demand,temporal_demand
+robot_feeding_2025,Study 2 Data/Quantitative/Subjective/NASA_TLX.csv,"How insecure, discouraged, irritated, stressed, or annoyed were you? (0 very low, 100 very high, increments of 10)",frustration,nassatlx_total,45,SUS10,dali_situational_stress,frustration
+robot_feeding_2025,Study 2 Data/Quantitative/Subjective/NASA_TLX.csv,"How mentally demanding was the task? (0 very low, 100 very high, increments of 10)",mental_demand,nasa_tlx_total,45,mental_demand,mental_demand,mental_demand
+robot_feeding_2025,Study 2 Data/Quantitative/Subjective/NASA_TLX.csv,"How physically demanding was the task? (0 very low, 100 very high, increments of 10)",physical_demand,nasa_tlx_physical_demand,21,mental_demand,physical_demand,physical_demand
+robot_feeding_2025,Study 2 Data/Quantitative/Subjective/NASA_TLX.csv,"How successful were you at accomplishing the task? (0 perfect, 100 failure, increments of 10)",performance,nasa_tlx_total,45,,task_success,performance
+robot_feeding_2025,Study 2 Data/Quantitative/Subjective/NASA_TLX.csv,NASA-TLX Total,TLX_SCORE,nasa_tlx_total,45,TLX_SCORE,TLX_SCORE,TLX_SCORE
+robot_teaching_2023,Multimodal-Human-Robot-Teaching-Dataset/analysis_dataset_deidentified.csv,CompletionTime_s,task_completion_time,completion_time_s,6,pedestrian_crossing_time,task_completion_time,task_completion_time
+robot_teaching_2023,Multimodal-Human-Robot-Teaching-Dataset/analysis_dataset_deidentified.csv,FixationDuration_ms,fixation_duration,fixation_duration_ms,72,fixation_duration,fixation_duration,fixation_duration
+robot_teaching_2023,Multimodal-Human-Robot-Teaching-Dataset/analysis_dataset_deidentified.csv,PupilDiameter_mm,pupil_dilation,pupil_diameter_mm,47,pupil_dilation,pupil_dilation,pupil_dilation
+robot_teaching_2023,Multimodal-Human-Robot-Teaching-Dataset/analysis_dataset_deidentified.csv,VisitDuration_ms,dwell_time,visit_duration_ms,72,task_completion_time,fixation_duration,fixation_duration
+shared_autonomy_2026,ds_qs_zen.csv,NASA_TLX_RAW_C_1,mental_demand,nasa_tlx_raw_c_1,69,,TLX_SCORE,TLX_SCORE
+shared_autonomy_2026,ds_qs_zen.csv,NASA_TLX_RAW_C_2,physical_demand,nasa_tlx_raw_c_2,69,mental_demand,TLX_SCORE,TLX_SCORE
+shared_autonomy_2026,ds_qs_zen.csv,NASA_TLX_RAW_C_3,temporal_demand,nasa_tlx_raw_c_3,69,mental_demand,TLX_SCORE,TLX_SCORE
+shared_autonomy_2026,ds_qs_zen.csv,NASA_TLX_RAW_C_4,performance,nasa_tlx_raw_c_4,69,mental_demand,TLX_SCORE,TLX_SCORE
+shared_autonomy_2026,ds_qs_zen.csv,NASA_TLX_RAW_C_5,effort,nasa_tlx_raw_c_5,69,mental_demand,TLX_SCORE,TLX_SCORE
+shared_autonomy_2026,ds_qs_zen.csv,NASA_TLX_RAW_C_6,frustration,nasa_tlx_raw_c_6,69,mental_demand,TLX_SCORE,TLX_SCORE
+shared_autonomy_2026,ds_qs_zen.csv,NASA_TLX_SCORE,TLX_SCORE,nasa_tlx_score,29,mental_demand,TLX_SCORE,TLX_SCORE
+shared_autonomy_2026,ds_qs_zen.csv,SUS_SCORE,usability,system_usability_scale,73,usability,SUS3,usability
+shared_autonomy_2026,ds_run_info_zen.csv,combined_efficiency,efficiency,combined_efficiency,19,efficiency,ueq_efficiency,ueq_efficiency
+shared_autonomy_2026,ds_run_info_zen.csv,succeeded,task_success,success,68,task_success,task_success,task_success
+shared_autonomy_2026,ds_run_info_zen.csv,time_run,task_completion_time,time_run,60,pedestrian_crossing_time,time_after_crossing,time_after_crossing
+tool_embodiment_2025,Tools_AR_Embodiement_TaskLoad_Performance_Datasets.csv,Effort,effort,effort,20,rsme,effort,effort
+tool_embodiment_2025,Tools_AR_Embodiement_TaskLoad_Performance_Datasets.csv,Frustration,frustration,frustration,55,frustration,frustration,frustration
+tool_embodiment_2025,Tools_AR_Embodiement_TaskLoad_Performance_Datasets.csv,Mental,mental_demand,mental_load,1,TLX_SCORE,mental_demand,mental_demand
+tool_embodiment_2025,Tools_AR_Embodiement_TaskLoad_Performance_Datasets.csv,Performance,performance,task_load,62,error_rate,performance,performance
+tool_embodiment_2025,Tools_AR_Embodiement_TaskLoad_Performance_Datasets.csv,Physical,physical_demand,physical_load,21,ssq_total,physical_demand,physical_demand
+tool_embodiment_2025,Tools_AR_Embodiement_TaskLoad_Performance_Datasets.csv,Temporal,temporal_demand,time_reduction,60,TLX_SCORE,dali_temporal_demand,temporal_demand
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,A1,efficiency,blocks_count,104,mental_demand,SUS1,tia_trust_in_automation
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,A2,efficiency,blocks_count,104,physical_demand,SUS2,SUS2
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,A3,efficiency,blocks_count,104,temporal_demand,SUS3,SUS3
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,B1,efficiency,blocks_count,104,,SUS1,AOA1
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,B2,efficiency,system_usability_scale,73,,SUS2,SUS2
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,B3,efficiency,system_usability_scale,73,,SUS3,AOA3
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,C1,efficiency,likert_scale,40,,SUS1,tia_item_01
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,C2,efficiency,blocks_count,104,,SUS2,SUS2
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,C3,efficiency,blocks_count,104,,SUS3,SUS3
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,D1,efficiency,blocks_count,104,,SUS1,AOA1
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,D2,efficiency,system_usability_scale,73,,SUS2,SUS2
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,D3,efficiency,blocks_count,104,,SUS3,tia_item_03
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,E1,efficiency,system_usability_scale,73,,SUS1,tia_item_01
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,E2,efficiency,blocks_count,104,,SUS2,SUS2
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,E3,efficiency,blocks_count,104,,SUS3,AOA3
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,F1,efficiency,f1,127,,SUS1,tia_item_01
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,F2,efficiency,blocks_count,104,,SUS2,SUS2
+ar_telepresence_arm_2023,Supplementary Material/Data/blocks_count.csv,F3,efficiency,blocks_count,104,,SUS3,SUS3
+ar_telepresence_arm_2023,Supplementary Material/Data/responses.csv,umux1,user_satisfaction,umux1,109,task_feasibility_item_01,umux_score,umux_score
+ar_telepresence_arm_2023,Supplementary Material/Data/responses.csv,umux2,user_satisfaction,umux2,109,task_feasibility_item_02,umux_score,umux_score
+ar_telepresence_arm_2023,Supplementary Material/Data/responses.csv,umux3,user_satisfaction,umux3,109,user_satisfaction,umux_score,umux_score
+ar_telepresence_arm_2023,Supplementary Material/Data/responses.csv,umux4,user_satisfaction,umux4,109,performance,umux_score,umux_score
+build_3d_mr_2025,Data_NASA-TLX.xlsx,EF,effort,ef_score,29,paas_mental_effort,effort,utaut_effort_expectancy
+build_3d_mr_2025,Data_NASA-TLX.xlsx,FL,frustration,fl_score,29,task_feasibility,flow_fks_fluency,flow_fks_fluency
+build_3d_mr_2025,Data_NASA-TLX.xlsx,MD,mental_demand,nasa_tlx,26,task_feasibility,fitts_throughput,imi_pressure_tension
+build_3d_mr_2025,Data_NASA-TLX.xlsx,PD,physical_demand,pd,106,task_feasibility,fitts_throughput,fitts_throughput
+build_3d_mr_2025,Data_NASA-TLX.xlsx,TD,temporal_demand,td_score,29,task_feasibility,fitts_throughput,fitts_throughput
+build_pc_mar_2026,NASA_MAR.xlsx,EF,effort,effort_score,20,rsme,effort,utaut_effort_expectancy
+build_pc_mar_2026,NASA_MAR.xlsx,FL,frustration,nasa_task_load,62,task_feasibility,flow_fks_fluency,flow_fks_fluency
+build_pc_mar_2026,NASA_MAR.xlsx,MD,mental_demand,nasa_task_load,62,sts_ad_item_06,fitts_throughput,imi_pressure_tension
+build_pc_mar_2026,NASA_MAR.xlsx,PD,physical_demand,pd,106,,fitts_throughput,fitts_throughput
+build_pc_mar_2026,NASA_MAR.xlsx,TD,temporal_demand,td_score,29,task_feasibility,fitts_throughput,fitts_throughput
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,I am satisfied with it,user_satisfaction,system_usability_scale,73,user_satisfaction,user_satisfaction,user_satisfaction
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,I feel I need to have it,user_satisfaction,need_for_it,85,user_satisfaction,pxi_progress_feedback,user_satisfaction
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,I felt very confident using the platform,SUS9,system_confidence,7,attrakdiff_hqi,SUS9,SUS9
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,I found the platform unnecessarily complex,SUS2,usability_satisfaction,73,task_completion_time,SUS2,SUS2
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,I found the platform very cumbersome to use,SUS8,system_usability,73,tam_perceived_ease_of_use,SUS8,SUS8
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,I found the various functions in this platform were well integrated,SUS5,system_integration,11,performance,SUS5,SUS5
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,I needed to learn a lot of things before I could get going with this platform,SUS10,learning_difficulty,63,performance,SUS10,SUS10
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,I think that I would like to use this platform frequently,SUS1,frequency_of_use_intention,94,tam_perceived_ease_of_use,SUS1,SUS1
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,I think that I would need the support of a technical person to be able to use this platform,SUS4,technology_support_need,133,tam_perceived_ease_of_use,SUS4,SUS4
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,I thought the platform was easy to use,SUS3,system_usability_scale,73,tam_perceived_ease_of_use,tam_perceived_ease_of_use,tam_perceived_ease_of_use
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,I thought there was too much inconsistency in the platform,SUS6,system_inconsistency,138,ueq_efficiency,SUS6,SUS6
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,I would imagine that most people would learn to use this platform very quickly,SUS7,ease_of_use,70,tam_perceived_ease_of_use,SUS7,SUS7
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,I would recommend it to a friend,user_satisfaction,system_usability_scale,73,,SUS1,SUS1
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,It is fun to use,user_satisfaction,system_usability_scale,73,tam_perceived_ease_of_use,tam_perceived_ease_of_use,imi_interest_enjoyment
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,It is pleasant to use,user_satisfaction,system_usability_scale,73,tam_perceived_ease_of_use,AOA2,attrakdiff_att
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,It is wonderful,user_satisfaction,satisfaction_with_usefulness,9,tam_perceived_usefulness,sart_understanding,performance
+chatgpt_roleplay_2025,Usability of ChatGPT(1-20).xlsx,It works the way I want it to work,user_satisfaction,system_satisfaction,11,mental_demand,headway,tia_reliability_competence
+citizen_science_tutorial_2021,ORIGINALDATA_JAMZ20200527_Artenvielfalt_Tutorialstudie.csv,TLX_effort_1,effort,tlx_effort_1,20,mental_demand,effort,effort
+citizen_science_tutorial_2021,ORIGINALDATA_JAMZ20200527_Artenvielfalt_Tutorialstudie.csv,TLX_frustration_1,frustration,tlx_frustration_1,55,mental_demand,frustration,frustration
+citizen_science_tutorial_2021,ORIGINALDATA_JAMZ20200527_Artenvielfalt_Tutorialstudie.csv,TLX_mental_1,mental_demand,tlx_mental_1,1,mental_demand,mental_demand,mental_demand
+citizen_science_tutorial_2021,ORIGINALDATA_JAMZ20200527_Artenvielfalt_Tutorialstudie.csv,TLX_time_1,temporal_demand,tlx_time_1,89,mental_demand,effort,effort
+debugging_cps_ar_vr_2026,ismar26a-sub1461-i9.csv,defect_resolved,task_success,defect_resolved,147,,geq_negative_affect,geq_positive_affect
+debugging_cps_ar_vr_2026,ismar26a-sub1461-i9.csv,failure_identified,task_success,failure_identified,124,error_rate,error_rate,error_rate
+debugging_cps_ar_vr_2026,ismar26a-sub1461-i9.csv,numruns,interaction_events,num_runs,139,interaction_events,number_of_collisions,fixation_count
+debugging_cps_ar_vr_2026,ismar26a-sub1461-i9.csv,sus,usability,usability_score,73,,SUS3,SUS3
+debugging_cps_ar_vr_2026,ismar26a-sub1461-i9.csv,tasktime,task_completion_time,task_time,6,task_completion_time,task_completion_time,task_completion_time
+debugging_cps_ar_vr_2026,ismar26a-sub1461-i9.csv,tlx,TLX_SCORE,tlx,26,mental_demand,effort,effort
+debugging_cps_ar_vr_2026,ismar26a-sub1461-i9.csv,ueqs_hed,ueq_hedonic,ueqs_hed,134,ueq_hedonic,ueq_hedonic,ueq_hedonic
+debugging_cps_ar_vr_2026,ismar26a-sub1461-i9.csv,ueqs_prag,ueq_pragmatic,ueqs_prag,123,ueq_pragmatic,ueq_pragmatic,ueq_pragmatic
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq01,ueq_attractiveness,ueq01,28,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq03,ueq_hedonic,ueq03,28,ueq_pragmatic,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq04,ueq_pragmatic,ueq04,28,ueq_pragmatic,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq05,ueq_hedonic,ueq05,28,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq06,ueq_hedonic,ueq06,130,ueq_dependability,ueq_efficiency,ueq_efficiency
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq07,ueq_hedonic,ueq07,125,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq08,ueq_pragmatic,ueq08,64,ueq_pragmatic,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq09,ueq_pragmatic,ueq09,28,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq10,ueq_hedonic,ueq10,16,ueq_attractiveness,SUS10,SUS10
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq11,ueq_pragmatic,ueq11,16,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq12,ueq_attractiveness,ueq12,16,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq13,ueq_pragmatic,ueq13,126,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq14,ueq_attractiveness,ueq14,38,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq15,ueq_hedonic,ueq15,16,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq16,ueq_attractiveness,ueq16,16,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq17,ueq_pragmatic,ueq17,16,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq18,ueq_hedonic,ueq18,16,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq19,ueq_pragmatic,ueq19,16,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq20,ueq_pragmatic,ueq20,27,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq21,ueq_pragmatic,ueq21,27,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq22,ueq_pragmatic,ueq22,27,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq23,ueq_pragmatic,ueq23,27,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq24,ueq_attractiveness,ueq24,27,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq25,ueq_attractiveness,ueq25,27,ueq_dependability,ueq_efficiency,ueq_stimulation
+developers_prompt_docgen_2024,kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx,ueq26,ueq_hedonic,ueq26,27,ueq_dependability,ueq_efficiency,ueq_stimulation
+exergame_children_2025,Processed_Data/NASA-TLX.csv,effort,effort,nasa_tlx,26,rsme,effort,effort
+exergame_children_2025,Processed_Data/NASA-TLX.csv,frustration,frustration,nasa_tlx_frustration,55,frustration,frustration,frustration
+exergame_children_2025,Processed_Data/NASA-TLX.csv,mental,mental_demand,nasa_tlx,26,TLX_SCORE,mental_demand,mental_demand
+exergame_children_2025,Processed_Data/NASA-TLX.csv,physical,physical_demand,nasa_tlx,26,ssq_total,physical_demand,physical_demand
+exergame_children_2025,Processed_Data/NASA-TLX.csv,temporal,temporal_demand,nasa_tlx,26,TLX_SCORE,dali_temporal_demand,temporal_demand
+handover_reaction_time_2025,03_evaluation/export/data_Questions.csv,fluency,collaboration_quality,fluency,128,efficiency,flow_fks_fluency,flow_fks_fluency
+handover_reaction_time_2025,03_evaluation/export/data_Questions.csv,trust,trust_rating,trust-trustworthy,30,trust_rating,trust_rating,trust_rating
+human_swarm_pfm_2025,form_data_e1.csv,a1,AOA1,scl,86,,SUS1,tia_trust_in_automation
+human_swarm_pfm_2025,form_data_e1.csv,a10,AOA9,agreement_scale,131,SUS10,SUS10,SUS10
+human_swarm_pfm_2025,form_data_e1.csv,a2,AOA2,scl_score,29,,SUS2,SUS2
+human_swarm_pfm_2025,form_data_e1.csv,a4,AOA3,likert_scale,40,,SUS4,SUS4
+human_swarm_pfm_2025,form_data_e1.csv,a5,AOA4,5_point_likert_scale,40,SUS5,SUS5,SUS5
+human_swarm_pfm_2025,form_data_e1.csv,a6,AOA5,system_usability_scale,73,,SUS6,tia_trust_in_automation
+human_swarm_pfm_2025,form_data_e1.csv,a7,AOA6,scl_score,29,,SUS7,SUS7
+human_swarm_pfm_2025,form_data_e1.csv,a8,AOA7,agreement_scale,131,SUS8,SUS8,AOA8
+human_swarm_pfm_2025,form_data_e1.csv,a9,AOA8,likert_scale,40,SUS9,SUS9,AOA9
+human_swarm_pfm_2025,form_data_e1.csv,ef,effort,ef,121,effort,effort,ueq_efficiency
+human_swarm_pfm_2025,form_data_e1.csv,fr,frustration,fr,90,,frustration,frustration
+human_swarm_pfm_2025,form_data_e1.csv,j10,jian_trust,j10,2,,SUS10,SUS10
+human_swarm_pfm_2025,form_data_e1.csv,j11,jian_trust,j11,2,,misc_rating,misc_rating
+human_swarm_pfm_2025,form_data_e1.csv,j12,jian_trust,j12,2,,jian_trust,jian_trust
+human_swarm_pfm_2025,form_data_e1.csv,j13,jian_trust,scl_score,29,,fitts_throughput,fitts_throughput
+human_swarm_pfm_2025,form_data_e1.csv,j6,jian_trust,j6,95,,SUS6,SUS6
+human_swarm_pfm_2025,form_data_e1.csv,j8,jian_trust,j8,87,,SUS8,SUS8
+human_swarm_pfm_2025,form_data_e1.csv,j9,jian_trust,j9,80,,SUS9,SUS9
+human_swarm_pfm_2025,form_data_e1.csv,md,mental_demand,scl,86,,fitts_throughput,msd_error_rate
+human_swarm_pfm_2025,form_data_e1.csv,pd,physical_demand,pain_discomfort_scale,46,,fitts_throughput,fitts_throughput
+human_swarm_pfm_2025,form_data_e1.csv,pf,performance,pf,144,,pxi_progress_feedback,pxi_progress_feedback
+human_swarm_pfm_2025,form_data_e1.csv,td,temporal_demand,td,135,intervention_responsiveness,fitts_throughput,fitts_throughput
+human_swarm_pfm_2025,form_data_e1.csv,u1,SUS1,scale_of_satisfaction,11,SUS1,SUS1,SUS3
+human_swarm_pfm_2025,form_data_e1.csv,u10,SUS10,us_10,122,,SUS10,SUS10
+human_swarm_pfm_2025,form_data_e1.csv,u2,SUS2,usability_score,73,,SUS2,SUS2
+human_swarm_pfm_2025,form_data_e1.csv,u3,SUS3,usability_score,73,,SUS3,SUS3
+human_swarm_pfm_2025,form_data_e1.csv,u4,SUS4,u4,132,,SUS4,SUS4
+human_swarm_pfm_2025,form_data_e1.csv,u5,SUS5,us5,48,,SUS5,SUS5
+human_swarm_pfm_2025,form_data_e1.csv,u6,SUS6,usability_score,73,,SUS6,SUS6
+human_swarm_pfm_2025,form_data_e1.csv,u7,SUS7,usability_score,73,SUS7,SUS7,SUS7
+human_swarm_pfm_2025,form_data_e1.csv,u8,SUS8,rating_scale,140,SUS8,SUS8,SUS8
+human_swarm_pfm_2025,form_data_e1.csv,u9,SUS9,usability_score,73,SUS9,SUS9,SUS9
+layer_interaction_elastic_2022,reflex-avi2022-results-1.1/reflex-avi2022-results-1.1/data/questionnaires/NASA_RTLX_complete.tsv,effort,effort,nasa_tlx_effort,20,rsme,effort,effort
+layer_interaction_elastic_2022,reflex-avi2022-results-1.1/reflex-avi2022-results-1.1/data/questionnaires/NASA_RTLX_complete.tsv,frustration,frustration,nasa_tlx_frustration,55,frustration,frustration,frustration
+layer_interaction_elastic_2022,reflex-avi2022-results-1.1/reflex-avi2022-results-1.1/data/questionnaires/NASA_RTLX_complete.tsv,mental effort,mental_demand,nasa_tlx_mental_effort,20,mental_demand,paas_mental_effort,effort
+layer_interaction_elastic_2022,reflex-avi2022-results-1.1/reflex-avi2022-results-1.1/data/questionnaires/NASA_RTLX_complete.tsv,performance,performance,nasa_tlx,26,error_rate,performance,performance
+layer_interaction_elastic_2022,reflex-avi2022-results-1.1/reflex-avi2022-results-1.1/data/questionnaires/NASA_RTLX_complete.tsv,physical effort,physical_demand,physical_effort,21,rsme,physical_demand,physical_demand
+layer_interaction_elastic_2022,reflex-avi2022-results-1.1/reflex-avi2022-results-1.1/data/questionnaires/NASA_RTLX_complete.tsv,temporal effort,temporal_demand,nasa_tlx_temporal_effort,20,effort,dali_temporal_demand,temporal_demand
+mr_airplane_layouts_2021,dataForR.csv,copresence,social_presence,copresence,92,social_presence,social_presence,ipq_spatial_presence
+mr_airplane_layouts_2021,dataForR.csv,effort,effort,effort,20,rsme,effort,effort
+mr_airplane_layouts_2021,dataForR.csv,mentaldemand,mental_demand,mentaldemand,1,mental_demand,mental_demand,mental_demand
+mr_airplane_layouts_2021,dataForR.csv,physicaldemand,physical_demand,physicaldemand,21,mental_demand,physical_demand,physical_demand
+mr_airplane_layouts_2021,dataForR.csv,planeusage,acceptance_rating,planeusage,83,sdlp,sdlp,sdlp
+mr_airplane_layouts_2021,dataForR.csv,tlxscore,TLX_SCORE,tlxscore,29,TLX_SCORE,TLX_SCORE,TLX_SCORE
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,ef,effort,ef,121,rsme,effort,utaut_effort_expectancy
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,fr,frustration,sus6,4,frustration,frustration,frustration
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,ipq03,ipq_spatial_presence,ipq03,14,ipq_spatial_presence,ipq_spatial_presence,ipq_general_presence
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,ipq06,ipq_spatial_presence,ipq06,130,ipq_general_presence,ipq_spatial_presence,ipq_general_presence
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,ipq07,ipq_involvement,ipq07,125,ipq_general_presence,ipq_spatial_presence,ipq_general_presence
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,ipq08,ipq_general_presence,ipq08,64,ipq_general_presence,ipq_spatial_presence,ipq_general_presence
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,ipq09,ipq_spatial_presence,ipq09,14,ipq_general_presence,ipq_spatial_presence,ipq_general_presence
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,ipq10,ipq_spatial_presence,ipq10,14,ipq_general_presence,ipq_spatial_presence,ipq_general_presence
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,ipq11,ipq_involvement,ipq11,14,ipq_general_presence,ipq_spatial_presence,ipq_general_presence
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,ipq13,ipq_spatial_presence,ipq13,126,ipq_general_presence,ipq_spatial_presence,ipq_spatial_presence
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,ipq14,ipq_involvement,ipq14,38,ipq_general_presence,ipq_spatial_presence,ipq_spatial_presence
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,md,mental_demand,md,111,task_feasibility,fitts_throughput,imi_pressure_tension
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,pd,physical_demand,pain_disability,46,,fitts_throughput,fitts_throughput
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,pf,performance,pf,144,,pxi_progress_feedback,pxi_progress_feedback
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,sus1,SUS1,sus1,122,SUS1,SUS1,SUS1
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,sus10,SUS10,sus10,122,SUS10,SUS10,SUS10
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,sus2,SUS2,sus2,4,SUS2,SUS2,SUS2
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,sus3,SUS3,sus3,4,SUS3,SUS3,SUS3
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,sus4,SUS4,sus4,4,SUS4,SUS4,SUS4
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,sus5,SUS5,sus5,48,SUS5,SUS5,SUS5
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,sus6,SUS6,sus6,4,SUS6,SUS6,SUS6
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,sus7,SUS7,sus7,4,SUS7,SUS7,SUS7
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,sus8,SUS8,sus8,4,SUS8,SUS8,SUS8
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,sus9,SUS9,sus9,4,SUS9,SUS9,SUS9
+navigable_wim_2026,Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv,td,temporal_demand,td,135,task_feasibility,fitts_throughput,fitts_throughput
+p300_attention_bci_2024,Questionnaire scores.csv,Effort (NASA TLX),effort,effort_nasa_tlx,26,mental_demand,effort,effort
+p300_attention_bci_2024,Questionnaire scores.csv,Frustration (NASA TLX),frustration,frustration_nasa_tlx,55,frustration,frustration,frustration
+p300_attention_bci_2024,Questionnaire scores.csv,Mental Demand (NASA TLX),mental_demand,mental_demand_nasa_tlx,1,mental_demand,mental_demand,mental_demand
+p300_attention_bci_2024,Questionnaire scores.csv,Performance (NASA TLX),performance,nasa_tlx,26,mental_demand,performance,performance
+p300_attention_bci_2024,Questionnaire scores.csv,Physical Demand (NASA TLX),physical_demand,physical_demand_nasa_tlx,21,physical_demand,physical_demand,physical_demand
+p300_attention_bci_2024,Questionnaire scores.csv,Temporal Demand (NASA TLX),temporal_demand,temporal_demand_nasa_tlx,110,temporal_demand,temporal_demand,temporal_demand
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Effort 
+How hard did you have to work (mentally and physically) to achieve your performance level?
+
+Scale: 0 (Low) – 20 (High).",effort,nasa_tlx,26,effort,performance,effort
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Frustration
+How insecure, irritated, or stressed did you feel during the task?
+
+Scale: 0 (Low) – 20 (High).",frustration,nasa_tlx,26,frustration,frustration,frustration
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I felt very confident using the system.,SUS9,system_confidence,7,usability,SUS9,SUS9
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I found the system unnecessarily complex.,SUS2,system_complexity,7,usability,SUS2,SUS2
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I found the system very cumbersome to use.,SUS8,system_cumbersomeness,136,usability,usability,SUS8
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I found the various functions in this system were well integrated.,SUS5,system_integration_satisfaction,11,retention_time,SUS5,SUS5
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I needed to learn a lot of things before I could get going with this system.,SUS10,system_learning_difficulty,63,rsme,SUS10,SUS10
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I think that I would like to use this system frequently.,SUS1,frequency_of_use,94,usability,SUS1,SUS1
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,"I think that I would need the support of a technical person to be able to use this
+system.",SUS4,system_complexity_support_need,7,tam_perceived_ease_of_use,SUS4,SUS4
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I thought the system was easy to use.,SUS3,system_usability_scale,73,tam_perceived_ease_of_use,usability,tam_perceived_ease_of_use
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I thought there was too much inconsistency in this system.,SUS6,system_inconsistency,138,usability,SUS6,SUS6
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv,I would imagine that most people would learn to use this system very quickly.,SUS7,ease_of_learning,70,tam_perceived_ease_of_use,SUS7,SUS7
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Mental Demand
+How much mental and perceptual activity was required (e.g., thinking, deciding, calculating, remembering, looking, searching, etc.)? Was the task easy or demanding, simple or complex?
+Scale: 0 (Low) – 20 (High).",mental_demand,mental_demand,1,mental_demand,mental_demand,mental_demand
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Performance
+How successful were you in accomplishing the task’s goals? How satisfied were you with your performance?
+
+Scale: 0 (Low) – 20 (High).",performance,nasa_tlx,26,performance,performance,performance
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Physical Demand 
+How much physical activity was required (e.g., pushing, pulling, turning, controlling, activating, etc.)? Was the task easy or demanding, slow or brisk, slack or strenuous?
+Scale: 0 (Low) – 20 (High).",physical_demand,physical_demand,21,physical_demand,physical_demand,physical_demand
+pipeblocks_cicd_2025,reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv,"Temporal Demand 
+How much time pressure did you feel due to the pace of the task? Was the pace slow and leisurely or rapid and frantic?
+Scale: 0 (Low) – 20 (High).",temporal_demand,temporal_demand,110,mental_demand,temporal_demand,temporal_demand
+remote_takeover_replay_2026,02_data/bayesian-RMANOVA.csv,NASA TLX,TLX_SCORE,nasa_tlx,26,mental_demand,effort,effort
+remote_takeover_replay_2026,02_data/bayesian-RMANOVA.csv,SART,sart_total,sart,99,sart_total,sart_demand,sart_demand
+remote_takeover_replay_2026,02_data/bayesian-RMANOVA.csv,ToT (s),takeover_time,task_on_task_time,6,takeover_time,ttc,takeover_time
+risky_driving_age_2017,Dataset_Highway_Scenario.xlsx,Crash,number_of_collisions,crash_severity,108,,pedestrian_crossing_time,pedestrian_crossing_time
+risky_driving_age_2017,Dataset_Highway_Scenario.xlsx,SDLP,sdlp,sdlp,98,,sdlp,sdlp
+simulst_subtitles_2026,de-identified questionnaire data.xlsx,mental_effort,paas_mental_effort,cognitive_load,67,mental_demand,paas_mental_effort,paas_mental_effort
+simulst_subtitles_2026,de-identified questionnaire data.xlsx,satisfaction,user_satisfaction,satisfaction_scale,11,user_satisfaction,user_satisfaction,user_satisfaction
+spot_voice_gesture_2025,MATLAB scripts and data/Data per participant and measure.xlsx,dup_mistakes,error_rate,duplicate_mistakes,56,error_rate,error_rate,error_rate
+spot_voice_gesture_2025,MATLAB scripts and data/Data per participant and measure.xlsx,inter_command_time,task_completion_time,inter_command_time,141,task_completion_time,time_after_crossing,pedestrian_crossing_time
+spot_voice_gesture_2025,MATLAB scripts and data/Data per participant and measure.xlsx,lr_mistakes,error_rate,learning_rate_mistakes,56,error_rate,error_rate,error_rate
+spot_voice_gesture_2025,MATLAB scripts and data/Data per participant and measure.xlsx,n_commands,interaction_events,number_of_commands,76,temporal_demand,sart_demand,sart_demand
+spot_voice_gesture_2025,MATLAB scripts and data/Data per participant and measure.xlsx,other_mistakes,error_rate,other_mistakes,56,interaction_events,error_rate,error_rate
+steering_gain_2022,Supplementary Material/Supplementary Material/Questionnaires.xlsx,ef,effort,ef,121,,effort,ueq_efficiency
+steering_gain_2022,Supplementary Material/Supplementary Material/Questionnaires.xlsx,fr,frustration,fr_score,29,,frustration,frustration
+steering_gain_2022,Supplementary Material/Supplementary Material/Questionnaires.xlsx,md,mental_demand,md,111,task_feasibility,fitts_throughput,msd_error_rate
+steering_gain_2022,Supplementary Material/Supplementary Material/Questionnaires.xlsx,overall,TLX_SCORE,overall,22,,takeover_time,ueq_attractiveness
+steering_gain_2022,Supplementary Material/Supplementary Material/Questionnaires.xlsx,pd,physical_demand,pain_discomfort_scale,46,,fitts_throughput,fitts_throughput
+steering_gain_2022,Supplementary Material/Supplementary Material/Questionnaires.xlsx,pf,performance,pf,144,,pxi_progress_feedback,pxi_progress_feedback
+steering_gain_2022,Supplementary Material/Supplementary Material/Questionnaires.xlsx,td,temporal_demand,td,135,task_feasibility,fitts_throughput,fitts_throughput
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_att_02,ueq_attractiveness,useq_att_02,42,ueq_attractiveness,ueq_attractiveness,ueq_attractiveness
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_att_03,ueq_attractiveness,usability_questionnaire_att_03,118,ueq_attractiveness,ueq_attractiveness,ueq_attractiveness
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_att_04,ueq_attractiveness,user_experience_questionnaire_att_04,118,ueq_attractiveness,ueq_attractiveness,ueq_attractiveness
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_att_05,ueq_attractiveness,ueq_att_05,42,ueq_attractiveness,ueq_attractiveness,ueq_attractiveness
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_att_06,ueq_attractiveness,us_att_06,148,ueq_attractiveness,ueq_attractiveness,ueq_attractiveness
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_dep_01,ueq_pragmatic,ueq_dep_01,88,ueq_dependability,ueq_dependability,ueq_dependability
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_dep_02,ueq_pragmatic,usability_questionnaire_dep_02,118,ueq_dependability,ueq_dependability,ueq_dependability
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_dep_04,ueq_pragmatic,us_scale_dep_04,50,ueq_dependability,ueq_dependability,ueq_dependability
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_eff_01,ueq_pragmatic,ueq_effectiveness_01,3,ueq_efficiency,ueq_efficiency,ueq_efficiency
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_eff_03,ueq_pragmatic,ueq_effective_03,3,ueq_efficiency,ueq_efficiency,ueq_efficiency
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_eff_04,ueq_pragmatic,ueq_effective_04,3,ueq_efficiency,ueq_efficiency,ueq_efficiency
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_nov_01,ueq_hedonic,ueq_nov_01,43,ueq_novelty,ueq_novelty,ueq_novelty
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_nov_02,ueq_hedonic,ueq_nov_02,43,ueq_novelty,ueq_novelty,ueq_novelty
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_nov_03,ueq_hedonic,us_score,29,ueq_novelty,ueq_novelty,ueq_novelty
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_nov_04,ueq_hedonic,ueq_nov_04,43,ueq_novelty,ueq_novelty,ueq_novelty
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_persp_01,ueq_pragmatic,ueq_persp_01,102,ueq_perspicuity,ueq_perspicuity,ueq_perspicuity
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_persp_02,ueq_pragmatic,ueq_persp_02,102,ueq_perspicuity,ueq_perspicuity,ueq_perspicuity
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_persp_03,ueq_pragmatic,ueq_persp_03,102,ueq_perspicuity,ueq_perspicuity,ueq_perspicuity
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_persp_04,ueq_pragmatic,ueq_persp_04,102,ueq_perspicuity,ueq_perspicuity,ueq_perspicuity
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_stim_01,ueq_hedonic,ueq_stim_01,32,ueq_stimulation,ueq_stimulation,ueq_stimulation
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_stim_02,ueq_hedonic,ueq_stim_02,32,ueq_stimulation,ueq_stimulation,ueq_stimulation
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,UEQ_stim_03,ueq_hedonic,ueq_stim_03,32,ueq_stimulation,ueq_stimulation,ueq_stimulation
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,gao_01,SUS1,gao_01,36,tia_item_01,tia_item_01,tia_item_01
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,gao_02_R,SUS2,gao_02_r,36,tia_item_02,tia_item_02,tia_item_02
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,gao_03,SUS3,gao_03,36,tia_item_03,tia_item_03,tia_item_03
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,gao_04_R,SUS4,gao_04_r,36,tia_item_04,tia_item_04,tia_item_04
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,gao_05,SUS5,gao_05,36,tia_item_05,tia_item_05,tia_item_05
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,gao_06_R,SUS6,gao_06_r,36,tia_item_06,tia_item_06,tia_item_06
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,gao_08_R,SUS8,gao_08_r,36,retention_time,gaze_on_road,gaze_on_road
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,gao_09,SUS9,gao_09,36,retention_time,gaze_on_road,eye_tracking
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,gao_10_R,SUS10,gao_10_r,137,SUS10,SUS10,SUS10
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,rummel_01,SUS1,sus_score,29,tia_item_01,tia_item_01,tia_item_01
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,rummel_03,SUS3,sus_scale,50,tia_item_03,tia_item_03,tia_item_03
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,rummel_04_R,SUS4,rummel_04_r,44,tia_item_04,tia_item_04,tia_item_04
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,rummel_05,SUS5,sus_scale,50,tia_item_05,tia_item_05,tia_item_05
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,rummel_06_R,SUS6,rummel_06_r,44,tia_item_06,tia_item_06,tia_item_06
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,rummel_07,SUS7,sus_score,29,TLX_SCORE,pxi_clarity_of_goals,pxi_clarity_of_goals
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,rummel_08_R,SUS8,sus_scale_subscale,50,engagement_level,pxi_clarity_of_goals,pxi_clarity_of_goals
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,rummel_09,SUS9,sus_score,29,TLX_SCORE,pxi_clarity_of_goals,pxi_immersion
+sus_de_pos_2025,Study 2/SUS_DE_pos_study_2_data.xlsx,rummel_10_R,SUS10,rummel_10_r,44,SUS10,SUS10,SUS10
+teleoperation_latency_2026,latency_teleoperation_user_study_data.tsv,BBT,efficiency,bbt,81,,fitts_throughput,fitts_throughput
+teleoperation_latency_2026,latency_teleoperation_user_study_data.tsv,JTHFT,task_completion_time,jthft,75,,rsme,rsme
+teleport_distance_accuracy_2025,data_user_platform_velocity.csv,AverageJumpSpecificationTime,task_completion_time,average_jump_specification_time,114,pedestrian_crossing_time,retention_time,task_completion_time
+teleport_distance_accuracy_2025,data_user_platform_velocity.csv,FailedJumps,error_rate,failed_jumps,91,error_rate,error_rate,error_rate
+turn_by_turn_wayfinding_2010,Fenech_2010_acoustic_GPS_final.sav,PercentOverall2,task_success,percent_overall2,22,perceived_safety,gaze_on_road,gaze_on_road
+turn_by_turn_wayfinding_2010,Fenech_2010_acoustic_GPS_final.sav,Time1secs,task_completion_time,response_time_seconds,77,pedestrian_crossing_time,retention_time,retention_time
+turn_by_turn_wayfinding_2010,Fenech_2010_acoustic_GPS_final.sav,Time2secs,task_completion_time,response_time_seconds,77,pedestrian_crossing_time,retention_time,retention_time
+vibrotactile_elastic_2023,reflex-muc-2023-1.1/reflex-muc-2023-1.1/export/data/results_experiment.csv,DurationMS_Cleaned,task_completion_time,duration_ms,72,task_completion_time,fixation_duration,task_completion_time
+vibrotactile_elastic_2023,reflex-muc-2023-1.1/reflex-muc-2023-1.1/export/data/results_experiment.csv,ResultLayerCorrect,task_success,result_layer_correct,51,,task_success,task_success
+vibrotactile_elastic_2023,reflex-muc-2023-1.1/reflex-muc-2023-1.1/export/data/results_experiment.csv,ResultNumberCorrect,task_success,result_number_correct,51,task_success,number_of_collisions,task_success
+vr_classroom_asa_2022,dataEvaluation_asaVRpoc/dataEvaluation_asaVRpoc/asaExperiment_rawData/asaVRpoc_0_allResultsRaw.xlsx,RT,task_completion_time,reaction_time,71,sart_total,brake_reaction_time,brake_reaction_time
+vr_classroom_noise_2025,questionnaireEvaluation_avASANoise/questionnaireEvaluation_avASANoise/raw/avASA_noise_NASA_TLX_raw.xlsx,q1,mental_demand,nasa_tlx,26,,SUS1,SUS1
+vr_classroom_noise_2025,questionnaireEvaluation_avASANoise/questionnaireEvaluation_avASANoise/raw/avASA_noise_NASA_TLX_raw.xlsx,q2,effort,nasa_tlx,26,,SUS2,SUS2
+vr_classroom_noise_2025,questionnaireEvaluation_avASANoise/questionnaireEvaluation_avASANoise/raw/avASA_noise_NASA_TLX_raw.xlsx,q4,performance,nasa_tlx,26,,SUS4,SUS4
+vr_classroom_noise_2025,questionnaireEvaluation_avASANoise/questionnaireEvaluation_avASANoise/raw/avASA_noise_NASA_TLX_raw.xlsx,q5,frustration,nasa_tlx,26,SUS5,SUS5,SUS5
+vr_propaganda_retention_2024,data_CHB.csv,ArousalRating,arousal,arousal_rating,31,arousal,arousal,arousal
+vr_propaganda_retention_2024,data_CHB.csv,VRV2,task_success,vrv2,116,,vrsq_score,vrsq_score
+vr_propaganda_retention_2024,data_CHB.csv,ValenceRating,valence,valence_rating,5,rsme,valence,valence
+vr_shopping_demands_2026,3_Nasa-TLX_data/Nasa-TLX/nasa-tlx-results.xlsx,effort,effort,effort,20,,effort,effort
+vr_shopping_demands_2026,3_Nasa-TLX_data/Nasa-TLX/nasa-tlx-results.xlsx,frustration,frustration,frustration,55,,frustration,frustration
+vr_shopping_demands_2026,3_Nasa-TLX_data/Nasa-TLX/nasa-tlx-results.xlsx,mental,mental_demand,mental,1,TLX_SCORE,mental_demand,mental_demand
+vr_shopping_demands_2026,3_Nasa-TLX_data/Nasa-TLX/nasa-tlx-results.xlsx,performance,performance,performance,41,,performance,performance
+vr_shopping_demands_2026,3_Nasa-TLX_data/Nasa-TLX/nasa-tlx-results.xlsx,physical,physical_demand,physical,21,physical_demand,physical_demand,physical_demand
+vr_shopping_demands_2026,3_Nasa-TLX_data/Nasa-TLX/nasa-tlx-results.xlsx,temporal,temporal_demand,temporal,110,TLX_SCORE,dali_temporal_demand,temporal_demand
+vr_spirit_ataxia_2023,Zenodo_Malerbaetal2023.xlsx,Sum,usability,sum,84,SUS1,SUS3,usability
+vr_spirit_ataxia_2023,Zenodo_Malerbaetal2023.xlsx,disorientation,ssq_disorientation,disorientation,39,ssq_disorientation,ssq_disorientation,ssq_disorientation
+vr_spirit_ataxia_2023,Zenodo_Malerbaetal2023.xlsx,nausea,ssq_nausea,nausea,117,TLX_SCORE,ssq_nausea,ssq_nausea
+vr_spirit_ataxia_2023,Zenodo_Malerbaetal2023.xlsx,oculomotor disturbancies,ssq_oculomotor,oculomotor_disturbancies,65,ssq_oculomotor,ssq_oculomotor,ssq_oculomotor

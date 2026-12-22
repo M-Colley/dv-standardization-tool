@@ -23,6 +23,7 @@ from pathlib import Path
 import pandas as pd
 
 from opendv import human_reference as reference
+from opendv.analysis.decision_benchmark import read_jsonl
 
 MODEL = "gemma4:e2b"
 SEED = 20261222
@@ -99,7 +100,7 @@ def ask(model: str, output: Path) -> None:
     key = ("study", "participant_id", "condition")
     done = set()
     if output.exists():
-        done = {tuple(json.loads(line)[k] for k in key) for line in output.read_text(encoding="utf-8").splitlines()}
+        done = {tuple(answer[k] for k in key) for answer in read_jsonl(output)}
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("a", encoding="utf-8", newline="\n") as out:
         for i, row in enumerate(prompts()):
@@ -139,7 +140,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.step == "ask":
         ask(args.model, args.output)
         return
-    answers = pd.DataFrame([json.loads(line) for line in args.answers.read_text(encoding="utf-8").splitlines()])
+    answers = pd.DataFrame(read_jsonl(args.answers))
     checks = evaluate(answers)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     answers.to_csv(args.output_dir / "answers.csv", index=False)

@@ -84,7 +84,7 @@ def _key(row: Mapping[str, Any]) -> tuple[str, ...]:
     return tuple(row[k] for k in KEY)
 
 
-def _read_jsonl(path: Path) -> list[dict[str, Any]]:
+def read_jsonl(path: Path) -> list[dict[str, Any]]:
     with (gzip.open if path.suffix == ".gz" else open)(path, "rt", encoding="utf-8") as lines:
         return [json.loads(line) for line in lines if line.strip()]
 
@@ -134,7 +134,7 @@ def ask(rows: Sequence[Mapping[str, Any]], model: str, settings: DecisionSetting
         output: Path | None = None, asker: Asker | None = None) -> list[dict[str, Any]]:
     """Name match and model probabilities for every item that the pipeline would ask about;
     resumes from *output*."""
-    done = {_key(r): r for r in (_read_jsonl(output) if output and output.exists() else [])}
+    done = {_key(r): r for r in (read_jsonl(output) if output and output.exists() else [])}
     mapper = DecisionMapper(model, settings, asker)
     rows = [r for r in rows if not r["pre_rejection"]]
     todo = [r for r in rows if _key(r) not in done]
@@ -447,9 +447,9 @@ def main(argv: list[str] | None = None) -> None:
         for pair in args.set:
             name, value = pair.split("=", 1)
             settings = replace(settings, **{name: json.loads(value)})
-        print(f"{len(ask(_read_jsonl(args.evidence), args.model, settings, args.output))} answers in {args.output}")
+        print(f"{len(ask(read_jsonl(args.evidence), args.model, settings, args.output))} answers in {args.output}")
     elif args.step == "fit":
-        answers = _read_jsonl(args.answers)
+        answers = read_jsonl(args.answers)
         weights = {**fitted_weights(), NAMES_ONLY: fit_weights(answers, use_model=False),
                    args.model: fit_weights(answers)}
         WEIGHTS_PATH.write_text(WEIGHTS_HEADER + yaml.safe_dump({k: asdict(w) for k, w in weights.items()},
@@ -459,8 +459,8 @@ def main(argv: list[str] | None = None) -> None:
     else:
         excluded = {tuple(row) for row in pd.read_csv(args.exclude)[KEY].astype(str).itertuples(index=False)} \
             if args.exclude else set()
-        evidence = [r for path in args.evidence for r in _read_jsonl(path) if _key(r) not in excluded]
-        answers = [r for path in args.answers for r in _read_jsonl(path)]
+        evidence = [r for path in args.evidence for r in read_jsonl(path) if _key(r) not in excluded]
+        answers = [r for path in args.answers for r in read_jsonl(path)]
         items = pd.concat([load_items(path) for path in args.baseline], ignore_index=True)
         report, frame, bins = evaluate(evidence, answers, items, args.model, args.cross_validate, args.threshold)
         args.output.mkdir(parents=True, exist_ok=True)
