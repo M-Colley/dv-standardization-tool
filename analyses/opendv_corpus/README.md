@@ -1,6 +1,6 @@
 # OpenDV corpus: 88 studies with open data
 
-This folder analyses every study that the repository maps as one corpus. Only curated mappings are used, and no language model takes part. The results are described in [docs/opendv_corpus.md](../../docs/opendv_corpus.md).
+This folder analyses every study that the repository maps as one corpus. Only curated mapping files are used, and no column is mapped automatically. The results are described in [docs/opendv_corpus.md](../../docs/opendv_corpus.md).
 
 | File | Content |
 |---|---|

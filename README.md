@@ -75,12 +75,12 @@ A language model can name a column, and it chooses another name next time. In ou
 - `opendv mcp` gives agents the vocabulary, the checks and the reference values.
 - `opendv reference compare` tests whether simulated participants answer like people. The answers of a small model failed half of the checks, and human studies fail 6%.
 
-[Working with language models](docs/llm_use.md) describes the experiments. No published result of this repository rests on a mapping by a model.
+[Working with language models](docs/llm_use.md) describes the experiments. The results above rest on curated mapping files, and none of these automatic suggestions enters them.
 
 ## Limits
 
 - 36 of the 88 studies are about driving, and 21 come from SIGCHI venues.
-- The mappings and definitions were written by the team that built the schema, partly with Claude. No independent group has mapped the same studies yet.
+- The team that built the schema also mapped the studies. Claude drafted the definitions and wrote the mappings of the 49 later studies from each study's documentation. No independent person has mapped the same studies yet.
 - No shared scale reaches measurement invariance. Pooled means therefore describe where studies lie, and the relations are the stronger evidence.
 - Only 11 effects of a manipulation could be pooled, over two or three studies each. Studies share measures more often than they share manipulations.
 

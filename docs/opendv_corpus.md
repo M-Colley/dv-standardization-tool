@@ -1,6 +1,6 @@
 # Results on 88 studies with open data
 
-This page shows what can be combined when many studies use one vocabulary. We mapped the files of 88 studies with open data to the measures of OpenDV-HCI and analysed them as one corpus. All mappings are curated, and no language model takes part in this analysis.
+This page shows what can be combined when many studies use one vocabulary. We mapped the files of 88 studies with open data to the measures of OpenDV-HCI and analysed them as one corpus. Each study has a mapping file that was written from its documentation. No column is mapped automatically.
 
 The results are in [`analyses/opendv_corpus`](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/opendv_corpus). A script writes every table on this page from these files.
 
@@ -185,5 +185,5 @@ For a new mapping, declare the scale of every rating and run `opendv check-data`
 
 - **Fields.** Driving is over-represented, and 21 of the studies come from SIGCHI venues. The pooled values cover the instruments that are common there.
 - **Selection.** The held-out studies were chosen because their files hold at least two measures of the schema. The corpus therefore says little about how much of HCI the schema covers.
-- **One team.** The same team built the schema and mapped all studies. Another group might map some columns differently.
+- **One team.** The same team built the schema and mapped all studies. Claude wrote the mappings of the 49 later studies. Another group might map some columns differently.
 - **Undetected errors.** The checks find a wrong scale only if the values look unusual. The documentation of each study remains the only proof.

@@ -49,7 +49,7 @@ The draft lists every accepted measure with its probability. Undecided columns s
 
 ### How good are the suggestions?
 
-We fixed the method in a public commit and then tested it on 934 columns of 49 studies that it had not seen. 509 of these columns hold a measure of the schema.
+We fixed the method in a public commit and then tested it on 934 columns of 49 studies that it had not seen. 509 of these columns hold a measure of the schema. The curated mapping files count as the right answers.
 
 <!-- table: mappers -->
 | Mapper | First choice right | Columns mapped, of 934 | of these right [95% CI] | Measures mapped correctly | Other columns mapped by mistake |
@@ -143,8 +143,8 @@ A data set without flags is not thereby human-like. The checks cover four quanti
 
 ## Rules we follow
 
-- Conclusions rest on curated mappings. A model's mappings enter only a sensitivity analysis, unless a person has checked them.
+- Conclusions rest on curated mapping files. Each is written from the documentation of its study. The automatic mappings of a batch enter only a sensitivity analysis.
 - Every mapping records who made it. The analysis can leave out all mappings of one kind.
 - The benchmark hides the column's own name from the schema before it asks a model. Otherwise the answer would be visible.
 - The model, its digest, the prompt and the settings are written into the results.
-- Claude wrote drafts of the definitions and mappings in this repository. Therefore, we do not report Claude's accuracy on them.
+- Claude drafted the definitions and wrote the mapping files of the 49 later studies. Therefore, we do not report Claude's accuracy on them. No second person has mapped these studies yet.

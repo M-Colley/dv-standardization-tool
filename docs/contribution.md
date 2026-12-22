@@ -15,9 +15,9 @@ Studies with open data name the same measure in many ways. NASA-TLX mental deman
 | Correlations of two different constructs that can be pooled over 3 or more studies | 3 | 102 |
 <!-- /table -->
 
-**Evidence:** one analysis of 88 studies with curated mappings and without a language model ([results](opendv_corpus.md)).
+**Evidence:** one analysis of 88 studies with a curated mapping file per study ([results](opendv_corpus.md)). No column is mapped automatically.
 
-**Limits:** 36 studies are about driving. The same team wrote the vocabulary and the mappings. The number of names depends on how studies label their columns, and one lab's studies often share labels.
+**Limits:** 36 studies are about driving. The same team wrote the vocabulary and the mappings, partly with Claude. The number of names depends on how studies label their columns, and one lab's studies often share labels.
 
 ## 2. The vocabulary carries over to files it was not built on
 
@@ -25,7 +25,7 @@ The vocabulary was built on 39 studies. We then mapped 49 later studies and fixe
 
 **Evidence:** the fixed mappings (`analyses/heldout/`, `analyses/heldout_2/`) and the Git history of the schema (`analyses/opendv_corpus/value/schema_growth.csv`).
 
-**Limits:** we selected the later studies because they hold at least two measures of the vocabulary. They do not show how much of HCI the vocabulary covers. In the second search, 30 of 84 data sets were left out because their files held fewer than two of its measures. Schema 3.4 has since added 43 instruments that are common at SIGCHI venues. Items that a study wrote for itself stay unmapped. The same team mapped all studies.
+**Limits:** we selected the later studies because they hold at least two measures of the vocabulary. They do not show how much of HCI the vocabulary covers. In the second search, 30 of 84 data sets were left out because their files held fewer than two of its measures. Schema 3.4 has since added 43 instruments that are common at SIGCHI venues. Items that a study wrote for itself stay unmapped. Claude wrote the mappings of the later studies from their documentation, and no second person has mapped them.
 
 ## 3. Harmonized data show relations that one study cannot show
 
