@@ -1,0 +1,149 @@
+{
+ "heldout": {
+  "decisions": {
+   "H1": {
+    "frozen": "not testable on this set",
+    "corrected": "not testable on this set"
+   },
+   "H2": {
+    "frozen": "not supported",
+    "corrected": "not supported"
+   },
+   "H2b": {
+    "frozen": "met",
+    "corrected": "met"
+   }
+  },
+  "studies_with_changed_correlations": {
+   "ar_pedestrian_outdoor_2024": {
+    "changed": 0,
+    "removed": 0,
+    "added": 7
+   },
+   "dev_creativity_eyetracking_2026": {
+    "changed": 17,
+    "removed": 16,
+    "added": 0
+   },
+   "driving_style_takeover_2024": {
+    "changed": 0,
+    "removed": 2,
+    "added": 0
+   },
+   "music_intensity_driving_2021": {
+    "changed": 0,
+    "removed": 12,
+    "added": 0
+   },
+   "physio_hrc_2025": {
+    "changed": 10,
+    "removed": 22,
+    "added": 0
+   },
+   "shared_autonomy_2026": {
+    "changed": 17,
+    "removed": 0,
+    "added": 0
+   }
+  },
+  "study_correlations": 613,
+  "findings": {
+   "frozen": 12,
+   "corrected": 15
+  },
+  "findings_lost": [
+   [
+    "between_person",
+    "effort",
+    "performance"
+   ]
+  ],
+  "findings_gained": [
+   [
+    "between_person",
+    "frustration",
+    "mental_demand"
+   ],
+   [
+    "between_person",
+    "frustration",
+    "performance"
+   ],
+   [
+    "between_person",
+    "frustration",
+    "temporal_demand"
+   ],
+   [
+    "within_person",
+    "effort",
+    "performance"
+   ]
+  ]
+ },
+ "heldout_2": {
+  "decisions": {
+   "H1": {
+    "frozen": "not testable on this set",
+    "corrected": "not testable on this set"
+   },
+   "H2": {
+    "frozen": "supported",
+    "corrected": "supported"
+   },
+   "H2b": {
+    "frozen": "not met",
+    "corrected": "not met"
+   },
+   "H4": {
+    "frozen": "27 of 32 testable targets replicated (33 targets)",
+    "corrected": "27 of 32 testable targets replicated (33 targets)"
+   }
+  },
+  "studies_with_changed_correlations": {
+   "build_3d_mr_2025": {
+    "changed": 0,
+    "removed": 5,
+    "added": 0
+   },
+   "build_pc_mar_2026": {
+    "changed": 0,
+    "removed": 4,
+    "added": 0
+   },
+   "mr_airplane_layouts_2021": {
+    "changed": 0,
+    "removed": 10,
+    "added": 0
+   },
+   "sus_de_pos_2025": {
+    "changed": 3,
+    "removed": 0,
+    "added": 0
+   }
+  },
+  "study_correlations": 637,
+  "findings": {
+   "frozen": 22,
+   "corrected": 25
+  },
+  "findings_lost": [],
+  "findings_gained": [
+   [
+    "between_person",
+    "performance",
+    "temporal_demand"
+   ],
+   [
+    "between_person",
+    "ueq_hedonic",
+    "usability"
+   ],
+   [
+    "between_person",
+    "ueq_pragmatic",
+    "usability"
+   ]
+  ]
+ }
+}

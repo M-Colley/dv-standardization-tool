@@ -18,7 +18,7 @@ trust5,2,tia_k11; trust_rating,Trust5,2
 trust6,2,tia_k16; trust_rating,Trust6,2
 effort,11,effort,Effort,1
 frustration,9,frustration,Frustration,1
-performance,9,performance,Performance,1
+performance,8,performance,Performance,1
 mentaldemand,6,mental_demand,mental_demand,1
 physicaldemand,6,physical_demand,physical_demand,1
 tlx1,6,mental_demand,TLX1,1
@@ -76,7 +76,6 @@ completiontimes,2,task_completion_time,completion_time_s,1
 disorientation,2,ssq_disorientation,Disorientation,1
 fl,2,frustration,FL,1
 nausea,2,ssq_nausea,Nausea,1
-pe,2,utaut_performance_expectancy,PE,1
 performbetter,2,sts_ad_item_02,performbetter,1
 q1261,2,AOA1,Q126_1,1
 q1262,2,AOA2,Q126_2,1

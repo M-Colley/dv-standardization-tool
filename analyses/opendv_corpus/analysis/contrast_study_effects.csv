@@ -34,12 +34,12 @@ ehmi_presence,SUS6,ehmi_for_all_chi26,1,ehmi,Intention,40,SMCRPH,-0.530090770809
 ehmi_presence,SUS7,ehmi_for_all_chi26,1,ehmi,Intention,40,SMCRPH,0.8893152799949645,0.03690769373368485,0.19211375206810377,,,0.8893152799949645,schema,higher_is_better
 ehmi_presence,SUS8,ehmi_for_all_chi26,1,ehmi,Intention,40,SMCRPH,-0.737092197565875,0.02659418792632868,0.16307724527452835,,,-0.737092197565875,schema,lower_is_better
 ehmi_presence,SUS9,ehmi_for_all_chi26,1,ehmi,Intention,40,SMCRPH,1.0091766475848474,0.04177881499641689,0.20439866681663285,,,1.0091766475848474,schema,higher_is_better
-ehmi_presence,TLX_SCORE,running_into_traffic_chi26,2,ehmi,CyanBand+LightRing,24,SMCRPH,-0.5630673841771673,0.034018678436254335,0.18444153121315798,0.5,mean,-0.442673717707642,repo_mapping,lower_is_better
+ehmi_presence,TLX_SCORE,running_into_traffic_chi26,2,ehmi,CyanBand+LightRing,24,SMCRPH,-0.5630673841771683,0.03401867843625435,0.18444153121315804,0.5,mean,-0.4426737177076437,repo_mapping,lower_is_better
 ehmi_presence,crossing_initiation_time,ehmi_for_all_chi26,1,ehmi,Intention,40,SMCRPH,0.02011069698718898,0.006877978839689223,0.08293358089271935,,,0.02011069698718898,schema,neutral
 ehmi_presence,effort,running_into_traffic_chi26,2,ehmi,CyanBand+LightRing,24,SMCRPH,-0.256161930653335,0.027478556013651928,0.16576657085688878,0.5,mean,-0.15420862428263957,repo_mapping,lower_is_better
 ehmi_presence,frustration,running_into_traffic_chi26,2,ehmi,CyanBand+LightRing,24,SMCRPH,-0.6720549703031009,0.04526685455192161,0.21276008683942957,0.5,mean,-0.5635912300871925,repo_mapping,lower_is_better
 ehmi_presence,mental_demand,ehmi_for_all_chi26,1,ehmi,Intention,40,SMCRPH,-0.6297791835446879,0.01625943187624956,0.1275124773355516,,,-0.6297791835446879,schema,lower_is_better
-ehmi_presence,mental_demand,running_into_traffic_chi26,2,ehmi,CyanBand+LightRing,24,SMCRPH,-0.4098281915901592,0.023268081911656503,0.15253878822009995,0.5,mean,-0.3404572834781274,repo_mapping,lower_is_better
+ehmi_presence,mental_demand,running_into_traffic_chi26,2,ehmi,CyanBand+LightRing,24,SMCRPH,-0.40982819159015843,0.023268081911656496,0.15253878822009992,0.5,mean,-0.3404572834781261,repo_mapping,lower_is_better
 ehmi_presence,number_of_collisions,ehmi_for_all_chi26,1,ehmi,Intention,40,SMCRPH,-0.4695989852477421,0.03451575873423521,0.1857841724535091,,,-0.4695989852477421,schema,lower_is_better
 ehmi_presence,pedestrian_crossing_time,ehmi_for_all_chi26,1,ehmi,Intention,40,SMCRPH,-0.16594379202433468,0.027432369859748344,0.16562720144876064,,,-0.16594379202433468,schema,neutral
 ehmi_presence,perceived_risk,running_into_traffic_chi26,2,ehmi,CyanBand+LightRing,24,SMCRPH,-1.1295129849160435,0.053214772848281106,0.23068327388061993,0.5,mean,-0.9935653931503241,repo_mapping,lower_is_better
@@ -50,9 +50,9 @@ ehmi_presence,perceived_safety_item_02,ehmi_for_all_chi26,1,ehmi,Intention,40,SM
 ehmi_presence,perceived_safety_item_03,ehmi_for_all_chi26,1,ehmi,Intention,40,SMCRPH,1.0255022694543696,0.03448642273980309,0.1857052038576278,,,1.0255022694543696,schema,higher_is_better
 ehmi_presence,perceived_safety_item_04,ehmi_for_all_chi26,1,ehmi,Intention,40,SMCRPH,0.873261530138475,0.03321044671420838,0.182237336224519,,,0.873261530138475,schema,higher_is_better
 ehmi_presence,performance,running_into_traffic_chi26,2,ehmi,CyanBand+LightRing,24,SMCRPH,-0.3871513797940981,0.019344806987511416,0.13908561028198213,0.5,mean,-0.19935516200259043,repo_mapping,lower_is_better
-ehmi_presence,physical_demand,running_into_traffic_chi26,2,ehmi,CyanBand+LightRing,24,SMCRPH,-0.12753342214760333,0.012414986050556971,0.11142255629160988,0.5,mean,-0.12747085518488774,repo_mapping,lower_is_better
+ehmi_presence,physical_demand,running_into_traffic_chi26,2,ehmi,CyanBand+LightRing,24,SMCRPH,-0.12753342214760333,0.012414986050556975,0.1114225562916099,0.5,mean,-0.12747085518488774,repo_mapping,lower_is_better
 ehmi_presence,task_completion_time,ehmi_for_all_chi26,1,ehmi,Intention,40,SMCRPH,-0.09777394353306872,0.007895000563323921,0.08885381569366575,,,-0.09777394353306872,repo_mapping,lower_is_better
-ehmi_presence,temporal_demand,running_into_traffic_chi26,2,ehmi,CyanBand+LightRing,24,SMCRPH,-0.24181097090685938,0.03523193587581446,0.18770172049241973,0.5,mean,-0.2638146044537896,repo_mapping,lower_is_better
+ehmi_presence,temporal_demand,running_into_traffic_chi26,2,ehmi,CyanBand+LightRing,24,SMCRPH,-0.24181097090685938,0.035231935875814455,0.1877017204924197,0.5,mean,-0.26381460445378957,repo_mapping,lower_is_better
 ehmi_presence,tia_item_01,ehmi_for_all_chi26,1,ehmi,Intention,40,SMCRPH,0.9352433267356998,0.028449813740236238,0.1686707257950716,,,0.9352433267356998,schema,higher_is_better
 ehmi_presence,tia_item_02,ehmi_for_all_chi26,1,ehmi,Intention,40,SMCRPH,0.8696753172492493,0.03121364494330115,0.1766738377443054,,,0.8696753172492493,schema,higher_is_better
 ehmi_presence,tia_item_03,ehmi_for_all_chi26,1,ehmi,Intention,40,SMCRPH,1.1974505284227273,0.04129698582322854,0.20321659829656766,,,1.1974505284227273,schema,higher_is_better
@@ -65,17 +65,17 @@ ehmi_presence,ueq_hedonic,running_into_traffic_chi26,2,ehmi,CyanBand+LightRing,2
 ehmi_presence,ueq_pragmatic,running_into_traffic_chi26,2,ehmi,CyanBand+LightRing,24,SMCRPH,1.1069860685296475,0.07078129952661621,0.26604755125093,0.5,mean,0.6135528017475128,repo_mapping,higher_is_better
 ehmi_presence,understanding_rating,running_into_traffic_chi26,2,ehmi,CyanBand+LightRing,24,SMCRPH,1.6697215041230962,0.09645052562976608,0.3105648493145451,0.5,mean,1.529865522233075,repo_mapping,higher_is_better
 ehmi_presence,usability,ehmi_for_all_chi26,1,ehmi,Intention,40,SMCRPH,0.9932884820111856,0.03691710709359086,0.1921382499493291,,,0.9932884820111856,schema,higher_is_better
-situation_criticality,TLX_SCORE,running_into_traffic_chi26,1,av_yielding,Not-Yielding,24,SMCRPH,0.07981546851331865,0.017214000177467985,0.13120213480529952,,,0.07981546851331865,repo_mapping,lower_is_better
-situation_criticality,effort,running_into_traffic_chi26,1,av_yielding,Not-Yielding,24,SMCRPH,0.05583203611466253,0.012913283286789328,0.1136366282797467,,,0.05583203611466253,repo_mapping,lower_is_better
-situation_criticality,frustration,running_into_traffic_chi26,1,av_yielding,Not-Yielding,24,SMCRPH,-0.05922474189603623,0.01778095776487689,0.13334525775173592,,,-0.05922474189603623,repo_mapping,lower_is_better
+situation_criticality,TLX_SCORE,running_into_traffic_chi26,1,av_yielding,Not-Yielding,24,SMCRPH,0.07981546851331865,0.017214000177467957,0.1312021348052994,,,0.07981546851331865,repo_mapping,lower_is_better
+situation_criticality,effort,running_into_traffic_chi26,1,av_yielding,Not-Yielding,24,SMCRPH,0.055832036114662156,0.012913283286789314,0.11363662827974665,,,0.055832036114662156,repo_mapping,lower_is_better
+situation_criticality,frustration,running_into_traffic_chi26,1,av_yielding,Not-Yielding,24,SMCRPH,-0.05922474189603623,0.017780957764876905,0.13334525775173597,,,-0.05922474189603623,repo_mapping,lower_is_better
 situation_criticality,headway,perceived_risk_merging_2022,4,braking_intensity+merging_gap,-5 m/s2+-8 m/s2+15 m+5 m,22,SMCRPH,-15.227190909043461,3.417216509130543,1.848571477960899,0.5,mean,1.5233516890194496,repo_mapping,higher_is_better
 situation_criticality,mental_demand,running_into_traffic_chi26,1,av_yielding,Not-Yielding,24,SMCRPH,0.023324902776184087,0.017940539273513512,0.13394229829860885,,,0.023324902776184087,repo_mapping,lower_is_better
 situation_criticality,perceived_risk,perceived_risk_merging_2022,4,braking_intensity+merging_gap,-5 m/s2+-8 m/s2+15 m+5 m,22,SMCRPH,1.2367249309943829,0.03454627872605735,0.1858662926031973,0.5,mean,0.18583189067136158,repo_mapping,lower_is_better
 situation_criticality,perceived_risk,running_into_traffic_chi26,1,av_yielding,Not-Yielding,24,SMCRPH,-0.05633868548900556,0.03133035294420562,0.177003821835026,,,-0.05633868548900556,repo_mapping,lower_is_better
 situation_criticality,perceived_safety,running_into_traffic_chi26,1,av_yielding,Not-Yielding,24,SMCRPH,-0.19534873737258657,0.03723521267126355,0.1929642782259544,,,-0.19534873737258657,repo_mapping,higher_is_better
-situation_criticality,performance,running_into_traffic_chi26,1,av_yielding,Not-Yielding,24,SMCRPH,0.12318966008768927,0.021080241520583663,0.14519036304308788,,,0.12318966008768927,repo_mapping,lower_is_better
-situation_criticality,physical_demand,running_into_traffic_chi26,1,av_yielding,Not-Yielding,24,SMCRPH,0.16754579284393653,0.009097963935593763,0.09538324766746917,,,0.16754579284393653,repo_mapping,lower_is_better
-situation_criticality,temporal_demand,running_into_traffic_chi26,1,av_yielding,Not-Yielding,24,SMCRPH,0.012938850234162733,0.01688580407059149,0.1299453888008016,,,0.012938850234162733,repo_mapping,lower_is_better
+situation_criticality,performance,running_into_traffic_chi26,1,av_yielding,Not-Yielding,24,SMCRPH,0.12318966008768924,0.021080241520583666,0.1451903630430879,,,0.12318966008768924,repo_mapping,lower_is_better
+situation_criticality,physical_demand,running_into_traffic_chi26,1,av_yielding,Not-Yielding,24,SMCRPH,0.16754579284393653,0.009097963935593752,0.09538324766746911,,,0.16754579284393653,repo_mapping,lower_is_better
+situation_criticality,temporal_demand,running_into_traffic_chi26,1,av_yielding,Not-Yielding,24,SMCRPH,0.012938850234162254,0.016885804070591474,0.12994538880080153,,,0.012938850234162254,repo_mapping,lower_is_better
 situation_criticality,trust_rating,perceived_risk_merging_2022,4,braking_intensity+merging_gap,-5 m/s2+-8 m/s2+15 m+5 m,22,SMCRPH,-0.8498650292026704,0.027364936982155988,0.16542350794900942,0.5,mean,-0.07172621604569575,repo_mapping,higher_is_better
 situation_criticality,trust_rating,running_into_traffic_chi26,1,av_yielding,Not-Yielding,24,SMCRPH,-0.45170056325300767,0.08046285728417542,0.28365975619423955,,,-0.45170056325300767,repo_mapping,higher_is_better
 situation_criticality,ttc,perceived_risk_merging_2022,4,braking_intensity+merging_gap,-5 m/s2+-8 m/s2+15 m+5 m,22,SMCRPH,-3.854549048518154,0.26517498736226647,0.5149514417518087,0.5,mean,-0.17971811230129894,repo_mapping,higher_is_better

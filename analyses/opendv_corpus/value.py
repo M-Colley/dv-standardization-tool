@@ -265,8 +265,8 @@ def scale_audit(dv: pd.DataFrame, analysis_dir: Path) -> pd.DataFrame:
     g["scale_note"] = [notes.get((sid, d), "") for sid, d in zip(g["source_id"], g["opendv"], strict=False)]
     span = g["range_hi"] - g["range_lo"]
     low_half = (g["max"] <= g["range_lo"] + 0.5 * span) & (g["min"] >= g["range_lo"] - 0.15 * span)
-    short = [ends_short(lo, hi, (a, b)) for lo, hi, a, b in
-             g[["min", "max", "range_lo", "range_hi"]].itertuples(index=False)]
+    short = np.array([ends_short(lo, hi, (a, b)) for lo, hi, a, b in
+                      g[["min", "max", "range_lo", "range_hi"]].itertuples(index=False)], dtype=bool)
     narrow = (low_half | short) & (g["n"] >= 10) & (span >= 4)
     g["status"] = np.select(
         [g["scale_note"].str.startswith("not pooled"), g["scale_note"].str.startswith("rescaled"), narrow],
@@ -409,6 +409,7 @@ def main(argv: list[str] | None = None) -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     meta_view = pd.read_csv(args.batch_dir / "meta_view.csv", low_memory=False)
+    meta_view = meta_view[meta_view["composite_items"].isna()]  # without the averages that the batch added
     studies = pd.read_csv(args.studies)
     dv = dv_columns(meta_view)
     harm = harmonization_by_dv(dv)

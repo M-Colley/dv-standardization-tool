@@ -9,7 +9,7 @@ OPENDV_RELATIONS_DIR, OPENDV_VALUE_DIR and OPENDV_BATCH_DIR. The figures fit the
 two-column template, each as a vector PDF for LaTeX and a 300-dpi PNG.
 
 Run:
-    python analyses/make_chi_figures.py
+    python -m opendv.analysis.make_chi_figures
 """
 from __future__ import annotations
 
@@ -22,7 +22,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import yaml
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+from matplotlib.collections import PatchCollection
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
 
 from opendv._paths import REPO_ROOT as REPO
 from opendv.analysis import construct_relations as relations
@@ -41,9 +42,7 @@ def _analysed_batch_dir(analysis_dir: Path) -> Path | None:
     ``analysis_results.json`` records (``<run>/standardized``), if it still has
     its ``run_summary.json``.
 
-    Fig. 1 and Fig. 6 take their counts from that run. Until 2026-11-14 they read
-    ``data/processed/catalog_meta_analysis`` unless OPENDV_BATCH_DIR was set, so
-    an analysis of another run was drawn with that folder's older counts.
+    Fig. 1 takes its counts from that run.
     """
     try:
         results = json.loads((analysis_dir / "analysis_results.json").read_text(encoding="utf-8"))
@@ -67,8 +66,7 @@ OUT = Path(os.environ.get("OPENDV_FIGURES_DIR", REPO / "analyses" / "figures_chi
 OUT.mkdir(parents=True, exist_ok=True)
 
 # ── ACM column geometry (inches) ─────────────────────────────────────────────
-COL1 = 3.33   # single column
-COL2 = 7.00   # full width
+COL2 = 7.00   # full text width
 
 # ── Style ────────────────────────────────────────────────────────────────────
 mpl.rcParams.update({
@@ -101,9 +99,7 @@ GREY = "#9aa0a6"
 
 # ── Cluster palette (from schemas/thematic_clusters.yaml) ─────────────────────
 _clusters = yaml.safe_load((REPO / "schemas" / "thematic_clusters.yaml").read_text(encoding="utf-8"))
-CLUSTER_COLOR = {c["id"]: c["color"] for c in _clusters["clusters"]}
 CLUSTER_LABEL = {c["id"]: c["label"] for c in _clusters["clusters"]}
-CLUSTER_COLOR["unknown"] = GREY
 CLUSTER_LABEL["unknown"] = "Unclassified"
 
 DV_META = _load_dv_measurement_metadata()
@@ -128,28 +124,25 @@ STUDY_LABEL = {
     "running_into_traffic_chi26": "Running-Traffic",
     "scrolling_in_the_deep_chi25": "Scrolling-Deep",
 }
+# Short forms. Every other measure has the label of the schema.
 DV_LABEL = {
-    "mental_demand": "Mental Demand", "physical_demand": "Physical Demand",
-    "temporal_demand": "Temporal Demand", "effort": "Effort",
-    "frustration": "Frustration", "performance": "Performance (TLX)",
-    "TLX_SCORE": "NASA-TLX (overall)", "trust_rating": "Trust",
-    "understanding_rating": "Understanding", "perceived_safety": "Perceived Safety",
-    "acceptance_rating": "Acceptance", "usability": "Usability (SUS)",
-    "situational_awareness": "Situational Aware.",
+    "TLX_SCORE": "NASA-TLX (overall)", "trust_rating": "Trust", "understanding_rating": "Understanding",
+    "acceptance_rating": "Acceptance", "usability": "Usability (SUS)", "situational_awareness": "Situational Aware.",
     "AOA_USEFULNESS": "AOA Usefulness", "AOA_SATISFYING": "AOA Satisfying",
-    "ueq_hedonic": "UEQ Hedonic", "ueq_pragmatic": "UEQ Pragmatic",
-    "ueq_dependability": "UEQ Dependab.", "sts_ad_trust": "STS-AD Trust", "jian_trust": "Jian Trust",
-    "sart_understanding": "SART Underst.", "sart_total": "SART Total",
+    "ueq_hedonic": "UEQ Hedonic", "ueq_pragmatic": "UEQ Pragmatic", "ueq_dependability": "UEQ Dependab.",
+    "sts_ad_trust": "STS-AD Trust", "jian_trust": "Jian Trust",
+    "sart_understanding": "SART Underst.", "sart_total": "SART Total", "sart_demand": "SART Demand",
+    "sart_supply": "SART Supply",
     "tia_understanding_predictability": "TiA Underst./Pred.", "tia_trust_in_automation": "TiA Trust",
     "tia_intention_of_developers": "TiA Intention Dev.", "tia_reliability_competence": "TiA Reliab./Comp.",
-    "task_completion_time": "Completion Time", "task_success": "Task Success", "sart_demand": "SART Demand",
-    "sart_supply": "SART Supply", "hr_bpm": "Heart Rate", "hrv_rmssd": "HRV (RMSSD)", "arousal": "Arousal",
-    "valence": "Valence", "aesthetics_rating": "Aesthetics", "error_rate": "Error Rate",
+    "task_completion_time": "Completion Time", "task_success": "Task Success", "hrv_rmssd": "HRV (RMSSD)",
+    "aesthetics_rating": "Aesthetics", "ssq_total": "SSQ Total",
 }
+SCHEMA_LABEL = pd.read_csv(REPO / "schemas" / "export" / "opendv_dvs.csv").set_index("id")["label"].to_dict()
 
 
 def dv_label(dv: str) -> str:
-    return DV_LABEL.get(dv, dv)
+    return DV_LABEL.get(dv) or SCHEMA_LABEL.get(dv, dv).replace(" \N{EM DASH} ", " ")
 
 
 def study_label(s: str) -> str:
@@ -165,8 +158,6 @@ def save(fig, name: str):
 
 # ── Load artifacts ───────────────────────────────────────────────────────────
 presence = pd.read_csv(ANALYSIS_DIR / "dv_presence_matrix.csv", index_col=0)
-overlap = pd.read_csv(ANALYSIS_DIR / "dv_overlap_matrix.csv", index_col=0)
-meta = pd.read_csv(ANALYSIS_DIR / "meta_analysis_summary.csv")
 # Fig. 4 shows the primary pool, which leaves out LLM-mapped columns (written by
 # `opendv analyze --exclude-llm-deduced`). There is no fallback to the
 # all-mappings pool: that would put LLM-mapped rows back into the figure unnoticed.
@@ -188,267 +179,76 @@ results = pd.DataFrame(run_summary["results"])
 pooled_relations = pd.read_csv(RELATIONS_DIR / "relations_pooled.csv")
 study_relations = pd.read_csv(RELATIONS_DIR / "relations_by_study.csv")
 
-# Every number quoted in a caption below is derived from these artifacts, so
-# the figures stay correct when sources, schemas or the LLM setting change.
-# Mean pairwise Jaccard over study pairs, as in run_catalog_meta_analysis.
-AVG_JACCARD = float(pd.read_csv(ANALYSIS_DIR / "dv_overlap_details.csv")["jaccard_overlap"].mean())
 RETRIEVED = results[results["status"].isin(["completed", "partial"])]
-UNAVAILABLE = results[~results["status"].isin(["completed", "partial"])]
-N_STUDIES = int(presence.shape[0])
 N_WITH_DVS = int((presence.sum(axis=1) > 0).sum())
-N_WITHOUT_DVS = N_STUDIES - N_WITH_DVS
-DVS_MULTI = freq.loc[freq["n_studies"] >= 3, "dv"].tolist()
-N_LLM_ALIASES = int(run_summary.get("llm_deductions_count", 0))
-MAPPING_MODE = (
-    f"Schema mapping with local-LLM fallback ({N_LLM_ALIASES} aliases LLM-deduced; "
-    "see *_llm_excluded sensitivity files)"
-    if run_summary.get("llm_deduction_enabled") and N_LLM_ALIASES
-    else "Deterministic schema mapping (no LLM)"
-)
-
-
-def _unavailable_note() -> str:
-    if UNAVAILABLE.empty:
-        return "all retrieved"
-    return ", ".join(
-        f"{n} {status.replace('_', ' ')}" for status, n in UNAVAILABLE["status"].value_counts().items()
-    )
-
-
-def _list_labels(dvs: list[str]) -> str:
-    labels = [dv_label(d) for d in dvs]
-    return labels[0] if len(labels) == 1 else ", ".join(labels[:-1]) + " and " + labels[-1]
-
-
 # ══════════════════════════════════════════════════════════════════════════════
-# FIGURE 1 — Pipeline & corpus attrition (full width, single row funnel)
+# FIGURE 1 — From the files of the studies to pooled results
 # ══════════════════════════════════════════════════════════════════════════════
 def fig_pipeline():
-    n_sources = int(run_summary["total_sources"])
-    n_retrieved = int(RETRIEVED.shape[0])
-    n_files = int(results["processed_files"].sum())
-    n_cols = int(results["total_columns"].sum())
-    n_mapped = int(results["mapped_columns"].sum())
-    n_dv = presence.shape[1]
-    n_meta = int(meta.shape[0])
-    n_multi = int((meta["k_studies"] >= 3).sum())
-
+    known = freq[freq["dv"].isin(DV_META)]
     stages = [
-        ("Catalog\nsources", n_sources, "datasets", BLUE),
-        ("Retrieved", n_retrieved, _unavailable_note(), BLUE),
-        ("Files\nstandardized", n_files, "tables", "#3a7abd"),
-        ("Columns\nmapped", n_mapped, f"of {n_cols:,} ({n_mapped / n_cols * 100:.0f}%)", "#5b96c9"),
-        ("Canonical\nDVs", n_dv, "harmonized", "#c77b3a"),
-        ("Meta-\nanalyzable", n_meta, "DVs, k≥2", RED),
-        ("Multi-study\npooled", n_multi, "DVs, k≥3", "#7a1320"),
+        ("studies\nwith open data", len(RETRIEVED)),
+        ("tables", int(results["processed_files"].sum())),
+        ("columns", int(results["total_columns"].sum())),
+        ("measures\nof the schema", len(known)),
+        ("of them in 2 or\nmore studies", int((known["n_studies"] >= 2).sum())),
+        ("of them in 5 or\nmore studies", int((known["n_studies"] >= 5).sum())),
     ]
-
-    fig, ax = plt.subplots(figsize=(COL2, 1.95))
+    fig, ax = plt.subplots(figsize=(COL2, 1.15))
     ax.set_xlim(0, len(stages))
     ax.set_ylim(0, 1)
     ax.axis("off")
-
-    box_w, box_h, y0 = 0.82, 0.5, 0.30
-    for i, (title, val, sub, color) in enumerate(stages):
-        x = i + 0.5
-        box = FancyBboxPatch(
-            (x - box_w / 2, y0), box_w, box_h,
-            boxstyle="round,pad=0.012,rounding_size=0.06",
-            linewidth=1.1, edgecolor=color, facecolor=color + "22", zorder=2,
-        )
-        ax.add_patch(box)
-        ax.text(x, y0 + box_h * 0.66, f"{val:,}", ha="center", va="center",
-                fontsize=15, fontweight="bold", color=color)
-        ax.text(x, y0 + box_h * 0.22, title, ha="center", va="center",
-                fontsize=7, color=INK, linespacing=0.95)
-        ax.text(x, y0 - 0.10, sub, ha="center", va="center",
-                fontsize=6, color="#666666", style="italic")
-        if i < len(stages) - 1:
-            ax.add_patch(FancyArrowPatch(
-                (x + box_w / 2 + 0.005, y0 + box_h / 2),
-                (x + 1 - box_w / 2 - 0.005, y0 + box_h / 2),
-                arrowstyle="-|>", mutation_scale=9, linewidth=1.1,
-                color="#999999", zorder=1,
-            ))
-    ax.text(0.02, 0.96,
-            "From open catalog to comparable evidence: the OpenDV-HCI standardization pipeline",
-            ha="left", va="top", fontsize=8.5, fontweight="bold", transform=ax.transAxes)
-    ax.text(0.02, 0.06,
-            f"{MAPPING_MODE}. {n_retrieved} datasets retrieved; {N_WITH_DVS} contribute canonical "
-            "DVs after harmonization.",
-            ha="left", va="bottom", fontsize=6.3, color="#666666", transform=ax.transAxes)
+    width = 0.8
+    for i, (label, count) in enumerate(stages):
+        color = GREY if i < 3 else BLUE
+        ax.add_patch(FancyBboxPatch((i + (1 - width) / 2, 0.06), width, 0.88, facecolor="white", edgecolor=color,
+                                    linewidth=1.1, boxstyle="round,pad=0,rounding_size=0.05"))
+        ax.text(i + 0.5, 0.66, f"{count:,}", ha="center", va="center", fontsize=13, fontweight="bold", color=INK)
+        ax.text(i + 0.5, 0.30, label, ha="center", va="center", fontsize=6.8, color=INK, linespacing=1.1)
+        if i:
+            ax.add_patch(FancyArrowPatch((i - 0.09, 0.5), (i + 0.09, 0.5), arrowstyle="-|>", mutation_scale=8,
+                                         linewidth=1, color="#777777"))
     save(fig, "fig1_pipeline")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# FIGURE 2 — DV presence matrix with marginals (the fragmentation figure)
+# FIGURE 2 — Which study has which measure
 # ══════════════════════════════════════════════════════════════════════════════
-def fig_presence():
-    # order DVs by frequency desc, then cluster; order studies by #DVs desc
-    dv_order = (freq.sort_values(["n_studies", "dv"], ascending=[False, True])["dv"].tolist())
-    dv_order = [d for d in dv_order if d in presence.columns]
-    study_order = presence.sum(axis=1).sort_values(ascending=False).index.tolist()
+def fig_presence(min_studies=3):
+    """Studies by measures, without questionnaire items and with measures of *min_studies* or more studies."""
+    rows = freq[(freq["n_studies"] >= min_studies) & ~freq["dv"].isin(relations.item_level_dvs())]
+    clusters = list(dict.fromkeys(dv_cluster(d) for d in rows["dv"]))
+    order = sorted(rows["dv"], key=lambda d: (clusters.index(dv_cluster(d)), -int(presence[d].sum()), d))
+    grid = presence[order].astype(bool)
+    grid = grid[grid.any(axis=1)]
+    grid = grid.loc[grid.sum(axis=1).sort_values(ascending=False, kind="stable").index]
+    n_studies, n_dvs = grid.shape
 
-    P = presence.loc[study_order, dv_order]
-    nS, nD = P.shape
-    colors = [CLUSTER_COLOR[dv_cluster(d)] for d in dv_order]
-
-    # Size the figure from the number of studies: a fixed row height keeps the
-    # 7-pt study labels from overlapping (a fixed 3.05-in height fit 11 studies).
-    row_in, top_in = 0.12, 0.55
-    grid_in = top_in + nS * row_in
-    fig = plt.figure(figsize=(COL2, grid_in / 0.77))  # 0.77 = default subplot height share
-    gs = fig.add_gridspec(
-        2, 2, width_ratios=[nD, 3.2], height_ratios=[top_in, nS * row_in],
-        wspace=0.03, hspace=0.04,
-    )
-    ax = fig.add_subplot(gs[1, 0])
-    ax_top = fig.add_subplot(gs[0, 0], sharex=ax)
-    ax_right = fig.add_subplot(gs[1, 1], sharey=ax)
-
-    # main presence grid
-    for j in range(nD):
-        for i in range(nS):
-            if P.iloc[i, j]:
-                ax.add_patch(plt.Rectangle((j + 0.08, i + 0.08), 0.84, 0.84,
-                                           facecolor=colors[j], edgecolor="none", alpha=0.92))
-    ax.set_xlim(0, nD)
-    ax.set_ylim(0, nS)
-    ax.invert_yaxis()
-    ax.set_xticks(np.arange(nD) + 0.5)
-    # Shrink labels as the DV vocabulary grows so neighbouring labels never touch.
-    label_size = max(3.4, min(5.6, 400 / max(nD, 1)))
-    ax.set_xticklabels([dv_label(d) for d in dv_order], rotation=90, fontsize=label_size)
-    ax.set_yticks(np.arange(nS) + 0.5)
-    ax.set_yticklabels([study_label(s) for s in study_order], fontsize=7)
-    ax.set_xticks(np.arange(nD + 1), minor=True)
-    ax.set_yticks(np.arange(nS + 1), minor=True)
-    ax.grid(which="minor", color="#e6e6e6", linewidth=0.5)
+    cell = 0.1
+    fig, ax = plt.subplots(figsize=(COL2, cell * n_studies + 1.6))
+    y, x = np.nonzero(grid.to_numpy())
+    ax.add_collection(PatchCollection([Rectangle((j + 0.1, i + 0.12), 0.8, 0.76) for i, j in zip(y, x, strict=True)],
+                                      facecolor=BLUE, edgecolor="none"))
+    ax.set_xlim(0, n_dvs)
+    ax.set_ylim(n_studies, 0)
+    ax.set_xticks(np.arange(n_dvs) + 0.5, [f"{dv_label(d)} ({int(presence[d].sum())})" for d in order],
+                  rotation=90, fontsize=6)
+    ax.set_yticks(np.arange(n_studies) + 0.5, [study_label(s).replace("_", " ") for s in grid.index], fontsize=5.5)
     ax.tick_params(length=0)
-    for sp in ax.spines.values():
-        sp.set_color("#cccccc")
-
-    # top marginal: per-DV study count
-    counts = P.sum(axis=0).values
-    ax_top.bar(np.arange(nD) + 0.5, counts, width=0.84, color=colors, alpha=0.92)
-    ax_top.set_ylim(0, counts.max() + 0.5)
-    ax_top.set_yticks([0, counts.max()])
-    ax_top.tick_params(labelbottom=False, length=0, labelsize=6)
-    for sp in ("top", "right", "left"):
-        ax_top.spines[sp].set_visible(False)
-    ax_top.set_ylabel("# studies", fontsize=6)
-    # Count labels only while a column is wide enough for two digits at 5.5 pt;
-    # with a larger vocabulary the y ticks carry the scale.
-    column_pt = 72 * COL2 * nD / (nD + 3.2) * 0.775 / nD
-    if column_pt >= 6.5:
-        for j, c in enumerate(counts):
-            if c >= 2:
-                ax_top.text(j + 0.5, c + 0.05, str(int(c)), ha="center", va="bottom", fontsize=5.5)
-
-    # right marginal: per-study DV count
-    dv_counts = P.sum(axis=1).values
-    ax_right.barh(np.arange(nS) + 0.5, dv_counts, height=0.84, color="#555a60", alpha=0.85)
-    ax_right.set_ylim(0, nS)
-    ax_right.invert_yaxis()
-    ax_right.tick_params(labelleft=False, length=0, labelsize=6)
-    ax_right.set_xticks([])  # each bar carries its count
-    for sp in ("top", "right", "bottom"):
-        ax_right.spines[sp].set_visible(False)
-    ax_right.set_xlabel("# DVs", fontsize=6)
-    for i, c in enumerate(dv_counts):
-        ax_right.text(c + 0.3, i + 0.5, str(int(c)), ha="left", va="center", fontsize=5.8)
-
-    # cluster legend
-    used = []
-    for d in dv_order:
-        cl = dv_cluster(d)
-        if cl not in used:
-            used.append(cl)
-    handles = [plt.Rectangle((0, 0), 1, 1, facecolor=CLUSTER_COLOR[c], alpha=0.92) for c in used]
-    ax_top.legend(handles, [CLUSTER_LABEL[c] for c in used], loc="upper right",
-                  bbox_to_anchor=(1.46, 1.25), fontsize=6, handlelength=1.0,
-                  handleheight=1.0, labelspacing=0.25, borderaxespad=0)
-
-    fig_h = fig.get_figheight()
-    # Title 0.35 in above the top of the grid (the legend reaches 0.14 in above it).
-    fig.suptitle(f"Dependent-variable coverage across {N_STUDIES} open HCI datasets",
-                 x=0.045, y=fig.subplotpars.top + 0.35 / fig_h, ha="left", va="bottom",
-                 fontsize=9, fontweight="bold")
-    if len(DVS_MULTI) > 3:
-        shared_note = f"{len(DVS_MULTI)} DVs are shared by >2 studies"
-    elif DVS_MULTI:
-        verb = "is" if len(DVS_MULTI) == 1 else "are"
-        shared_note = f"only {_list_labels(DVS_MULTI)} {verb} shared by >2 studies"
-    else:
-        shared_note = "no DV is shared by >2 studies"
-    if N_WITHOUT_DVS:
-        plural = "s" if N_WITHOUT_DVS != 1 else ""
-        no_dv_note = f";\n{N_WITHOUT_DVS} dataset{plural} expose{'' if plural else 's'} no canonical DV."
-    else:
-        no_dv_note = "."
-    # Sit below the longest rotated DV label (≈0.45 em per character at 5.6 pt).
-    label_height_in = max(len(dv_label(d)) for d in dv_order) * label_size * 0.45 / 72
-    caption_y = fig.subplotpars.bottom - (label_height_in + 0.15) / fig_h
-    fig.text(0.045, caption_y,
-             f"After schema-driven standardization, mean pairwise DV overlap is only "
-             f"Jaccard = {AVG_JACCARD:.3f}; {shared_note}{no_dv_note}",
-             ha="left", va="top", fontsize=6.2, color="#666666")
+    ax.hlines(np.arange(n_studies + 1), 0, n_dvs, color="#e6e6e6", linewidth=0.4, zorder=0)
+    ax.vlines(np.arange(n_dvs + 1), 0, n_studies, color="#e6e6e6", linewidth=0.4, zorder=0)
+    start = 0
+    for cluster in clusters:
+        size = sum(dv_cluster(d) == cluster for d in order)
+        if start:
+            ax.vlines(start, -0.5, n_studies, color="#555555", linewidth=0.8, clip_on=False)
+        label = CLUSTER_LABEL[cluster] if size >= 7 else CLUSTER_LABEL[cluster].split(" ")[0]
+        ax.text(start + size / 2 * (size > 1), -0.8, label,
+                ha="center" if size > 1 else "left", va="bottom", fontsize=6, fontweight="bold", color=INK)
+        start += size
+    for side in ax.spines.values():
+        side.set_visible(False)
     save(fig, "fig2_presence_matrix")
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# FIGURE 3 — Cross-study DV overlap heatmap (Jaccard)
-# ══════════════════════════════════════════════════════════════════════════════
-def fig_overlap():
-    order = presence.sum(axis=1).sort_values(ascending=False).index.tolist()
-    M = overlap.loc[order, order].astype(float).values
-    n = len(order)
-
-    # Grow with the number of studies (0.12 in per cell keeps the 6.5-pt labels
-    # apart); a fixed single-column size fit 11 studies.
-    grid_in = max(COL1 - 0.5, 0.12 * n)
-    fig, ax = plt.subplots(figsize=(grid_in + 1.2, grid_in + 1.05))
-    cmap = mpl.colormaps["YlGnBu"].copy()
-    cmap.set_bad("#f3f3f3")
-    masked = np.ma.masked_invalid(M)
-    # blank the diagonal for legibility
-    for i in range(n):
-        masked[i, i] = np.ma.masked
-    vmax = max(0.7, float(masked.max())) if masked.count() else 0.7
-    im = ax.imshow(masked, cmap=cmap, vmin=0, vmax=vmax)
-
-    ax.set_xticks(range(n))
-    ax.set_yticks(range(n))
-    few = grid_in / n >= 0.2  # cells wide enough for slanted labels and values
-    ax.set_xticklabels([study_label(s) for s in order], rotation=45 if few else 90,
-                       ha="right" if few else "center", fontsize=6.5)
-    ax.set_yticklabels([study_label(s) for s in order], fontsize=6.5)
-    ax.tick_params(length=0)
-    # Cell values only while a cell is wide enough for ".25" at 5.6 pt; with
-    # more studies the colour scale carries them (dv_overlap_matrix.csv has
-    # the numbers).
-    if few:
-        for i in range(n):
-            for j in range(n):
-                if i == j:
-                    ax.text(j, i, "—", ha="center", va="center", color="#bbbbbb", fontsize=6)
-                elif not np.isnan(M[i, j]):
-                    v = M[i, j]
-                    ax.text(j, i, f"{v:.2f}".lstrip("0") if v > 0 else "0",
-                            ha="center", va="center", fontsize=5.6,
-                            color="white" if v > 0.6 * vmax else "#333333")
-    for sp in ax.spines.values():
-        sp.set_visible(False)
-    ax.set_xticks(np.arange(-.5, n, 1), minor=True)
-    ax.set_yticks(np.arange(-.5, n, 1), minor=True)
-    ax.grid(which="minor", color="white", linewidth=1.2)
-
-    cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
-    cb.set_label("Jaccard DV overlap", fontsize=7)
-    cb.ax.tick_params(labelsize=6)
-    cb.outline.set_linewidth(0.5)
-    ax.set_title("Pairwise DV-vocabulary overlap between datasets", fontsize=8.5, pad=6)
-    save(fig, "fig3_overlap_heatmap")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -493,8 +293,8 @@ def _draw_forest(axf, d, *, label_size=7.0, xlabel_size=7.5, line_width=1.3, pi_
     axf.get_yticklabels()[-1].set_fontweight("bold")
     axf.set_ylim(-0.7, k + 0.7)
     if xlabel is None:
-        unit = DV_META.get(d["dv"], {}).get("primary_unit", "")
-        xlabel = f"{dv_label(d['dv'])}  —  group mean" + (f" ({unit})" if unit else "")
+        low, high = DV_META[d["dv"]]["canonical_range"]
+        xlabel = f"mean answer on a scale from {low:g} to {high:g}"
     axf.set_xlabel(xlabel, fontsize=xlabel_size)
     for sp in ("top", "right"):
         axf.spines[sp].set_visible(False)
@@ -522,11 +322,11 @@ def fig_forest(dv="mental_demand", fname="fig4_forest_mental_demand", summary=No
     cx = {"n": 0.02, "mean": 0.30, "w": 0.55, "ci": 0.74}
     hf = {"family": "monospace", "size": 6.6, "weight": "bold"}
     mf = {"family": "monospace", "size": 6.6}
-    axt.text(cx["n"], k + 0.55, "People", fontdict=hf)
-    axt.text(cx["mean"], k + 0.55, "Mean", fontdict=hf)
-    axt.text(cx["w"], k + 0.55, "Wt", fontdict=hf)
-    axt.text(cx["ci"], k + 0.55, "95% CI", fontdict=hf)
-    axt.axhline(k + 0.28, color="#999", linewidth=0.5)
+    axt.text(cx["n"], k + 0.95, "People", fontdict=hf)
+    axt.text(cx["mean"], k + 0.95, "Mean", fontdict=hf)
+    axt.text(cx["w"], k + 0.95, "Weight", fontdict=hf)
+    axt.text(cx["ci"], k + 0.95, "95% CI", fontdict=hf)
+    axt.axhline(k + 0.65, color="#999", linewidth=0.5)
     for i, y in enumerate(ys):
         axt.text(cx["n"], y, f"{int(sub['n'].iloc[i]):>6,}", fontdict=mf, va="center")
         axt.text(cx["mean"], y, f"{means[i]:>5.2f}", fontdict=mf, va="center")
@@ -542,7 +342,7 @@ def fig_forest(dv="mental_demand", fname="fig4_forest_mental_demand", summary=No
     pstr = "p < 0.001" if qp < 0.001 else f"p = {qp:.3f}"
     het = (f"Random effects ({mrow['estimator']}, HKSJ interval), k = {k} studies. "
            f"I² = {i2:.1f}%, τ² = {tau2:.2f}, Q({k - 1}) = {q:,.0f}, {pstr}. Dashed: 95% prediction interval.")
-    axf.set_title(f"{dv_label(dv)}: mean answer per study", loc="left", fontsize=8.5, fontweight="bold")
+    axf.set_title(dv_label(dv), loc="left", fontsize=8.5, fontweight="bold")
     fig.text(0.5, axf.get_position().y0 - 0.48 / fig.get_figheight(), het, ha="center", va="top", fontsize=6.4,
              color="#444444")
     save(fig, fname)
@@ -552,7 +352,7 @@ def fig_forest(dv="mental_demand", fname="fig4_forest_mental_demand", summary=No
 # FIGURE 5 — Correlations between constructs, pooled over studies
 # ══════════════════════════════════════════════════════════════════════════════
 def _matrix_labels(dvs):
-    return {dv: dv_label(dv) if dv in DV_LABEL else dv.replace("_", " ") for dv in dvs}
+    return {dv: dv_label(dv) for dv in dvs}
 
 
 def _covered_by_one_study(pairs) -> int:
@@ -583,41 +383,6 @@ def fig_relations():
     ]), transform=ax.transAxes, ha="right", va="top", fontsize=7, color="#444444", linespacing=1.5)
     fig.tight_layout()
     save(fig, "fig5_construct_relations")
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# FIGURE 6 — Schema mapping coverage by source (mapped vs unknown columns)
-# ══════════════════════════════════════════════════════════════════════════════
-def fig_coverage():
-    r = RETRIEVED.copy()
-    r["mapped_ratio"] = r["mapped_columns"] / r["total_columns"].replace(0, np.nan)
-    r = r.sort_values("mapped_ratio", ascending=True)
-    y = np.arange(len(r))
-
-    fig, ax = plt.subplots(figsize=(COL2, 2.6))
-    mapped = r["mapped_columns"].values
-    unknown = (r["total_columns"] - r["mapped_columns"]).values
-    ax.barh(y, mapped, color=BLUE, alpha=0.9, label="mapped to schema")
-    ax.barh(y, unknown, left=mapped, color="#e0e0e0", label="unmapped / unknown")
-    ax.set_yticks(y)
-    ax.set_yticklabels([study_label(s) for s in r["source_id"]], fontsize=7)
-    ax.set_xscale("log")
-    ax.set_xlim(1, r["total_columns"].max() * 1.6)
-    ax.set_xlabel("Columns encountered (log scale)", fontsize=7.5)
-    for sp in ("top", "right"):
-        ax.spines[sp].set_visible(False)
-    for i, (_, row) in enumerate(r.iterrows()):
-        tot = row["total_columns"]
-        ratio = row["mapped_columns"] / tot if tot else 0
-        ax.text(tot * 1.07, i, f"{ratio*100:.0f}%  ({int(row['mapped_columns']):,}/{int(tot):,})",
-                va="center", ha="left", fontsize=6, color="#444")
-    ax.legend(loc="lower right", fontsize=6.5, ncol=1)
-    ax.set_title("Schema coverage by dataset (all mapping families)", fontsize=8.5)
-    fig.text(0.045, -0.03,
-             "Coverage tracks data type: questionnaire/telemetry exports map well; raw simulator-log "
-             "and touch-sensor dumps expose mostly study-specific columns.",
-             ha="left", va="top", fontsize=6.2, color="#777777")
-    save(fig, "fig6_mapping_coverage")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -693,9 +458,7 @@ if __name__ == "__main__":
     print(f"Output -> {OUT}")
     fig_pipeline()
     fig_presence()
-    fig_overlap()
     fig_forest()
     fig_relations()
-    fig_coverage()
     fig_teaser()
     print("Done.")

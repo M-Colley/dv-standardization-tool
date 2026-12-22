@@ -194,7 +194,7 @@ def _registry() -> tuple:
     return instruments_registry.load_instruments(msa.INSTRUMENTS_PATH)
 
 
-def _item_level_dvs() -> frozenset[str]:
+def item_level_dvs() -> frozenset[str]:
     """DV ids of single questionnaire items (left out of the relation analysis)."""
     items: set[str] = set()
     for inst in _registry():
@@ -619,7 +619,7 @@ def level_frames(
                 # Items are left out as at the other levels, and a raw name pools
                 # only where it means the same DV (generous to the baseline: it
                 # never pools two different measures that share a name).
-                items = _item_level_dvs()
+                items = item_level_dvs()
                 drop += [c for c in df.columns if c in infos and c not in drop
                          and (infos[c].dv in items or msa._SUBITEM_ID_PATTERN.match(infos[c].dv))]
                 rename = {c: _name_column(infos[c]) for c in df.columns if c in infos and c not in drop}
@@ -713,7 +713,7 @@ def dv_matrix(frame: pd.DataFrame, level: str, groups: Mapping[str, list[str]] |
 def construct_level_dvs(dvs: Iterable[str], level: str) -> list[str]:
     if level == "names":
         return sorted(dvs)
-    items = _item_level_dvs()
+    items = item_level_dvs()
     return sorted(dv for dv in dvs if dv not in items and not msa._SUBITEM_ID_PATTERN.match(dv))
 
 
