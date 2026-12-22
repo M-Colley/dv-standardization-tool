@@ -47,6 +47,14 @@ class ConvertDVTests(unittest.TestCase):
             self.assertEqual(df.columns.tolist(), ["DurationX"])
             self.assertEqual(df.shape[1], 1)
 
+    def test_load_input_file_splits_at_spaces_only_if_every_row_has_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "one_column.csv"
+            path.write_text("Effort (0-20)\n1\n2\n", encoding="utf-8")
+            self.assertEqual(list(load_input_file(str(path)).columns), ["Effort (0-20)"])
+            path.write_text("effort frustration\n1 2\n2 3\n", encoding="utf-8")
+            self.assertEqual(list(load_input_file(str(path)).columns), ["effort", "frustration"])
+
     def test_load_input_file_falls_back_to_cp1252_for_csv(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             csv_path = Path(tmpdir) / "cp1252.csv"

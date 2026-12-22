@@ -149,7 +149,6 @@ def _detect_delimiter(sample: str, prefer: str | None = None) -> str:
     structured = [",", ";", "\t", "|"]
     if prefer and prefer in structured:
         structured = [prefer] + [c for c in structured if c != prefer]
-    whitespace_fallback = [" "]
 
     rows = [r for r in sample.splitlines() if r.strip()][:15]
     if not rows:
@@ -172,7 +171,10 @@ def _detect_delimiter(sample: str, prefer: str | None = None) -> str:
                 best_delim = delim
         return best_delim
 
-    return _best(structured) or _best(whitespace_fallback) or (prefer or ",")
+    if delimiter := _best(structured):
+        return delimiter
+    # A separator is in every row. A space in the header alone belongs to the name of a single column.
+    return " " if all(" " in row for row in rows) else (prefer or ",")
 
 
 _DECIMAL_COMMA_NUMBER = re.compile(r"[+-]?\d*,\d+")
