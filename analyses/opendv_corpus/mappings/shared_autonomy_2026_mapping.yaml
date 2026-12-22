@@ -1,6 +1,6 @@
 # CORPUS COPY of analyses/heldout/mappings/shared_autonomy_2026_mapping.yaml (frozen with its pre-registered test; not revised).
-# Written by python -m analyses.opendv_corpus.corrections; the corrections found by the corpus scale
-# audit of 2026-11-15 are marked 'corpus correction'. Used only by analyses/opendv_corpus/.
+# Written by python -m analyses.opendv_corpus.corrections; the corrections found by the corpus audits
+# of 2026-11-15 and 2026-12-22 are marked 'corpus correction'. Used only by analyses/opendv_corpus/.
 # Corrections: NASA_TLX_SCORE -> meta_derived_tlx_weighted_total; NASA_TLX_RAW_C_1 ...: [0, 1] -> [0, 20]
 #
 # Held-out mapping for shared_autonomy_2026 (docs/preregistration_heldout_relations.md).

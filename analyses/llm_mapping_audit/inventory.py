@@ -94,7 +94,8 @@ def relation_flags(relations_dir: Path) -> pd.DataFrame:
     pooled ``llm``-level finding of the relations."""
     pooled = pd.read_csv(relations_dir / "relations_pooled.csv")
     by_study = pd.read_csv(relations_dir / "relations_by_study.csv")
-    findings = pooled[(pooled["level"] == "llm") & pooled["finding"].astype(bool) & pooled["includes_llm_columns"].astype(bool)]
+    findings = pooled[(pooled["level"] == "llm") & pooled["finding"].astype(bool)
+                      & pooled["includes_llm_columns"].astype(bool)]
     keys = findings[["association", "dv_x", "dv_y"]]
     rows = by_study[by_study["level"] == "llm"].merge(keys, on=["association", "dv_x", "dv_y"])
     out = []

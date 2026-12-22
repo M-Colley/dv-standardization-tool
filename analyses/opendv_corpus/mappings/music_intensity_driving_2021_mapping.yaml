@@ -1,6 +1,6 @@
 # CORPUS COPY of analyses/heldout/mappings/music_intensity_driving_2021_mapping.yaml (frozen with its pre-registered test; not revised).
-# Written by python -m analyses.opendv_corpus.corrections; the corrections found by the corpus scale
-# audit of 2026-11-15 are marked 'corpus correction'. Used only by analyses/opendv_corpus/.
+# Written by python -m analyses.opendv_corpus.corrections; the corrections found by the corpus audits
+# of 2026-11-15 and 2026-12-22 are marked 'corpus correction'. Used only by analyses/opendv_corpus/.
 # Corrections: ConTalkNASAScore -> meta_derived_tlx_total_unstated; ConUrbNASAScore -> meta_derived_tlx_total_unstated; LyrLouNASAScore -> meta_derived_tlx_total_unstated; LyrSofNASAScore -> meta_derived_tlx_total_unstated; NonLyrLouNASAScore -> meta_derived_tlx_total_unstated; NonLyrSofNASAScore -> meta_derived_tlx_total_unstated
 #
 # Held-out mapping for music_intensity_driving_2021 (docs/preregistration_heldout_relations.md).

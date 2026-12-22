@@ -57,7 +57,8 @@ def build() -> list[dict]:
             if sid in corrections.CORRECTIONS:
                 spec = corrections.CORRECTIONS[sid]
                 if entry.get("mapping_path") != spec["frozen"]:
-                    raise SystemExit(f"{sid}: manifest maps {entry.get('mapping_path')}, corrections expect {spec['frozen']}")
+                    raise SystemExit(f"{sid}: manifest maps {entry.get('mapping_path')}, "
+                                     f"corrections expect {spec['frozen']}")
                 entry["mapping_path"] = corrections.corrected_path(sid).relative_to(REPO).as_posix()
                 entry["mapping_corrected_from"] = spec["frozen"]
                 if spec.get("override_standard_aliases"):

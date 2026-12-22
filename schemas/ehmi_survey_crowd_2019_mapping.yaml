@@ -261,3 +261,28 @@ value_labels:
       "No": -1
       "Not sure": 0
       "Yes": 1
+
+scale_conversions:
+- columns:
+  - question_1a_would_you_feel_safe_to_cross_in_front_of_the_car_above
+  - question_2a_would_you_feel_safe_to_cross_in_front_of_the_car_above
+  - question_3a_would_you_feel_safe_to_cross_in_front_of_the_car_above
+  - question_4a_would_you_feel_safe_to_cross_in_front_of_the_car_above
+  - question_5a_would_you_feel_safe_to_cross_in_front_of_the_car_above
+  - question_6a_would_you_feel_safe_to_cross_in_front_of_the_car_above
+  - question_7a_would_you_feel_safe_to_cross_in_front_of_the_car_above
+  - question_8a_would_you_feel_safe_to_cross_in_front_of_the_car_above
+  - question_9a_would_you_feel_safe_to_cross_in_front_of_the_car_above
+  - question_10a_would_you_feel_safe_to_cross_in_front_of_the_car_above
+  - question_11a_would_you_feel_safe_to_cross_in_front_of_the_car_above
+  - question_12a_would_you_feel_safe_to_cross_in_front_of_the_car_above
+  - question_13a_would_you_feel_safe_to_cross_in_front_of_the_car_above
+  - question_14a_would_you_feel_safe_to_cross_in_front_of_the_car_above
+  - question_15a_would_you_feel_safe_to_cross_in_front_of_the_car_above
+  from:
+  - -1
+  - 1
+  to:
+  - -3
+  - 3
+  reason: 3-point answer (No, Not sure, Yes) coded -1 to 1 above; the schema's scale is -3 to 3

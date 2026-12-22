@@ -7,6 +7,12 @@ mappings' own notes give the scale (1-10, 1-9, 1-7, 0-1) but no ``scale_conversi
 analysis cannot see a narrower scale that lies inside the DV's range. Pooled as they are, they pull
 the corpus's NASA-TLX means down.
 
+A second audit (2026-12-22) compared every study with the reference values of the others and looked for
+summary rows and mixed scales (``opendv check-data``). It found five more: a shared alias took a
+NASA-TLX item in two studies, one study recorded the NASA-TLX on two scales, the NASA-TLX performance
+item ran against the schema's direction in two studies, and one table holds the column means and
+standard deviations below its participants.
+
 This script writes ``mappings/<source_id>_mapping.yaml``: the frozen file, unchanged, plus the
 corrections below, each with its reason. ``build_manifest.py`` points the corpus manifest at these
 copies. The held-out results are not affected.
@@ -24,7 +30,34 @@ REPO = Path(__file__).resolve().parents[2]
 OUT_DIR = Path(__file__).resolve().parent / "mappings"
 TLX_SUBSCALES = ("mental_demand", "physical_demand", "temporal_demand", "performance", "effort", "frustration")
 
+_TLX_PE = {
+    "relock": {"PE": "meta_tlx_performance_direction_unknown"},
+    "relock_reason": ("the NASA-TLX performance rating (1-20) whose direction is not documented (mapping notes); "
+                      "the shared alias PE -> utaut_performance_expectancy matched it"),
+}
+
+_DEV_CREATIVITY_PERFORMANCE = (
+    "18. Performance Demand : How successful do you think you were in accomplishing the goals of the mission? "
+    "How satisfied were you with your performance in accomplishing these goals? \n "
+    "(0 = Very Low \u2013  100 = Very High)"
+)
+
 CORRECTIONS: dict[str, dict] = {
+    "ar_pedestrian_outdoor_2024": {
+        "frozen": "analyses/heldout/mappings/ar_pedestrian_outdoor_2024_mapping.yaml",
+        "exclude_rows": [
+            {"column": "ResponseId", "values": [None, "Antwoord-ID"],
+             "reason": "question texts above, and column means and standard deviations below the 28 participants"},
+        ],
+    },
+    "build_3d_mr_2025": {
+        "frozen": "analyses/heldout_2/mappings/build_3d_mr_2025_mapping.yaml", **_TLX_PE,
+        "exclude_rows": [
+            {"column": "Unnamed: 0", "values": [None],
+             "reason": "column means and counts below the 60 participants (no participant number)"},
+        ],
+    },
+    "build_pc_mar_2026": {"frozen": "analyses/heldout_2/mappings/build_pc_mar_2026_mapping.yaml", **_TLX_PE},
     "ehmi_infrastructure_2024": {
         "frozen": "analyses/heldout/mappings/ehmi_infrastructure_2024_mapping.yaml",
         "scale_conversions": [
@@ -60,6 +93,29 @@ CORRECTIONS: dict[str, dict] = {
                    for drive in ("ConTalk", "ConUrb", "LyrLou", "LyrSof", "NonLyrLou", "NonLyrSof")},
         "relock_reason": ("total of 40-1720 whose formula the data do not state (mapping notes); the analysis "
                           "computes TLX_SCORE from the six 0-20 subscales instead"),
+    },
+    "dev_creativity_eyetracking_2026": {
+        "frozen": "analyses/heldout/mappings/dev_creativity_eyetracking_2026_mapping.yaml",
+        "reverse_items": [
+            {"columns": [_DEV_CREATIVITY_PERFORMANCE], "scale_range": [0, 100],
+             "reason": "success from 0 = Very Low to 100 = Very High (question text); the schema has 0 = perfect"},
+        ],
+    },
+    "physio_hrc_2025": {
+        "frozen": "analyses/heldout/mappings/physio_hrc_2025_mapping.yaml",
+        "scale_conversions": [
+            {"columns": [t for t in TLX_SUBSCALES if t != "performance"], "files": ["*Experiment3*"],
+             "from": [0, 10], "to": [0, 100],
+             "reason": "experiment 3 holds the subscales on 0-10, the other four experiments on 0-100"},
+            {"columns": ["trust_index"], "from": [0, 1], "to": [1, 7],
+             "reason": "trust index of experiment 3 on 0-1; the other experiments rate trust on 1-7 (README)"},
+        ],
+        "relock": {"performance": "meta_tlx_performance_direction_unknown",
+                   "overall_score": "meta_derived_tlx_total_mixed_direction"},
+        "relock_reason": ("performance correlates between -0.83 and -0.90 with mental demand inside each of the four "
+                          "experiments, against the schema's direction, and the README gives no anchors; the total "
+                          "averages it unreversed with the other five subscales"),
+        "override_standard_aliases": True,
     },
     "shared_autonomy_2026": {
         "frozen": "analyses/heldout/mappings/shared_autonomy_2026_mapping.yaml",
@@ -100,6 +156,18 @@ def corrected_text(source_id: str) -> str:
             lines.append(f"{alias}: {target}   # corpus correction (was unmapped): {reason}")
         notes.append(f"{alias} -> {target}")
     body = "\n".join(lines).rstrip() + "\n"
+    if spec.get("exclude_rows"):
+        if "exclude_rows" in original:
+            raise SystemExit(f"{source_id}: the frozen mapping has exclude_rows; merge them by hand")
+        body += "\n# --- corpus correction: rows that are not participants ------------\n" + yaml.safe_dump(
+            {"exclude_rows": spec["exclude_rows"]}, sort_keys=False, allow_unicode=True, width=110)
+        notes += [f"rows left out: {block['reason']}" for block in spec["exclude_rows"]]
+    if spec.get("reverse_items"):
+        if "reverse_items" in original:
+            raise SystemExit(f"{source_id}: the frozen mapping has reverse_items; merge them by hand")
+        body += "\n# --- corpus correction: items in the opposite direction -----------\n" + yaml.safe_dump(
+            {"reverse_items": spec["reverse_items"]}, sort_keys=False, allow_unicode=True, width=110)
+        notes += [f"reversed: {block['reason']}" for block in spec["reverse_items"]]
     if spec.get("scale_conversions"):
         block = yaml.safe_dump({"scale_conversions": spec["scale_conversions"]}, sort_keys=False,
                                allow_unicode=True, width=110)
@@ -108,8 +176,8 @@ def corrected_text(source_id: str) -> str:
                   for c in spec["scale_conversions"]]
     header = (
         f"# CORPUS COPY of {spec['frozen']} (frozen with its pre-registered test; not revised).\n"
-        "# Written by python -m analyses.opendv_corpus.corrections; the corrections found by the corpus scale\n"
-        "# audit of 2026-11-15 are marked 'corpus correction'. Used only by analyses/opendv_corpus/.\n"
+        "# Written by python -m analyses.opendv_corpus.corrections; the corrections found by the corpus audits\n"
+        "# of 2026-11-15 and 2026-12-22 are marked 'corpus correction'. Used only by analyses/opendv_corpus/.\n"
         f"# Corrections: {'; '.join(notes)}\n"
         + ("# The corpus manifest sets override_standard_aliases: true for this study.\n"
            if spec.get("override_standard_aliases") else "")
@@ -126,7 +194,7 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for source_id in CORRECTIONS:
         path = corrected_path(source_id)
-        path.write_text(corrected_text(source_id), encoding="utf-8")
+        path.write_text(corrected_text(source_id), encoding="utf-8", newline="\n")
         print(f"wrote {path.relative_to(REPO)}")
 
 
