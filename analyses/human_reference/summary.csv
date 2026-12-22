@@ -1,0 +1,15 @@
+result,group,share,low,high,cases,studies
+p < .05,all checks,0.0604,0.0358,0.0911,1390,67
+p < .05,correlation,0.0582,0.028,0.1014,636,48
+p < .05,mean,0.0588,0.0207,0.1084,289,65
+p < .05,retest correlation,0.0511,0.0138,0.1035,176,33
+p < .05,spread,0.0727,0.0287,0.1315,289,65
+planned enough,"Corpus, cautious values",0.8352,0.7371,0.925,176,33
+planned enough,"Corpus, typical values",0.5284,0.3765,0.6794,176,33
+planned enough,One earlier study,0.5,0.4047,0.5982,176,33
+planned enough,"Rule of thumb (SD a quarter of the scale, r = .5)",0.5682,0.4268,0.7043,176,33
+planned within a factor of 2,"Corpus, cautious values",0.4602,0.3237,0.6022,176,33
+planned within a factor of 2,"Corpus, typical values",0.6761,0.559,0.7802,176,33
+planned within a factor of 2,One earlier study,0.5244,0.4716,0.5719,176,33
+planned within a factor of 2,"Rule of thumb (SD a quarter of the scale, r = .5)",0.6818,0.5731,0.7826,176,33
+study with a flag,all checks,0.0746,0.0149,0.1493,67,67
