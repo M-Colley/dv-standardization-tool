@@ -24,6 +24,7 @@ from scripts.run_batch_standardization import (
     _match_files,
     _safe_rmtree,
     discover_source_files,
+    exit_code,
     load_manifest,
     run_batch,
 )
@@ -925,6 +926,7 @@ class BatchStandardizationTests(unittest.TestCase):
             unknown_summary = json.loads(Path(summary["unknown_alias_summary"]).read_text(encoding="utf-8"))
             self.assertEqual(unknown_summary["total_unknown_alias_events"], 1)
             self.assertEqual(unknown_summary["top_unknown_aliases"][0]["alias"], "Unknown Alias")
+            self.assertEqual(exit_code(summary), 0)
 
     def test_run_batch_applies_repo_mapping_without_overriding_standard_aliases(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -1324,6 +1326,8 @@ class BatchStandardizationTests(unittest.TestCase):
 
             self.assertEqual(summary["results"][0]["status"], "failed")
             self.assertIn("study.csv: broken dataset", summary["results"][0]["message"])
+            # A script that starts the batch has to notice that data are missing.
+            self.assertEqual(exit_code(summary), 1)
 
     def test_run_batch_maps_sensor_stream_columns_with_sensor_schema(self):
         with tempfile.TemporaryDirectory() as tmpdir:

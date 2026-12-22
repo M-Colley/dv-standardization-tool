@@ -17,6 +17,7 @@ import re
 import shutil
 import stat
 import subprocess
+import sys
 import time
 from collections.abc import Callable
 from concurrent.futures import Future, ProcessPoolExecutor
@@ -3045,7 +3046,16 @@ def batch_options(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
-def main() -> None:
+def exit_code(summary: dict[str, Any]) -> int:
+    """1, with a message, if files of a source failed. The results then lack the data of these files."""
+    incomplete = [*summary["failed_sources"], *summary["partial_sources"]]
+    if incomplete:
+        print(f"The run is incomplete: files of {', '.join(incomplete)} failed. run_summary.json names the reasons.",
+              file=sys.stderr)
+    return int(bool(incomplete))
+
+
+def main() -> int:
     # Ensure runtime status messages and warnings actually surface when the
     # script is invoked from the CLI. Library callers can override this by
     # calling logging.basicConfig themselves before importing this module.
@@ -3088,6 +3098,8 @@ def main() -> None:
             print(
                 f"LLM-derived mappings were applied. See log: {summary['llm_deductions_log']}"
             )
+    return exit_code(summary)
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

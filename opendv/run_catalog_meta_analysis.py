@@ -7,6 +7,7 @@ import argparse
 import json
 import logging
 import re
+import sys
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -33,7 +34,7 @@ from opendv.analysis.multi_study_analysis import (
     participant_level,
     save_plots,
 )
-from opendv.run_batch_standardization import add_batch_arguments, batch_options, run_batch
+from opendv.run_batch_standardization import add_batch_arguments, batch_options, exit_code, run_batch
 
 DEFAULT_SCHEMA_PATH = SCHEMAS_DIR / "standard_dv_mapping.yaml"
 REMOTE_DATASET_SUFFIXES = {".csv", ".tsv", ".xlsx", ".xls", ".pkl", ".pickle", ".zip", ".yaml", ".yml"}
@@ -536,7 +537,7 @@ def _parse_context_columns(value: str | None) -> list[str]:
     return [item.strip() for item in value.split(",") if item.strip()]
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser(
         description="Use a catalog CSV/Excel URL column to run mapping and cross-study meta-analysis."
     )
@@ -568,7 +569,8 @@ def main() -> None:
     )
 
     print(json.dumps(summary, indent=2))
+    return exit_code(summary["batch_run_summary"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

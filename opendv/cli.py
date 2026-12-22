@@ -139,7 +139,7 @@ def _run_batch(argv: list[str]) -> None:
         )
         sys.exit(1)
     sys.argv = ["opendv-batch", *argv]
-    main()
+    sys.exit(main())
 
 
 def _run_analyze(argv: list[str]) -> None:
