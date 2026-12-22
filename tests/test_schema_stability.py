@@ -12,6 +12,7 @@ import pytest
 import yaml
 
 from opendv import llm_utils
+from opendv._paths import SCHEMAS_DIR
 from opendv.analysis import evaluate_llm_mapping as ev
 from opendv.analysis import schema_stability as ss
 from opendv.dv_retrieval import get_retriever
@@ -127,7 +128,8 @@ def test_protected_dvs_are_gold_labels_and_curated_targets(tmp_path):
 
 def _schema_aliases() -> set[str]:
     names: set[str] = set()
-    for path in ss.SCHEMAS_DIR.glob("standard_*_mapping.yaml"):
+    others = [p for p in SCHEMAS_DIR.glob("standard_*_mapping.yaml") if p.name != "standard_dv_mapping.yaml"]
+    for path in [ss.BASE_SCHEMA, *others]:
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         for entry in data.get("dvs") or []:
             if isinstance(entry, dict):
@@ -148,7 +150,7 @@ def test_added_pool_is_new_and_mirrors_the_schema_clusters():
     for entry in pool:
         new = {normalize_name(entry["id"]), *(normalize_name(a) for a in entry["aliases"])}
         assert not new & taken, entry["id"]
-    clusters = {c["id"] for c in ss.load_yaml(ss.SCHEMAS_DIR / "thematic_clusters.yaml")["clusters"]}
+    clusters = {c["id"] for c in ss.load_yaml(SCHEMAS_DIR / "thematic_clusters.yaml")["clusters"]}
     assert {e["cluster"] for e in pool} <= clusters
     # Largest-remainder allocation of 20 over the schema's cluster sizes.
     sizes = Counter(e["cluster"] for e in schema["dvs"])
@@ -174,9 +176,10 @@ def test_a_rewritten_base_schema_gives_the_same_prompts_and_rankings(tmp_path):
     candidates = ["mental_demand", "sart_demand", "tia_trust_in_automation", "sts_ad_trust"]
     for column in ("MentalDemand", "Trust_3"):
         assert llm_utils.build_mapping_prompt(column, candidates, "ctx", path) == llm_utils.build_mapping_prompt(
-            column, candidates, "ctx", None
+            column, candidates, "ctx", ss.BASE_SCHEMA
         )
-        assert get_retriever(str(path)).rank(column, k=24, exclude_alias=column) == get_retriever().rank(
+        base = get_retriever(str(ss.BASE_SCHEMA))
+        assert get_retriever(str(path)).rank(column, k=24, exclude_alias=column) == base.rank(
             column, k=24, exclude_alias=column
         )
 

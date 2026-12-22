@@ -54,14 +54,13 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from opendv._paths import SCHEMAS_DIR
-
 logger = logging.getLogger("schema_stability")
 
 MASTER_SEED = 20261115
 BENCHMARK_SEED = 20261017  # the committed benchmark's item seed
-BASE_SCHEMA = SCHEMAS_DIR / "standard_dv_mapping.yaml"
 DESIGN_DIR = Path("analyses/schema_stability")
+# The schema the experiment was specified and run on. Later versions name some DVs of the added pool.
+BASE_SCHEMA = DESIGN_DIR / "base_schema_3_3.yaml"
 OUTPUT_DIR = Path("analyses/output_llm_evaluation/schema_stability")
 WORK_DIR = Path("data/processed/schema_stability")
 FOLLOWUP_OUTPUT_DIR = Path("analyses/output_llm_evaluation/schema_stability_followup")
@@ -572,7 +571,7 @@ def run_perturbation(
         args = SimpleNamespace(
             manifest=str(half.manifest), batch_dir=str(half.batch_dir), cache_dir=str(half.cache_dir),
             max_per_source=1000, seed=BENCHMARK_SEED, models=[condition.model], shortlist=condition.shortlist,
-            schema=None if schema_path == BASE_SCHEMA else str(schema_path),
+            schema=str(schema_path),
             candidate_order=order, order_seed=perturbation.shuffle_seed or 0,
             samples=condition.samples, temperature=condition.temperature,
             sample_seed=condition.sample_seed + perturbation.sample_seed_offset,

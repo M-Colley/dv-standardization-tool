@@ -128,7 +128,7 @@ def tiny_gemma4():
 
 
 def test_cpu_lookup_gives_the_same_logits_on_cpu():
-    import torch
+    torch = pytest.importorskip("torch")
 
     model = tiny_gemma4()
     ids = torch.tensor([[2, 5, 9, 3, 7, 11]])
