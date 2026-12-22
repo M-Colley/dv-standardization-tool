@@ -1,0 +1,7 @@
+error,share,low,high,cases,studies,found_by
+shorter scale,0.9531,0.9083,0.9915,128,60,short scales 114; unusual values 4; mixed scales 4
+shorter scale in one part,0.5,0.2683,0.7222,40,21,mixed scales 20
+reversed item,0.9153,0.8421,0.9818,59,47,item direction 50; unusual values 3; mixed scales 1
+summary rows,1.0,0.958,1.0,86,86,summary rows 86
+swapped measures,0.1918,0.1014,0.2877,73,34,unusual values 14
+wrong time unit,0.7429,0.5714,0.8788,35,28,units 26

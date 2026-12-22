@@ -103,9 +103,9 @@ task_demand,SUS6,roads_chi25,3,number_of_requests,Four+Three+Two,23,SMCRPH,0.137
 task_demand,SUS7,roads_chi25,3,number_of_requests,Four+Three+Two,23,SMCRPH,-0.2645074832955703,0.019971338869673408,0.14131998750945815,0.5,mean,-0.2546553391820067,schema,higher_is_better
 task_demand,SUS8,roads_chi25,3,number_of_requests,Four+Three+Two,23,SMCRPH,0.27532997983288476,0.02458121335545251,0.15678397033961256,0.5,mean,0.31465176383232324,schema,lower_is_better
 task_demand,SUS9,roads_chi25,3,number_of_requests,Four+Three+Two,23,SMCRPH,-0.5077243348192487,0.02554988001650908,0.15984329831591026,0.5,mean,-0.502749142887603,schema,higher_is_better
-task_demand,TLX_SCORE,concurrent_speech_2022,1,presentation,Concurrent,40,SMCRPH,1.3071750819291224,0.04714551704542747,0.21713018455624145,,,1.3071750819291224,repo_mapping,lower_is_better
+task_demand,TLX_SCORE,concurrent_speech_2022,1,presentation,Concurrent,40,SMCRPH,1.1800425156850893,0.04030156564944128,0.2007524984886646,,,1.1800425156850893,repo_mapping,lower_is_better
 task_demand,TLX_SCORE,roads_chi25,3,number_of_requests,Four+Three+Two,23,SMCRPH,1.1623363805770734,0.04746738950470243,0.21787012072494574,0.5,mean,0.9991457112077855,schema,lower_is_better
-task_demand,TLX_SCORE,tlx_formats_uas_2023,6,cursor_noise+path_visible+play_speed+view_radius,Fast+High+Medium+Medium+Small+hidden,36,SMCRPH,0.5199227704080389,0.00724881192161007,0.08513995490725886,0.5,mean,-0.13725332932962736,repo_mapping,lower_is_better
+task_demand,TLX_SCORE,tlx_formats_uas_2023,6,cursor_noise+path_visible+play_speed+view_radius,Fast+High+Medium+Medium+Small+hidden,36,SMCRPH,0.5199227703990382,0.007248811921524438,0.08513995490675597,0.5,mean,-0.13725332933695047,repo_mapping,lower_is_better
 task_demand,effort,concurrent_speech_2022,1,presentation,Concurrent,40,SMCRPH,0.8991325223074179,0.04129478437775992,0.20321118172423466,,,0.8991325223074179,repo_mapping,lower_is_better
 task_demand,effort,roads_chi25,3,number_of_requests,Four+Three+Two,23,SMCRPH,1.2841650867648582,0.05542412724249508,0.23542329375508933,0.5,mean,1.1713985924177068,schema,lower_is_better
 task_demand,effort,tlx_formats_uas_2023,6,cursor_noise+path_visible+play_speed+view_radius,Fast+High+Medium+Medium+Small+hidden,36,SMCRPH,0.2726811400664279,0.005186082522754019,0.07201446051144186,0.5,mean,-0.11174492927523487,repo_mapping,lower_is_better

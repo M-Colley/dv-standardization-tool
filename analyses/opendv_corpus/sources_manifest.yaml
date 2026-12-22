@@ -1640,5 +1640,6 @@ sources:
       sheet:
       - SUS
       - SSQ
-  mapping_path: analyses/heldout_2/mappings/vr_spirit_ataxia_2023_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/vr_spirit_ataxia_2023_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout_2/mappings/vr_spirit_ataxia_2023_mapping.yaml

@@ -12,6 +12,7 @@ This folder analyses every study that the repository maps as one corpus. Only cu
 | `multiverse/` | the pooled means under every combination of the analysis choices |
 | `value.py` → `value/` | what the mapping adds: names per measure, shared measures, ambiguous names, growth of the schema, pooled values and a scale audit |
 | `data_checks.txt` | the findings of `opendv check-data` for the corrected data. Each one was compared with the documentation of its study |
+| `planted_errors.py` → `planted_errors.csv` | how many errors these checks find, measured with errors that the script plants in the corrected data |
 | `heldout_sensitivity.py` → `heldout_sensitivity.json` | the two pre-registered tests with the corrected data |
 | `report.py` | writes the tables of the documentation from these files |
 

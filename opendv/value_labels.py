@@ -304,7 +304,7 @@ def apply_row_exclusions(
 #: Longer tables are sensor logs, and nobody writes summary rows below them by hand.
 _SUMMARY_MAX_ROWS = 50_000
 _SUMMARY_TAIL = 6
-#: Among so many ordinary rows, one may fit as well as a summary row.
+#: A summary row must fit so well that fewer than one in 10,000 ordinary rows would.
 _SUMMARY_CHANCE = 1e-4
 
 
@@ -342,7 +342,8 @@ def find_summary_rows(df: pd.DataFrame) -> list[dict[str, Any]]:
         row, above = row[usable], above.loc[:, usable]
         rounding = _rounding(row)
         same = ((above - row).abs() <= rounding).mean()
-        chance = np.minimum(1, np.maximum(same, 0.8 * rounding / above.std())).to_numpy()  # for a normal distribution
+        # The chance that an ordinary cell lies this close to the statistic, at most that of a normal distribution.
+        chance = np.minimum(1, np.maximum(same, 0.8 * rounding / above.std())).to_numpy()
         statistics = [("mean", above.mean()), ("standard deviation", above.std()),
                       ("standard deviation", above.std(ddof=0)), ("sum", above.sum()), ("count", above.count())]
         if found:

@@ -61,6 +61,14 @@ NAMED = {
     "task_completion_time": "Task completion time",
     "SUS1": "SUS item 1",
 }
+PLANTED = {
+    "summary rows": "Means and standard deviations below the participants",
+    "shorter scale": "A shorter rating scale that the mapping does not declare",
+    "reversed item": "A questionnaire item in the opposite direction",
+    "wrong time unit": "Milliseconds instead of seconds or the reverse, and the header names no unit",
+    "shorter scale in one part": "A shorter rating scale in one file or column of a study",
+    "swapped measures": "The columns of two measures on the same scale exchanged",
+}
 IDENTIFIERS = {
     "raw_label": "Raw column name",
     "normalized_label": "Normalized name",
@@ -71,7 +79,7 @@ POOLED = {
     "mental_demand": "NASA-TLX mental demand (0 to 20)",
     "effort": "NASA-TLX effort (0 to 20)",
     "frustration": "NASA-TLX frustration (0 to 20)",
-    "TLX_SCORE": "NASA-TLX total, raw (0 to 100)",
+    "TLX_SCORE": "NASA-TLX total (0 to 100)",
     "usability": "SUS usability (0 to 100)",
     "perceived_safety": "Perceived safety, Faas (\N{MINUS SIGN}3 to 3)",
     "ueq_pragmatic": "UEQ pragmatic quality (\N{MINUS SIGN}3 to 3)",
@@ -321,9 +329,16 @@ def detectable() -> str:
     )
 
 
+def planted_errors() -> str:
+    found = _read("planted_errors.csv").set_index("error").loc[list(PLANTED)]
+    return table(["Planted error", "Cases", "Studies", "Found [95% CI]"],
+                 ([PLANTED[error], r.cases, r.studies, f"{percent(r.share)} [{percent(r.low)}, {percent(r.high)}]"]
+                  for error, r in found.iterrows()))
+
+
 TABLES: dict[str, Callable[[], str]] = {f.__name__: f for f in (
-    corpus, names, poolability, pooled_values, multiverse, ladder, relations, effects, scale_audit, evidence, mappers,
-    free_names, reference_checks, reference_plans, detectable, simulated)}
+    corpus, names, poolability, pooled_values, multiverse, ladder, relations, effects, scale_audit, planted_errors,
+    evidence, mappers, free_names, reference_checks, reference_plans, detectable, simulated)}
 
 
 def fill(text: str) -> str:

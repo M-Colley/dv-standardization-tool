@@ -86,4 +86,4 @@ vr_classroom_asa_2022,heldout_2,International Journal of Environmental Research 
 vr_classroom_noise_2025,heldout_2,Scientific Reports 2025,2025.0,10.1038/s41598-025-18232-2,journal_other,other,source record,analyses/opendv_corpus/mappings/vr_classroom_noise_2025_mapping.yaml,analyses/heldout_2/mappings/vr_classroom_noise_2025_mapping.yaml
 vr_propaganda_retention_2024,heldout_2,Computers in Human Behavior 2025,2025.0,10.1016/j.chb.2024.108503,journal_other,other,source record,analyses/heldout_2/mappings/vr_propaganda_retention_2024_mapping.yaml,
 vr_shopping_demands_2026,heldout_2,JMIR Serious Games 2026,2026.0,10.2196/84893,journal_other,other,source record,analyses/heldout_2/mappings/vr_shopping_demands_2026_mapping.yaml,
-vr_spirit_ataxia_2023,heldout_2,Brain Sciences 2023,2023.0,10.3390/brainsci13071017,journal_other,other,source record,analyses/heldout_2/mappings/vr_spirit_ataxia_2023_mapping.yaml,
+vr_spirit_ataxia_2023,heldout_2,Brain Sciences 2023,2023.0,10.3390/brainsci13071017,journal_other,other,source record,analyses/opendv_corpus/mappings/vr_spirit_ataxia_2023_mapping.yaml,analyses/heldout_2/mappings/vr_spirit_ataxia_2023_mapping.yaml

@@ -1,15 +1,20 @@
 result,group,share,low,high,cases,studies
-p < .05,all checks,0.0604,0.0358,0.0911,1390,67
+p < .05,all checks,0.0577,0.0344,0.0863,1508,67
 p < .05,correlation,0.0582,0.028,0.1014,636,48
-p < .05,mean,0.0588,0.0207,0.1084,289,65
-p < .05,retest correlation,0.0511,0.0138,0.1035,176,33
-p < .05,spread,0.0727,0.0287,0.1315,289,65
-planned enough,"Corpus, cautious values",0.8352,0.7371,0.925,176,33
-planned enough,"Corpus, typical values",0.5284,0.3765,0.6794,176,33
-planned enough,One earlier study,0.5,0.4047,0.5982,176,33
-planned enough,"Rule of thumb (SD a quarter of the scale, r = .5)",0.5682,0.4268,0.7043,176,33
-planned within a factor of 2,"Corpus, cautious values",0.4602,0.3237,0.6022,176,33
-planned within a factor of 2,"Corpus, typical values",0.6761,0.559,0.7802,176,33
-planned within a factor of 2,One earlier study,0.5244,0.4716,0.5719,176,33
-planned within a factor of 2,"Rule of thumb (SD a quarter of the scale, r = .5)",0.6818,0.5731,0.7826,176,33
+p < .05,mean,0.0573,0.0193,0.1071,314,67
+p < .05,retest correlation,0.0492,0.0189,0.0882,244,49
+p < .05,spread,0.0637,0.0248,0.1143,314,67
+planned enough,"Corpus, cautious values",0.8361,0.7521,0.9135,244,49
+planned enough,"Corpus, typical values",0.5369,0.417,0.6518,244,49
+planned enough,One earlier study,0.5,0.4238,0.5785,244,49
+planned enough,"Rule of thumb (SD a quarter of the scale, r = .5)",0.5738,0.4585,0.6818,244,49
+"planned enough, minus the rule of thumb","Corpus, cautious values",0.2623,0.1848,0.3482,244,49
+"planned enough, minus the rule of thumb","Corpus, typical values",-0.0369,-0.0843,0.0083,244,49
+planned within a factor of 2,"Corpus, cautious values",0.5041,0.3985,0.6127,244,49
+planned within a factor of 2,"Corpus, typical values",0.7377,0.6388,0.8247,244,49
+planned within a factor of 2,One earlier study,0.5599,0.5157,0.6002,244,49
+planned within a factor of 2,"Rule of thumb (SD a quarter of the scale, r = .5)",0.6885,0.5968,0.7739,244,49
+"planned within a factor of 2, minus the rule of thumb","Corpus, cautious values",-0.1844,-0.2917,-0.0759,244,49
+"planned within a factor of 2, minus the rule of thumb","Corpus, typical values",0.0492,-0.0049,0.104,244,49
 study with a flag,all checks,0.0746,0.0149,0.1493,67,67
+difference as large as the detectable one,declared conditions,0.4386,0.2235,0.8056,57,8

@@ -15,10 +15,12 @@ This version corrects errors in the analysis, checks the data of the corpus, and
 - **Values with different meanings were pooled.** z-scores and error rates no longer enter pooled means. The column `fixed_scale` marks measures whose mean depends on the task.
 - **Columns that the mapping leaves open are no longer read by their names.** A 27-item sickness questionnaire had been scored as the 16-item one.
 - **Scores of wide tables use all conditions.** The scoring had read only the first of several conditions that stand side by side. SUS changes in two studies.
+- **The items of a questionnaire share their scale.** Each item had been read on its own, so answers from 0 to 100 that never exceeded 21 counted as answers from 0 to 20.
+- **A total computed from the items stands before a study's own total.** One study had contributed a weighted NASA-TLX total to the raw ones.
 - **The catalog workflow converts scales before it pools.** The forest plot shows the weights of the random-effects model.
 - **A file with a single column stays one column.** The reader had split its name at the spaces.
 - **The invariance test leaves out a study in which an item never varies.** The NASA-TLX could not be tested before.
-- **22 of the 88 studies needed a correction** of their mapping or data ([list](opendv_corpus.md#errors-that-the-comparison-found)). No decision of the two pre-registered tests changes.
+- **23 of the 88 studies needed a correction** of their mapping or data ([list](opendv_corpus.md#errors-that-the-comparison-found)). No decision of the two pre-registered tests changes.
 
 **Removed**
 
@@ -29,7 +31,9 @@ This version corrects errors in the analysis, checks the data of the corpus, and
 **Added**
 
 - `opendv suggest` drafts a mapping with a local decision model (`tev1:0.8b`) or with the names alone. In 49 held-out studies, 86% of the accepted mappings were right ([benchmark](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/decision_mapping)).
-- `opendv check-data` looks for summary rows, mixed and short scales, wrong units, z-scores, text cells, reversed items and unusual values.
+- `opendv check-data` looks for summary rows, mixed and short scales, wrong units, z-scores, text cells, reversed items, contradictory totals and unusual values. An experiment plants errors in the corpus and reports how many of them the checks find ([detection rates](opendv_corpus.md#how-many-errors-do-the-checks-find)).
+- `conditions_as_columns` in `schemas/study_designs.yaml` declares that several columns of a measure are conditions and not the items of a scale.
+- `meta_view.csv` counts how many answers hold the highest value (`n_highest`) and the most frequent of the three highest values (`n_near_highest`).
 - `opendv reference` describes what human studies found, plans a sample and compares a data set with the human studies ([validation](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/human_reference)).
 - `opendv mcp` serves the schema, the checks and the reference values to agents.
 - Two experiments: free names against the shared vocabulary ([`analyses/free_naming`](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/free_naming)) and simulated against human participants ([`analyses/simulated_participants`](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/simulated_participants)).
@@ -41,6 +45,8 @@ This version corrects errors in the analysis, checks the data of the corpus, and
 - **`--llm-backend` is `names` by default.** The generative model was right in 26% of its mappings. It stays available as `--llm-backend generative` with the extra `transformers`.
 - **Schema 3.5.** All 206 measures have a definition. Claude drafted them, and a person still has to review them. `PE` is no longer a name of performance expectancy. `headway` is a time gap, and `following_distance` is no longer one of its names.
 - Python 3.12 to 3.15 and the newest release of every dependency.
+- `opendv batch` and the catalog workflow end with exit code 1 if a file failed, so a script cannot go on with incomplete data.
+- The invariance test logs a warning if another version of lavaan runs than the one in `renv.lock`.
 - `--no-plots` skips the figures of the analysis. The batch, the catalog workflow and the app share their options.
 - The relations between measures are computed in 3 minutes instead of more than 25.
 

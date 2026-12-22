@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 
 from analyses.free_naming import free_naming
+from analyses.human_reference.validate import share
 from analyses.opendv_corpus import report
 from analyses.simulated_participants import simulate
 from opendv.analysis import construct_relations as relations
@@ -23,6 +24,16 @@ def test_only_the_marked_tables_are_replaced():
     assert new.startswith("before\n<!-- table: scale_audit -->\n| Status | Pairs |")
     assert new.endswith("\n<!-- /table -->\nafter\n")
     assert report.fill(new) == new
+
+
+def test_a_share_has_an_interval_even_if_every_case_is_a_hit():
+    study = pd.Series([1, 1, 2, 3, 4, 4])
+    # Four studies: the lower limit of the exact interval is the fourth root of 0.025.
+    assert share(pd.Series([True] * 6), study)["low"] == pytest.approx(0.025 ** (1 / 4))
+    assert share(pd.Series([False] * 6), study)["high"] == pytest.approx(1 - 0.025 ** (1 / 4))
+    mixed = share(pd.Series([True, False, True, True, False, True]), study)
+    assert mixed["share"] == pytest.approx(4 / 6)
+    assert mixed["low"] < mixed["share"] < mixed["high"]
 
 
 def test_shared_names_count_as_links_only_for_the_same_measure():

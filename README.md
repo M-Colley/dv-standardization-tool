@@ -19,7 +19,7 @@ Many HCI papers publish their data. The files rarely fit together, because every
 
 - **It carries over to new files.** The schema was built on 39 studies. The 49 later studies use other column names and layouts, and the same schema maps them. We chose these studies because they hold at least two of its measures. In the second search, 30 of 84 data sets held fewer ([coverage](docs/contribution.md)).
 - **Pooled relations replicate.** Two pre-registered tests used the 49 later studies. The first test narrowly missed its criterion (p = .052). In the second and larger test, 27 of the 32 testable relations from the earlier studies appeared again ([results](docs/heldout_results_2.md)).
-- **It finds errors.** Comparing the studies revealed undeclared scales, wrong units, summary rows and reversed items in 22 of the 88 studies ([corrections](docs/opendv_corpus.md#errors-that-the-comparison-found)).
+- **It finds errors.** Comparing the studies revealed undeclared scales, wrong units, summary rows and reversed items in 23 of the 88 studies ([corrections](docs/opendv_corpus.md#errors-that-the-comparison-found)).
 - **It gives human reference values.** They show what participants usually answer, how much people differ, and how many participants a new study needs.
 
 [The contribution page](docs/contribution.md) lists every claim with its evidence and limits.

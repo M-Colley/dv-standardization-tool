@@ -15,6 +15,7 @@ participants. It also found undeclared scales that the first audit had missed: r
 the upper half of a scale from 1 to 7, and ratings from 1 to 9 or 1 to 10 were read as starting at 0.
 A comparison of the units named in the column headers with the units of the DVs found three studies with
 milliseconds or meters where the DV is in seconds, or seconds where it is in milliseconds.
+A comparison with the values that whole answers can give found simulator-sickness scores in percent.
 
 This script writes ``mappings/<source_id>_mapping.yaml``: the frozen file, unchanged, plus the
 corrections below, each with its reason. ``build_manifest.py`` points the corpus manifest at these
@@ -174,6 +175,16 @@ CORRECTIONS: dict[str, dict] = {
         "relock": {"NASA_TLX_SCORE": "meta_derived_tlx_weighted_total"},
         "relock_reason": ("the weighted total on 0-1 (mapping notes); the analysis computes the raw TLX_SCORE "
                           "from the converted subscales, as for every other study"),
+    },
+    "vr_spirit_ataxia_2023": {
+        "frozen": "analyses/heldout_2/mappings/vr_spirit_ataxia_2023_mapping.yaml",
+        "scale_conversions": [
+            {"columns": [column], "from": [0, 100], "to": [0, highest],
+             "reason": ("percent of the maximum: every value is a multiple of 100/21, and each subscale sums seven "
+                        f"items from 0 to 3; the SSQ multiplies this sum by {weight}")}
+            for column, weight, highest in (("nausea", 9.54, 200.34), ("oculomotor disturbancies", 7.58, 159.18),
+                                            ("disorientation", 13.92, 292.32))
+        ],
     },
     "vr_classroom_asa_2022": {
         "frozen": "analyses/heldout_2/mappings/vr_classroom_asa_2022_mapping.yaml",

@@ -38,7 +38,7 @@ We tested the relations of the first 39 studies on the later ones. Hypotheses, d
 | [First](heldout_results.md) | 19 | The core NASA-TLX relations were positive but missed the criterion (Holm-corrected p = .052). |
 | [Second](heldout_results_2.md) | 30 | The same relations met the criterion. Of 32 further relations that could be tested, 27 appeared again, and all 32 had the predicted sign. |
 
-The mappings or files of 16 of the 49 studies later turned out to contain errors, such as an undeclared rating scale ([list](opendv_corpus.md#errors-that-the-comparison-found)). Correcting them changes no decision of either test (`analyses/opendv_corpus/heldout_sensitivity.py`).
+The mappings or files of 17 of the 49 studies later turned out to contain errors, such as an undeclared rating scale ([list](opendv_corpus.md#errors-that-the-comparison-found)). Correcting them changes no decision of either test (`analyses/opendv_corpus/heldout_sensitivity.py`).
 
 **Limits:** the relations are correlations. They do not show causes. Most pairs rest on three to eight studies. The Git history is the only timestamp of the two plans, because they were not deposited in an external registry.
 
@@ -46,9 +46,9 @@ The mappings or files of 16 of the 49 studies later turned out to contain errors
 
 For each measure, the corpus shows what participants of earlier studies answered, how much they differed, and how strongly two answers of one person correlate. These values help to plan a new study and to check a data set.
 
-**Evidence:** we compared each human study with the others ([validation](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/human_reference)). 6% of the checks had p < .05, where a correct method expects 5%. A sample planned with the cautious values of the corpus was large enough in 84% of 176 cases.
+**Evidence:** we compared each human study with the others ([validation](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/human_reference)). 6% of the checks had p < .05, where a correct method expects 5%. A sample planned with the cautious values of the corpus was large enough in 84% of 244 cases.
 
-**Limits:** the typical values of the corpus plan a sample no better than a common rule of thumb. Both are large enough in about half of the cases. The cautious values need a sample twice as large as necessary in the median case. 17 of the 62 measures have reference values from five or more studies.
+**Limits:** the typical values of the corpus do not plan a sample clearly better than a common rule of thumb. Both are large enough in about half of the cases. The cautious values need a sample twice as large as necessary in the median case. 17 of the 62 measures have reference values from five or more studies.
 
 ## 5. What does not work
 
@@ -64,7 +64,7 @@ These results are negative, and they set the limits of the tool.
 Language models rename columns, write analysis code and simulate participants. These uses need things that a model does not have by itself.
 
 - **The same names everywhere.** A small model gave 509 columns 389 different names, and only 5% of the links between studies appeared. People and models need one list of measures if their results are to be combined.
-- **Checks that do not trust the mapper.** A wrong mapping looks like a right one. 22 of our 88 studies contained an error that became visible when we compared the studies. `opendv check-data` runs this comparison for mappings by people and by models.
+- **Checks that do not trust the mapper.** A wrong mapping looks like a right one. 23 of our 88 studies contained an error that became visible when we compared the studies. `opendv check-data` runs this comparison for mappings by people and by models. It finds most undeclared scales and reversed items, and it misses most exchanged measures ([detection rates](opendv_corpus.md#how-many-errors-do-the-checks-find)).
 - **Human data to compare with.** Simulated participants are only useful if they answer like people. In our test, the mean workload of a small model looked human. Its answers to different questions agreed far too well, and it read one item in the wrong direction. The comparison with human studies found both.
 - **An interface for agents.** `opendv mcp` gives agents the vocabulary, the checks and the reference values, so an agent does not have to invent them.
 

@@ -1,59 +1,59 @@
 check,measure,value,typical,low,high,studies,p,flag,study
+spread,performance,1.1452,4.6054,3.4148,6.2111,26,0.0,True,budget
 correlation,TLX_SCORE × frustration,0.9887,0.7329,0.591,0.8308,24,0.0,True,budget
-spread,performance,1.1452,4.3613,3.1104,6.1153,24,0.0,True,budget
 correlation,frustration × mental_demand,0.9827,0.4355,-0.0144,0.7388,31,0.0,True,budget
 correlation,frustration × performance,-0.7098,0.294,0.1323,0.4405,25,0.0,True,budget
+retest correlation,frustration,0.9603,0.4021,-0.0866,0.7348,24,0.0001,True,budget
 correlation,TLX_SCORE × performance,-0.6568,0.4817,0.1468,0.7175,24,0.0001,True,budget
 correlation,TLX_SCORE × mental_demand,0.9909,0.8215,0.5517,0.9356,24,0.0002,True,budget
-retest correlation,frustration,0.9603,0.3706,-0.1467,0.7288,19,0.0002,True,budget
-spread,physical_demand,0.6377,4.1516,1.6871,10.2165,27,0.0003,True,budget
-mean,performance,17.8333,7.4601,2.25,12.6702,24,0.0005,True,budget
+spread,physical_demand,0.6377,4.261,1.7778,10.2125,29,0.0002,True,budget
+mean,performance,17.8333,7.6368,2.3818,12.8918,26,0.0005,True,budget
 correlation,effort × performance,-0.7522,0.2289,-0.2025,0.5859,25,0.0006,True,budget
 correlation,mental_demand × temporal_demand,0.9613,0.548,0.0564,0.8257,30,0.0006,True,budget
 correlation,mental_demand × performance,-0.6902,0.1926,-0.2057,0.5362,25,0.0016,True,budget
 correlation,performance × usability,0.8743,-0.0599,-0.3276,0.2167,7,0.0022,True,budget
 correlation,effort × frustration,0.9369,0.4581,-0.149,0.8144,31,0.0036,True,budget
-retest correlation,temporal_demand,0.9116,0.4042,-0.1222,0.7531,18,0.0043,True,budget
+retest correlation,TLX_SCORE,0.9274,0.4856,-0.0333,0.7983,24,0.0038,True,budget
+retest correlation,temporal_demand,0.9116,0.4353,-0.0759,0.7653,23,0.0042,True,budget
 correlation,frustration × temporal_demand,0.9331,0.4689,-0.148,0.8231,30,0.0053,True,budget
 correlation,TLX_SCORE × temporal_demand,0.9645,0.7715,0.4965,0.9057,24,0.0054,True,budget
 correlation,TLX_SCORE × usability,-0.8829,-0.4129,-0.5126,-0.3024,8,0.0055,True,budget
+retest correlation,usability,0.9462,0.3345,-0.3552,0.7883,9,0.0057,True,budget
 correlation,mental_demand × usability,-0.8895,-0.3249,-0.5899,0.0033,8,0.0058,True,budget
 correlation,frustration × usability,-0.9179,-0.5132,-0.6087,-0.403,7,0.0065,True,budget
-retest correlation,TLX_SCORE,0.9274,0.4531,-0.156,0.8126,18,0.0066,True,budget
 correlation,performance × temporal_demand,-0.5507,0.1587,-0.1326,0.4247,24,0.0066,True,budget
-retest correlation,usability,0.9462,0.4127,-0.2567,0.8145,7,0.0109,True,budget
 correlation,effort × usability,-0.8999,-0.3661,-0.7543,0.2118,7,0.0191,True,budget
-retest correlation,mental_demand,0.8413,0.4381,-0.0122,0.7407,24,0.0242,False,budget
+retest correlation,mental_demand,0.8413,0.475,0.0348,0.7609,30,0.0321,False,budget
 correlation,temporal_demand × usability,-0.7842,-0.3605,-0.5953,-0.0688,7,0.0415,False,budget
-mean,usability,53.3333,71.8529,55.8966,87.8091,14,0.0503,False,budget
-retest correlation,performance,0.7459,0.3824,-0.0926,0.7156,17,0.0928,False,budget
+mean,usability,53.3333,71.6687,56.4166,86.9208,15,0.0455,False,budget
+retest correlation,performance,0.7459,0.3755,-0.0468,0.6839,22,0.07,False,budget
 correlation,effort × mental_demand,0.9356,0.7281,0.1051,0.9407,32,0.0993,False,budget
+mean,physical_demand,2.25,6.3418,1.3868,11.2967,29,0.102,False,budget
 correlation,TLX_SCORE × effort,0.9509,0.8267,0.4594,0.9526,24,0.1066,False,budget
-mean,physical_demand,2.25,6.3695,1.2282,11.5109,27,0.1117,False,budget
 correlation,effort × temporal_demand,0.8701,0.5796,-0.0774,0.8856,30,0.1226,False,budget
 correlation,TLX_SCORE × physical_demand,0.4419,0.7509,0.4538,0.8978,23,0.1322,False,budget
 correlation,performance × physical_demand,-0.1591,0.1912,-0.1524,0.4935,23,0.2116,False,budget
-mean,TLX_SCORE,48.3333,39.2829,20.1867,58.3791,27,0.356,False,budget
-mean,effort,11.6042,8.9719,3.1145,14.8292,30,0.3786,False,budget
+spread,TLX_SCORE,12.8787,16.0881,12.3991,20.8747,29,0.2533,False,budget
+mean,TLX_SCORE,48.3333,38.5051,19.1729,57.8373,29,0.3233,False,budget
+mean,effort,11.6042,8.7861,3.0345,14.5377,33,0.3394,False,budget
 correlation,physical_demand × usability,-0.3827,-0.1878,-0.3483,-0.0165,6,0.4009,False,budget
-spread,frustration,6.2301,4.1833,1.6228,10.7837,29,0.4174,False,budget
-spread,usability,21.5647,16.3881,8.4691,31.7116,14,0.4289,False,budget
-spread,TLX_SCORE,12.8787,15.3408,10.415,22.5963,27,0.465,False,budget
-mean,frustration,8.25,6.534,2.4245,10.6435,29,0.4745,False,budget
-retest correlation,effort,0.588,0.4136,-0.1175,0.7608,20,0.4962,False,budget
-mean,mental_demand,10.6042,8.8879,3.6913,14.0845,35,0.5205,False,budget
-retest correlation,physical_demand,0.2829,0.5033,-0.1923,0.8623,19,0.5313,False,budget
-spread,mental_demand,3.4565,4.2882,2.1011,8.7519,35,0.5705,False,budget
+spread,usability,21.5647,17.0226,10.0417,28.8566,15,0.419,False,budget
+retest correlation,physical_demand,0.2829,0.5451,-0.0814,0.8628,25,0.4248,False,budget
+mean,frustration,8.25,6.3534,2.2639,10.4429,32,0.429,False,budget
+spread,frustration,6.2301,4.3474,1.796,10.5237,32,0.4366,False,budget
+retest correlation,effort,0.588,0.4065,-0.0479,0.7215,26,0.4436,False,budget
+mean,mental_demand,10.6042,8.7205,3.6566,13.7845,39,0.4715,False,budget
+spread,mental_demand,3.4565,4.3764,2.2453,8.5301,39,0.5121,False,budget
+spread,temporal_demand,3.2202,4.1244,1.9574,8.6906,31,0.5315,False,budget
 correlation,mental_demand × physical_demand,0.3754,0.5717,-0.1504,0.896,28,0.5726,False,budget
-spread,temporal_demand,3.2202,3.952,1.7483,8.9334,28,0.6309,False,budget
 correlation,physical_demand × temporal_demand,0.3448,0.4939,-0.1353,0.8392,27,0.6493,False,budget
 correlation,effort × physical_demand,0.4232,0.5668,-0.2359,0.9098,28,0.6947,False,budget
-spread,effort,3.8093,4.0209,1.9134,8.4495,30,0.8885,False,budget
-mean,temporal_demand,7.4583,7.1882,1.9748,12.4015,28,0.9185,False,budget
+spread,effort,3.8093,4.2246,2.0929,8.5275,33,0.7787,False,budget
+mean,temporal_demand,7.4583,7.0306,1.9424,12.1189,31,0.869,False,budget
 correlation,frustration × physical_demand,0.4209,0.4276,0.0174,0.7146,27,0.9791,False,budget
+retest correlation,frustration,0.9814,0.4021,-0.0866,0.7348,24,0.0,True,driving
 correlation,TLX_SCORE × frustration,0.9803,0.7329,0.591,0.8308,24,0.0,True,driving
 correlation,frustration × mental_demand,0.9714,0.4355,-0.0144,0.7388,31,0.0,True,driving
-retest correlation,frustration,0.9814,0.3706,-0.1467,0.7288,19,0.0,True,driving
 correlation,frustration × performance,-0.7069,0.294,0.1323,0.4405,25,0.0,True,driving
 correlation,effort × performance,-0.7945,0.2289,-0.2025,0.5859,25,0.0002,True,driving
 correlation,TLX_SCORE × performance,-0.5958,0.4817,0.1468,0.7175,24,0.0003,True,driving
@@ -61,100 +61,100 @@ correlation,mental_demand × usability,-0.9429,-0.3249,-0.5899,0.0033,8,0.0015,T
 correlation,frustration × usability,-0.961,-0.5132,-0.6087,-0.403,7,0.0016,True,driving
 correlation,TLX_SCORE × usability,-0.9203,-0.4129,-0.5126,-0.3024,8,0.0021,True,driving
 correlation,mental_demand × performance,-0.6511,0.1926,-0.2057,0.5362,25,0.003,True,driving
+retest correlation,TLX_SCORE,0.9282,0.4856,-0.0333,0.7983,24,0.0036,True,driving
 correlation,performance × temporal_demand,-0.5934,0.1587,-0.1326,0.4247,24,0.0037,True,driving
-mean,performance,15.4792,7.4601,2.25,12.6702,24,0.0052,True,driving
+spread,physical_demand,1.0624,4.261,1.7778,10.2125,29,0.0038,True,driving
 correlation,performance × usability,0.7952,-0.0599,-0.3276,0.2167,7,0.0054,True,driving
-spread,physical_demand,1.0624,4.1516,1.6871,10.2165,27,0.0056,True,driving
 correlation,effort × frustration,0.9274,0.4581,-0.149,0.8144,31,0.0057,True,driving
-retest correlation,TLX_SCORE,0.9282,0.4531,-0.156,0.8126,18,0.0064,True,driving
+mean,performance,15.4792,7.6368,2.3818,12.8918,26,0.0063,True,driving
 correlation,frustration × temporal_demand,0.9246,0.4689,-0.148,0.8231,30,0.0079,True,driving
 correlation,effort × usability,-0.9413,-0.3661,-0.7543,0.2118,7,0.0079,True,driving
+retest correlation,usability,0.9256,0.3345,-0.3552,0.7883,9,0.0104,True,driving
 correlation,mental_demand × temporal_demand,0.9152,0.548,0.0564,0.8257,30,0.0117,True,driving
 correlation,TLX_SCORE × mental_demand,0.9698,0.8215,0.5517,0.9356,24,0.0123,True,driving
 correlation,temporal_demand × usability,-0.85,-0.3605,-0.5953,-0.0688,7,0.0168,True,driving
-retest correlation,usability,0.9256,0.4127,-0.2567,0.8145,7,0.0181,True,driving
 correlation,TLX_SCORE × temporal_demand,0.9497,0.7715,0.4965,0.9057,24,0.019,True,driving
-mean,usability,49.5833,71.8529,55.8966,87.8091,14,0.0241,False,driving
-retest correlation,mental_demand,0.8345,0.4381,-0.0122,0.7407,24,0.0284,False,driving
-retest correlation,performance,0.8153,0.3824,-0.0926,0.7156,17,0.0317,False,driving
+retest correlation,performance,0.8153,0.3755,-0.0468,0.6839,22,0.0205,True,driving
+mean,usability,49.5833,71.6687,56.4166,86.9208,15,0.021,True,driving
 correlation,TLX_SCORE × physical_demand,0.244,0.7509,0.4538,0.8978,23,0.0337,False,driving
-retest correlation,temporal_demand,0.8242,0.4042,-0.1222,0.7531,18,0.041,False,driving
-retest correlation,effort,0.7398,0.4136,-0.1175,0.7608,20,0.1482,False,driving
-spread,performance,3.2035,4.3613,3.1104,6.1153,24,0.1584,False,driving
-mean,physical_demand,2.9375,6.3695,1.2282,11.5109,27,0.1823,False,driving
+retest correlation,mental_demand,0.8345,0.475,0.0348,0.7609,30,0.0376,False,driving
+retest correlation,temporal_demand,0.8242,0.4353,-0.0759,0.7653,23,0.0474,False,driving
+spread,performance,3.2035,4.6054,3.4148,6.2111,26,0.0788,False,driving
+retest correlation,effort,0.7398,0.4065,-0.0479,0.7215,26,0.1095,False,driving
+mean,physical_demand,2.9375,6.3418,1.3868,11.2967,29,0.171,False,driving
+spread,TLX_SCORE,12.3931,16.0881,12.3991,20.8747,29,0.1824,False,driving
+mean,frustration,9.4375,6.3534,2.2639,10.4429,32,0.214,False,driving
 correlation,effort × temporal_demand,0.8241,0.5796,-0.0774,0.8856,30,0.2389,False,driving
-mean,frustration,9.4375,6.534,2.4245,10.6435,29,0.2424,False,driving
 correlation,mental_demand × physical_demand,0.1391,0.5717,-0.1504,0.896,28,0.2641,False,driving
 correlation,performance × physical_demand,-0.1171,0.1912,-0.1524,0.4935,23,0.2701,False,driving
 correlation,physical_demand × temporal_demand,0.0974,0.4939,-0.1353,0.8392,27,0.2718,False,driving
+mean,TLX_SCORE,48.8194,38.5051,19.1729,57.8373,29,0.2992,False,driving
 correlation,effort × mental_demand,0.8829,0.7281,0.1051,0.9407,32,0.3178,False,driving
-spread,frustration,6.7678,4.1833,1.6228,10.7837,29,0.3291,False,driving
-mean,TLX_SCORE,48.8194,39.2829,20.1867,58.3791,27,0.33,False,driving
-spread,usability,22.8311,16.3881,8.4691,31.7116,14,0.3413,False,driving
-spread,TLX_SCORE,12.3931,15.3408,10.415,22.5963,27,0.3741,False,driving
+spread,usability,22.8311,17.0226,10.0417,28.8566,15,0.3178,False,driving
+retest correlation,physical_demand,0.2063,0.5451,-0.0814,0.8628,25,0.3188,False,driving
+spread,frustration,6.7678,4.3474,1.796,10.5237,32,0.3404,False,driving
+mean,temporal_demand,9.4583,7.0306,1.9424,12.1189,31,0.3602,False,driving
+spread,mental_demand,3.1531,4.3764,2.2453,8.5301,39,0.3634,False,driving
 correlation,frustration × physical_demand,0.1812,0.4276,0.0174,0.7146,27,0.3784,False,driving
+mean,mental_demand,10.9792,8.7205,3.6566,13.7845,39,0.3859,False,driving
 correlation,TLX_SCORE × effort,0.9081,0.8267,0.4594,0.9526,24,0.3994,False,driving
-mean,temporal_demand,9.4583,7.1882,1.9748,12.4015,28,0.4008,False,driving
-retest correlation,physical_demand,0.2063,0.5033,-0.1923,0.8623,19,0.4141,False,driving
-spread,mental_demand,3.1531,4.2882,2.1011,8.7519,35,0.4194,False,driving
-mean,mental_demand,10.9792,8.8879,3.6913,14.0845,35,0.4318,False,driving
 correlation,effort × physical_demand,0.3267,0.5668,-0.2359,0.9098,28,0.534,False,driving
-mean,effort,10.2917,8.9719,3.1145,14.8292,30,0.6567,False,driving
-spread,effort,3.5345,4.0209,1.9134,8.4495,30,0.7402,False,driving
+mean,effort,10.2917,8.7861,3.0345,14.5377,33,0.6072,False,driving
+spread,effort,3.5345,4.2246,2.0929,8.5275,33,0.6313,False,driving
 correlation,physical_demand × usability,-0.1632,-0.1878,-0.3483,-0.0165,6,0.9165,False,driving
-spread,temporal_demand,4.0727,3.952,1.7483,8.9334,28,0.9433,False,driving
+spread,temporal_demand,4.0727,4.1244,1.9574,8.6906,31,0.9743,False,driving
 correlation,frustration × performance,-0.7921,0.294,0.1323,0.4405,25,0.0,True,drone
 correlation,effort × performance,-0.8546,0.2289,-0.2025,0.5859,25,0.0001,True,drone
 correlation,TLX_SCORE × performance,-0.6805,0.4817,0.1468,0.7175,24,0.0001,True,drone
 correlation,TLX_SCORE × frustration,0.9651,0.7329,0.591,0.8308,24,0.0003,True,drone
+spread,performance,2.2055,4.6054,3.4148,6.2111,26,0.0006,True,drone
+spread,mental_demand,1.2669,4.3764,2.2453,8.5301,39,0.0011,True,drone
 correlation,frustration × usability,-0.9622,-0.5132,-0.6087,-0.403,7,0.0015,True,drone
+retest correlation,frustration,0.9199,0.4021,-0.0866,0.7348,24,0.0016,True,drone
 correlation,performance × temporal_demand,-0.6422,0.1587,-0.1326,0.4247,24,0.0018,True,drone
-retest correlation,frustration,0.9199,0.3706,-0.1467,0.7288,19,0.002,True,drone
-mean,performance,16.2083,7.4601,2.25,12.6702,24,0.0023,True,drone
-spread,mental_demand,1.2669,4.2882,2.1011,8.7519,35,0.0024,True,drone
-spread,performance,2.2055,4.3613,3.1104,6.1153,24,0.0027,True,drone
+spread,TLX_SCORE,8.4561,16.0881,12.3991,20.8747,29,0.002,True,drone
+mean,performance,16.2083,7.6368,2.3818,12.8918,26,0.0028,True,drone
 correlation,performance × usability,0.8507,-0.0599,-0.3276,0.2167,7,0.0029,True,drone
 correlation,TLX_SCORE × usability,-0.8989,-0.4129,-0.5126,-0.3024,8,0.0038,True,drone
+spread,effort,1.5423,4.2246,2.0929,8.5275,33,0.0092,True,drone
+retest correlation,usability,0.924,0.3345,-0.3552,0.7883,9,0.0109,True,drone
 correlation,mental_demand × performance,-0.541,0.1926,-0.2057,0.5362,25,0.0118,True,drone
-spread,TLX_SCORE,8.4561,15.3408,10.415,22.5963,27,0.0174,False,drone
-spread,effort,1.5423,4.0209,1.9134,8.4495,30,0.0177,False,drone
-retest correlation,usability,0.924,0.4127,-0.2567,0.8145,7,0.0187,False,drone
-spread,physical_demand,1.3844,4.1516,1.6871,10.2165,27,0.022,False,drone
-mean,usability,49.4271,71.8529,55.8966,87.8091,14,0.0237,False,drone
+spread,physical_demand,1.3844,4.261,1.7778,10.2125,29,0.0163,True,drone
+retest correlation,TLX_SCORE,0.8847,0.4856,-0.0333,0.7983,24,0.019,False,drone
+mean,usability,49.4271,71.6687,56.4166,86.9208,15,0.0206,False,drone
 correlation,temporal_demand × usability,-0.8226,-0.3605,-0.5953,-0.0688,7,0.025,False,drone
-retest correlation,TLX_SCORE,0.8847,0.4531,-0.156,0.8126,18,0.0256,False,drone
 correlation,effort × usability,-0.8778,-0.3661,-0.7543,0.2118,7,0.0276,False,drone
+mean,TLX_SCORE,60.5,38.5051,19.1729,57.8373,29,0.0295,False,drone
 correlation,TLX_SCORE × temporal_demand,0.9422,0.7715,0.4965,0.9057,24,0.0308,False,drone
-mean,TLX_SCORE,60.5,39.2829,20.1867,58.3791,27,0.0334,False,drone
+mean,mental_demand,14.2292,8.7205,3.6566,13.7845,39,0.0345,False,drone
+mean,effort,15.0125,8.7861,3.0345,14.5377,33,0.0355,False,drone
 correlation,frustration × temporal_demand,0.8745,0.4689,-0.148,0.8231,30,0.0385,False,drone
-mean,effort,15.0125,8.9719,3.1145,14.8292,30,0.0445,False,drone
-mean,mental_demand,14.2292,8.8879,3.6913,14.0845,35,0.0451,False,drone
 correlation,effort × frustration,0.8603,0.4581,-0.149,0.8144,31,0.046,False,drone
 correlation,frustration × mental_demand,0.7961,0.4355,-0.0144,0.7388,31,0.0626,False,drone
 correlation,performance × physical_demand,-0.3035,0.1912,-0.1524,0.4935,23,0.0792,False,drone
 correlation,mental_demand × usability,-0.6898,-0.3249,-0.5899,0.0033,8,0.096,False,drone
+mean,temporal_demand,11.2708,7.0306,1.9424,12.1189,31,0.1078,False,drone
 correlation,mental_demand × temporal_demand,0.8261,0.548,0.0564,0.8257,30,0.12,False,drone
-mean,temporal_demand,11.2708,7.1882,1.9748,12.4015,28,0.1288,False,drone
-retest correlation,physical_demand,-0.0252,0.5033,-0.1923,0.8623,19,0.1775,False,drone
-mean,frustration,9.5875,6.534,2.4245,10.6435,29,0.2053,False,drone
-retest correlation,temporal_demand,0.656,0.4042,-0.1222,0.7531,18,0.3,False,drone
+retest correlation,physical_demand,-0.0252,0.5451,-0.0814,0.8628,25,0.1203,False,drone
+mean,frustration,9.5875,6.3534,2.2639,10.4429,32,0.1794,False,drone
+spread,usability,23.0901,17.0226,10.0417,28.8566,15,0.3002,False,drone
 correlation,physical_demand × usability,-0.4268,-0.1878,-0.3483,-0.0165,6,0.3063,False,drone
-spread,usability,23.0901,16.3881,8.4691,31.7116,14,0.3257,False,drone
+retest correlation,temporal_demand,0.656,0.4353,-0.0759,0.7653,23,0.3498,False,drone
 correlation,TLX_SCORE × physical_demand,0.6076,0.7509,0.4538,0.8978,23,0.4077,False,drone
-spread,frustration,6.1738,4.1833,1.6228,10.7837,29,0.4272,False,drone
-retest correlation,performance,0.5546,0.3824,-0.0926,0.7156,17,0.488,False,drone
-retest correlation,mental_demand,0.5976,0.4381,-0.0122,0.7407,24,0.4894,False,drone
+spread,frustration,6.1738,4.3474,1.796,10.5237,32,0.4473,False,drone
+retest correlation,performance,0.5546,0.3755,-0.0468,0.6839,22,0.4476,False,drone
+spread,temporal_demand,3.1419,4.1244,1.9574,8.6906,31,0.4855,False,drone
 correlation,effort × temporal_demand,0.7376,0.5796,-0.0774,0.8856,30,0.5074,False,drone
 correlation,TLX_SCORE × mental_demand,0.8796,0.8215,0.5517,0.9356,24,0.5382,False,drone
-spread,temporal_demand,3.1419,3.952,1.7483,8.9334,28,0.586,False,drone
+retest correlation,mental_demand,0.5976,0.475,0.0348,0.7609,30,0.5866,False,drone
 correlation,effort × physical_demand,0.3798,0.5668,-0.2359,0.9098,28,0.6183,False,drone
 correlation,effort × mental_demand,0.623,0.7281,0.1051,0.9407,32,0.6727,False,drone
 correlation,frustration × physical_demand,0.4931,0.4276,0.0174,0.7146,27,0.7873,False,drone
 correlation,mental_demand × physical_demand,0.6193,0.5717,-0.1504,0.896,28,0.8701,False,drone
-retest correlation,effort,0.4398,0.4136,-0.1175,0.7608,20,0.9255,False,drone
+retest correlation,effort,0.4398,0.4065,-0.0479,0.7215,26,0.8976,False,drone
 correlation,TLX_SCORE × effort,0.8149,0.8267,0.4594,0.9526,24,0.9279,False,drone
 correlation,physical_demand × temporal_demand,0.5035,0.4939,-0.1353,0.8392,27,0.9743,False,drone
-mean,physical_demand,6.2917,6.3695,1.2282,11.5109,27,0.9754,False,drone
+mean,physical_demand,6.2917,6.3418,1.3868,11.2967,29,0.9837,False,drone
 correlation,TLX_SCORE × frustration,0.9784,0.7329,0.591,0.8308,24,0.0,True,text_entry
 correlation,frustration × performance,-0.7086,0.294,0.1323,0.4405,25,0.0,True,text_entry
 correlation,TLX_SCORE × performance,-0.6441,0.4817,0.1468,0.7175,24,0.0002,True,text_entry
@@ -166,148 +166,148 @@ correlation,performance × usability,0.8525,-0.0599,-0.3276,0.2167,7,0.0029,True
 correlation,TLX_SCORE × usability,-0.909,-0.4129,-0.5126,-0.3024,8,0.0029,True,text_entry
 correlation,frustration × usability,-0.9344,-0.5132,-0.6087,-0.403,7,0.0041,True,text_entry
 correlation,mental_demand × usability,-0.8991,-0.3249,-0.5899,0.0033,8,0.0047,True,text_entry
-mean,performance,15.3333,7.4601,2.25,12.6702,24,0.0055,True,text_entry
-mean,usability,45.9375,71.8529,55.8966,87.8091,14,0.009,True,text_entry
+mean,performance,15.3333,7.6368,2.3818,12.8918,26,0.0066,True,text_entry
+mean,usability,45.9375,71.6687,56.4166,86.9208,15,0.0073,True,text_entry
+spread,physical_demand,1.2583,4.261,1.7778,10.2125,29,0.01,True,text_entry
 correlation,effort × usability,-0.9299,-0.3661,-0.7543,0.2118,7,0.0104,True,text_entry
+spread,performance,2.7823,4.6054,3.4148,6.2111,26,0.0112,True,text_entry
 correlation,effort × frustration,0.9065,0.4581,-0.149,0.8144,31,0.0132,True,text_entry
-spread,physical_demand,1.2583,4.1516,1.6871,10.2165,27,0.0139,True,text_entry
 correlation,TLX_SCORE × mental_demand,0.9679,0.8215,0.5517,0.9356,24,0.0151,True,text_entry
 correlation,mental_demand × temporal_demand,0.9061,0.548,0.0564,0.8257,30,0.0166,True,text_entry
 correlation,temporal_demand × usability,-0.8478,-0.3605,-0.5953,-0.0688,7,0.0173,True,text_entry
-retest correlation,frustration,0.8298,0.3706,-0.1467,0.7288,19,0.0267,False,text_entry
+retest correlation,physical_demand,-0.3571,0.5451,-0.0814,0.8628,25,0.0202,True,text_entry
+retest correlation,frustration,0.8298,0.4021,-0.0866,0.7348,24,0.028,False,text_entry
 correlation,frustration × temporal_demand,0.8831,0.4689,-0.148,0.8231,30,0.0311,False,text_entry
-spread,performance,2.7823,4.3613,3.1104,6.1153,24,0.0334,False,text_entry
-retest correlation,physical_demand,-0.3571,0.5033,-0.1923,0.8623,19,0.0377,False,text_entry
 correlation,TLX_SCORE × temporal_demand,0.9265,0.7715,0.4965,0.9057,24,0.0683,False,text_entry
+spread,TLX_SCORE,11.9866,16.0881,12.3991,20.8747,29,0.0974,False,text_entry
+retest correlation,usability,0.7366,0.3345,-0.3552,0.7883,9,0.1506,False,text_entry
 correlation,TLX_SCORE × physical_demand,0.4659,0.7509,0.4538,0.8978,23,0.156,False,text_entry
+mean,physical_demand,2.875,6.3418,1.3868,11.2967,29,0.1631,False,text_entry
 correlation,performance × physical_demand,-0.1977,0.1912,-0.1524,0.4935,23,0.1664,False,text_entry
-mean,physical_demand,2.875,6.3695,1.2282,11.5109,27,0.1744,False,text_entry
-retest correlation,usability,0.7366,0.4127,-0.2567,0.8145,7,0.2021,False,text_entry
+mean,frustration,9.0625,6.3534,2.2639,10.4429,32,0.2559,False,text_entry
 correlation,effort × mental_demand,0.8961,0.7281,0.1051,0.9407,32,0.2574,False,text_entry
-spread,TLX_SCORE,11.9866,15.3408,10.415,22.5963,27,0.2738,False,text_entry
 correlation,effort × temporal_demand,0.8086,0.5796,-0.0774,0.8856,30,0.2838,False,text_entry
-mean,frustration,9.0625,6.534,2.4245,10.6435,29,0.2893,False,text_entry
-retest correlation,mental_demand,0.1824,0.4381,-0.0122,0.7407,24,0.3707,False,text_entry
+retest correlation,mental_demand,0.1824,0.475,0.0348,0.7609,30,0.2998,False,text_entry
+mean,effort,11.4583,8.7861,3.0345,14.5377,33,0.3612,False,text_entry
+retest correlation,effort,0.1451,0.4065,-0.0479,0.7215,26,0.3698,False,text_entry
 correlation,physical_demand × usability,-0.3879,-0.1878,-0.3483,-0.0165,6,0.3887,False,text_entry
-retest correlation,effort,0.1451,0.4136,-0.1175,0.7608,20,0.3956,False,text_entry
-mean,effort,11.4583,8.9719,3.1145,14.8292,30,0.402,False,text_entry
+retest correlation,temporal_demand,0.1771,0.4353,-0.0759,0.7653,23,0.3992,False,text_entry
+mean,TLX_SCORE,46.7708,38.5051,19.1729,57.8373,29,0.3993,False,text_entry
 correlation,TLX_SCORE × effort,0.9072,0.8267,0.4594,0.9526,24,0.4065,False,text_entry
-spread,frustration,6.1896,4.1833,1.6228,10.7837,29,0.4225,False,text_entry
-mean,TLX_SCORE,46.7708,39.2829,20.1867,58.3791,27,0.4383,False,text_entry
+spread,frustration,6.1896,4.3474,1.796,10.5237,32,0.4422,False,text_entry
 correlation,effort × physical_demand,0.2625,0.5668,-0.2359,0.9098,28,0.4447,False,text_entry
-retest correlation,temporal_demand,0.1771,0.4042,-0.1222,0.7531,18,0.4649,False,text_entry
-spread,usability,20.809,16.3881,8.4691,31.7116,14,0.4824,False,text_entry
-mean,mental_demand,10.2083,8.8879,3.6913,14.0845,35,0.6174,False,text_entry
-spread,temporal_demand,3.311,3.952,1.7483,8.9334,28,0.6701,False,text_entry
-spread,mental_demand,3.6681,4.2882,2.1011,8.7519,35,0.6726,False,text_entry
+spread,usability,20.809,17.0226,10.0417,28.8566,15,0.4805,False,text_entry
+mean,mental_demand,10.2083,8.7205,3.6566,13.7845,39,0.5654,False,text_entry
+spread,temporal_demand,3.311,4.1244,1.9574,8.6906,31,0.5672,False,text_entry
+spread,mental_demand,3.6681,4.3764,2.2453,8.5301,39,0.6129,False,text_entry
 correlation,mental_demand × physical_demand,0.4437,0.5717,-0.1504,0.896,28,0.7014,False,text_entry
 correlation,physical_demand × temporal_demand,0.407,0.4939,-0.1353,0.8392,27,0.7845,False,text_entry
-retest correlation,performance,0.4079,0.3824,-0.0926,0.7156,17,0.9242,False,text_entry
-spread,effort,3.887,4.0209,1.9134,8.4495,30,0.9292,False,text_entry
-retest correlation,TLX_SCORE,0.4685,0.4531,-0.156,0.8126,18,0.9584,False,text_entry
+spread,effort,3.887,4.2246,2.0929,8.5275,33,0.8186,False,text_entry
+retest correlation,performance,0.4079,0.3755,-0.0468,0.6839,22,0.8987,False,text_entry
+retest correlation,TLX_SCORE,0.4685,0.4856,-0.0333,0.7983,24,0.9492,False,text_entry
+mean,temporal_demand,7.1875,7.0306,1.9424,12.1189,31,0.9512,False,text_entry
 correlation,frustration × physical_demand,0.428,0.4276,0.0174,0.7146,27,0.9987,False,text_entry
-mean,temporal_demand,7.1875,7.1882,1.9748,12.4015,28,0.9998,False,text_entry
 correlation,frustration × performance,-0.7311,0.294,0.1323,0.4405,25,0.0,True,vr_object
+spread,performance,1.7588,4.6054,3.4148,6.2111,26,0.0,True,vr_object
 correlation,TLX_SCORE × frustration,0.9721,0.7329,0.591,0.8308,24,0.0001,True,vr_object
-spread,performance,1.7588,4.3613,3.1104,6.1153,24,0.0002,True,vr_object
 correlation,TLX_SCORE × performance,-0.6115,0.4817,0.1468,0.7175,24,0.0003,True,vr_object
-retest correlation,frustration,0.9449,0.3706,-0.1467,0.7288,19,0.0006,True,vr_object
-mean,performance,17.1875,7.4601,2.25,12.6702,24,0.0009,True,vr_object
+retest correlation,frustration,0.9449,0.4021,-0.0866,0.7348,24,0.0004,True,vr_object
+mean,performance,17.1875,7.6368,2.3818,12.8918,26,0.0011,True,vr_object
 correlation,mental_demand × temporal_demand,0.9526,0.548,0.0564,0.8257,30,0.0013,True,vr_object
 correlation,frustration × mental_demand,0.9212,0.4355,-0.0144,0.7388,31,0.0014,True,vr_object
+retest correlation,usability,0.9663,0.3345,-0.3552,0.7883,9,0.0026,True,vr_object
 correlation,performance × physical_demand,-0.6262,0.1912,-0.1524,0.4935,23,0.0028,True,vr_object
 correlation,performance × usability,0.8524,-0.0599,-0.3276,0.2167,7,0.0029,True,vr_object
 correlation,TLX_SCORE × temporal_demand,0.9693,0.7715,0.4965,0.9057,24,0.0031,True,vr_object
 correlation,frustration × temporal_demand,0.9401,0.4689,-0.148,0.8231,30,0.0037,True,vr_object
 correlation,effort × performance,-0.6266,0.2289,-0.2025,0.5859,25,0.0041,True,vr_object
 correlation,frustration × usability,-0.9327,-0.5132,-0.6087,-0.403,7,0.0043,True,vr_object
-retest correlation,usability,0.9663,0.4127,-0.2567,0.8145,7,0.0056,True,vr_object
 correlation,TLX_SCORE × usability,-0.8767,-0.4129,-0.5126,-0.3024,8,0.0063,True,vr_object
 correlation,performance × temporal_demand,-0.531,0.1587,-0.1326,0.4247,24,0.0085,True,vr_object
+retest correlation,TLX_SCORE,0.9083,0.4856,-0.0333,0.7983,24,0.0086,True,vr_object
 correlation,mental_demand × performance,-0.55,0.1926,-0.2057,0.5362,25,0.0107,True,vr_object
 correlation,physical_demand × usability,-0.8267,-0.1878,-0.3483,-0.0165,6,0.0121,True,vr_object
-retest correlation,TLX_SCORE,0.9083,0.4531,-0.156,0.8126,18,0.0132,True,vr_object
 correlation,TLX_SCORE × mental_demand,0.9667,0.8215,0.5517,0.9356,24,0.0169,True,vr_object
 correlation,mental_demand × usability,-0.7981,-0.3249,-0.5899,0.0033,8,0.0266,False,vr_object
 correlation,temporal_demand × usability,-0.8157,-0.3605,-0.5953,-0.0688,7,0.0275,False,vr_object
+mean,usability,52.7083,71.6687,56.4166,86.9208,15,0.0448,False,vr_object
 correlation,effort × frustration,0.8608,0.4581,-0.149,0.8144,31,0.0455,False,vr_object
 correlation,frustration × physical_demand,0.799,0.4276,0.0174,0.7146,27,0.0466,False,vr_object
-mean,usability,52.7083,71.8529,55.8966,87.8091,14,0.0494,False,vr_object
 correlation,effort × usability,-0.7989,-0.3661,-0.7543,0.2118,7,0.0762,False,vr_object
-mean,TLX_SCORE,56.2708,39.2829,20.1867,58.3791,27,0.0903,False,vr_object
-retest correlation,mental_demand,0.7375,0.4381,-0.0122,0.7407,24,0.1425,False,vr_object
-mean,effort,13.3458,8.9719,3.1145,14.8292,30,0.1437,False,vr_object
-retest correlation,physical_demand,-0.0616,0.5033,-0.1923,0.8623,19,0.1531,False,vr_object
-retest correlation,effort,0.73,0.4136,-0.1175,0.7608,20,0.1651,False,vr_object
-retest correlation,temporal_demand,0.7147,0.4042,-0.1222,0.7531,18,0.1795,False,vr_object
-retest correlation,performance,0.67,0.3824,-0.0926,0.7156,17,0.2113,False,vr_object
+mean,TLX_SCORE,56.2708,38.5051,19.1729,57.8373,29,0.0806,False,vr_object
+retest correlation,physical_demand,-0.0616,0.5451,-0.0814,0.8628,25,0.1015,False,vr_object
+mean,effort,13.3458,8.7861,3.0345,14.5377,33,0.1221,False,vr_object
+retest correlation,effort,0.73,0.4065,-0.0479,0.7215,26,0.1242,False,vr_object
+retest correlation,performance,0.67,0.3755,-0.0468,0.6839,22,0.1769,False,vr_object
+retest correlation,mental_demand,0.7375,0.475,0.0348,0.7609,30,0.1837,False,vr_object
+retest correlation,temporal_demand,0.7147,0.4353,-0.0759,0.7653,23,0.2116,False,vr_object
 correlation,effort × temporal_demand,0.8208,0.5796,-0.0774,0.8856,30,0.2483,False,vr_object
-spread,usability,23.7361,16.3881,8.4691,31.7116,14,0.2917,False,vr_object
-mean,physical_demand,9.1042,6.3695,1.2282,11.5109,27,0.2935,False,vr_object
-spread,effort,2.7715,4.0209,1.9134,8.4495,30,0.3419,False,vr_object
-mean,mental_demand,11.375,8.8879,3.6913,14.0845,35,0.3499,False,vr_object
+spread,effort,2.7715,4.2246,2.0929,8.5275,33,0.2605,False,vr_object
+spread,usability,23.7361,17.0226,10.0417,28.8566,15,0.2629,False,vr_object
+mean,physical_demand,9.1042,6.3418,1.3868,11.2967,29,0.273,False,vr_object
+mean,mental_demand,11.375,8.7205,3.6566,13.7845,39,0.3083,False,vr_object
+spread,TLX_SCORE,13.2756,16.0881,12.3991,20.8747,29,0.3199,False,vr_object
+spread,mental_demand,3.137,4.3764,2.2453,8.5301,39,0.3529,False,vr_object
 correlation,physical_demand × temporal_demand,0.7232,0.4939,-0.1353,0.8392,27,0.3534,False,vr_object
-spread,mental_demand,3.137,4.2882,2.1011,8.7519,35,0.409,False,vr_object
-spread,frustration,6.2512,4.1833,1.6228,10.7837,29,0.4132,False,vr_object
-mean,frustration,8.3667,6.534,2.4245,10.6435,29,0.4452,False,vr_object
+mean,frustration,8.3667,6.3534,2.2639,10.4429,32,0.4014,False,vr_object
+spread,frustration,6.2512,4.3474,1.796,10.5237,32,0.432,False,vr_object
 correlation,TLX_SCORE × effort,0.898,0.8267,0.4594,0.9526,24,0.4785,False,vr_object
 correlation,mental_demand × physical_demand,0.7483,0.5717,-0.1504,0.896,28,0.4817,False,vr_object
 correlation,effort × mental_demand,0.8471,0.7281,0.1051,0.9407,32,0.4874,False,vr_object
 correlation,TLX_SCORE × physical_demand,0.8324,0.7509,0.4538,0.8978,23,0.4969,False,vr_object
-spread,TLX_SCORE,13.2756,15.3408,10.415,22.5963,27,0.5438,False,vr_object
 correlation,effort × physical_demand,0.7205,0.5668,-0.2359,0.9098,28,0.5859,False,vr_object
-mean,temporal_demand,8.1458,7.1882,1.9748,12.4015,28,0.7188,False,vr_object
-spread,physical_demand,3.7832,4.1516,1.6871,10.2165,27,0.8379,False,vr_object
-spread,temporal_demand,3.6951,3.952,1.7483,8.9334,28,0.8732,False,vr_object
-spread,performance,0.7865,4.3613,3.1104,6.1153,24,0.0,True,website
+mean,temporal_demand,8.1458,7.0306,1.9424,12.1189,31,0.6692,False,vr_object
+spread,temporal_demand,3.6951,4.1244,1.9574,8.6906,31,0.778,False,vr_object
+spread,physical_demand,3.7832,4.261,1.7778,10.2125,29,0.7883,False,vr_object
+spread,performance,0.7865,4.6054,3.4148,6.2111,26,0.0,True,website
 correlation,frustration × performance,-0.8491,0.294,0.1323,0.4405,25,0.0,True,website
 correlation,TLX_SCORE × performance,-0.8774,0.4817,0.1468,0.7175,24,0.0,True,website
-spread,physical_demand,0.3255,4.1516,1.6871,10.2165,27,0.0,True,website
+spread,physical_demand,0.3255,4.261,1.7778,10.2125,29,0.0,True,website
 correlation,performance × temporal_demand,-0.8386,0.1587,-0.1326,0.4247,24,0.0,True,website
 correlation,TLX_SCORE × frustration,0.9769,0.7329,0.591,0.8308,24,0.0,True,website
 correlation,effort × performance,-0.8431,0.2289,-0.2025,0.5859,25,0.0001,True,website
 correlation,mental_demand × performance,-0.8364,0.1926,-0.2057,0.5362,25,0.0001,True,website
-mean,performance,19.1667,7.4601,2.25,12.6702,24,0.0001,True,website
+mean,performance,19.1667,7.6368,2.3818,12.8918,26,0.0001,True,website
 correlation,frustration × mental_demand,0.9222,0.4355,-0.0144,0.7388,31,0.0014,True,website
 correlation,TLX_SCORE × usability,-0.8803,-0.4129,-0.5126,-0.3024,8,0.0058,True,website
 correlation,performance × usability,0.7852,-0.0599,-0.3276,0.2167,7,0.0059,True,website
 correlation,mental_demand × usability,-0.8637,-0.3249,-0.5899,0.0033,8,0.0095,True,website
 correlation,TLX_SCORE × mental_demand,0.9657,0.8215,0.5517,0.9356,24,0.0187,False,website
 correlation,frustration × usability,-0.8699,-0.5132,-0.6087,-0.403,7,0.0192,False,website
-retest correlation,mental_demand,0.8494,0.4381,-0.0122,0.7407,24,0.0199,False,website
+retest correlation,TLX_SCORE,0.8734,0.4856,-0.0333,0.7983,24,0.0261,False,website
+retest correlation,mental_demand,0.8494,0.475,0.0348,0.7609,30,0.0263,False,website
 correlation,effort × usability,-0.8793,-0.3661,-0.7543,0.2118,7,0.0269,False,website
 correlation,frustration × temporal_demand,0.8885,0.4689,-0.148,0.8231,30,0.027,False,website
 correlation,mental_demand × temporal_demand,0.8897,0.548,0.0564,0.8257,30,0.0289,False,website
-retest correlation,frustration,0.8201,0.3706,-0.1467,0.7288,19,0.0321,False,website
-retest correlation,TLX_SCORE,0.8734,0.4531,-0.156,0.8126,18,0.0335,False,website
+retest correlation,frustration,0.8201,0.4021,-0.0866,0.7348,24,0.0341,False,website
 correlation,TLX_SCORE × temporal_demand,0.9389,0.7715,0.4965,0.9057,24,0.0373,False,website
-retest correlation,temporal_demand,0.8243,0.4042,-0.1222,0.7531,18,0.0409,False,website
 correlation,TLX_SCORE × physical_demand,0.2864,0.7509,0.4538,0.8978,23,0.0452,False,website
+retest correlation,temporal_demand,0.8243,0.4353,-0.0759,0.7653,23,0.0472,False,website
 correlation,effort × frustration,0.8417,0.4581,-0.149,0.8144,31,0.0662,False,website
 correlation,temporal_demand × usability,-0.7419,-0.3605,-0.5953,-0.0688,7,0.0682,False,website
+mean,physical_demand,2.0208,6.3418,1.3868,11.2967,29,0.0848,False,website
+mean,usability,56.875,71.6687,56.4166,86.9208,15,0.0866,False,website
 correlation,performance × physical_demand,-0.2829,0.1912,-0.1524,0.4935,23,0.0925,False,website
-mean,usability,56.875,71.8529,55.8966,87.8091,14,0.0933,False,website
-mean,physical_demand,2.0208,6.3695,1.2282,11.5109,27,0.0939,False,website
-retest correlation,physical_demand,0.0171,0.5033,-0.1923,0.8623,19,0.2096,False,website
-retest correlation,performance,0.6633,0.3824,-0.0926,0.7156,17,0.2245,False,website
+retest correlation,physical_demand,0.0171,0.5451,-0.0814,0.8628,25,0.1456,False,website
+spread,TLX_SCORE,12.2983,16.0881,12.3991,20.8747,29,0.1641,False,website
+retest correlation,performance,0.6633,0.3755,-0.0468,0.6839,22,0.1893,False,website
+retest correlation,usability,0.6809,0.3345,-0.3552,0.7883,9,0.2317,False,website
 correlation,mental_demand × physical_demand,0.1791,0.5717,-0.1504,0.896,28,0.3036,False,website
-retest correlation,usability,0.6809,0.4127,-0.2567,0.8145,7,0.3055,False,website
 correlation,effort × physical_demand,0.1708,0.5668,-0.2359,0.9098,28,0.338,False,website
-spread,TLX_SCORE,12.2983,15.3408,10.415,22.5963,27,0.3528,False,website
-mean,TLX_SCORE,46.9271,39.2829,20.1867,58.3791,27,0.4327,False,website
+mean,TLX_SCORE,46.9271,38.5051,19.1729,57.8373,29,0.3944,False,website
+spread,mental_demand,3.2847,4.3764,2.2453,8.5301,39,0.4262,False,website
 correlation,effort × mental_demand,0.8575,0.7281,0.1051,0.9407,32,0.4375,False,website
 correlation,effort × temporal_demand,0.7496,0.5796,-0.0774,0.8856,30,0.4684,False,website
-spread,mental_demand,3.2847,4.2882,2.1011,8.7519,35,0.4837,False,website
-spread,frustration,5.7746,4.1833,1.6228,10.7837,29,0.5083,False,website
 correlation,TLX_SCORE × effort,0.8924,0.8267,0.4594,0.9526,24,0.5233,False,website
 correlation,physical_demand × temporal_demand,0.2785,0.4939,-0.1353,0.8392,27,0.5239,False,website
-spread,usability,19.8937,16.3881,8.4691,31.7116,14,0.5657,False,website
-mean,frustration,7.5417,6.534,2.4245,10.6435,29,0.6644,False,website
-spread,effort,3.4285,4.0209,1.9134,8.4495,30,0.6784,False,website
-mean,mental_demand,9.9583,8.8879,3.6913,14.0845,35,0.6871,False,website
+spread,frustration,5.7746,4.3474,1.796,10.5237,32,0.536,False,website
+spread,effort,3.4285,4.2246,2.0929,8.5275,33,0.5694,False,website
+spread,usability,19.8937,17.0226,10.0417,28.8566,15,0.5804,False,website
+mean,frustration,7.5417,6.3534,2.2639,10.4429,32,0.6087,False,website
+mean,mental_demand,9.9583,8.7205,3.6566,13.7845,39,0.6344,False,website
+mean,temporal_demand,7.9792,7.0306,1.9424,12.1189,31,0.7201,False,website
 correlation,frustration × physical_demand,0.3393,0.4276,0.0174,0.7146,27,0.737,False,website
-mean,temporal_demand,7.9792,7.1882,1.9748,12.4015,28,0.7691,False,website
-mean,effort,9.6458,8.9719,3.1145,14.8292,30,0.8192,False,website
-retest correlation,effort,0.4665,0.4136,-0.1175,0.7608,20,0.8481,False,website
-spread,temporal_demand,4.232,3.952,1.7483,8.9334,28,0.8715,False,website
+mean,effort,9.6458,8.7861,3.0345,14.5377,33,0.7675,False,website
+retest correlation,effort,0.4665,0.4065,-0.0479,0.7215,26,0.8141,False,website
 correlation,physical_demand × usability,-0.1572,-0.1878,-0.3483,-0.0165,6,0.8965,False,website
+spread,temporal_demand,4.232,4.1244,1.9574,8.6906,31,0.9476,False,website

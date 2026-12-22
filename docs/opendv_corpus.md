@@ -64,7 +64,7 @@ The answers of each participant are averaged first, so a study counts with its p
 | NASA-TLX mental demand (0 to 20) | 40 (19) | 8.90 | [8.05, 9.75] | [3.58, 14.22] | 97.9% |
 | NASA-TLX effort (0 to 20) | 34 (13) | 9.00 | [7.97, 10.02] | [3.00, 14.99] | 99.0% |
 | NASA-TLX frustration (0 to 20) | 33 (13) | 6.48 | [5.74, 7.22] | [2.30, 10.65] | 97.7% |
-| NASA-TLX total, raw (0 to 100) | 30 (13) | 39.28 | [35.65, 42.91] | [19.48, 59.08] | 96.7% |
+| NASA-TLX total (0 to 100) | 30 (13) | 39.17 | [35.56, 42.77] | [19.56, 58.78] | 96.6% |
 | SUS usability (0 to 100) | 15 (6) | 71.67 | [67.69, 75.64] | [56.42, 86.91] | 96.8% |
 | Perceived safety, Faas (−3 to 3) | 12 (10) | 1.17 | [0.66, 1.67] | [−0.65, 2.99] | 98.8% |
 | UEQ pragmatic quality (−3 to 3) | 10 (6) | 1.36 | [0.95, 1.76] | [0.02, 2.69] | 98.3% |
@@ -86,7 +86,7 @@ We repeated the pooling with 32 combinations of choices: with and without conver
 | NASA-TLX mental demand (0 to 20) | 40 | 8.90 | 8.86 to 8.90 | 19.84 to 22.14 |
 | NASA-TLX effort (0 to 20) | 34 | 9.00 | 8.98 to 9.00 | 23.79 to 25.03 |
 | NASA-TLX frustration (0 to 20) | 33 | 6.48 | 6.47 to 6.49 | 15.90 to 18.09 |
-| NASA-TLX total, raw (0 to 100) | 30 | 39.28 | 39.14 to 39.28 | 39.14 to 39.28 |
+| NASA-TLX total (0 to 100) | 30 | 39.17 | 39.03 to 39.17 | 39.03 to 39.17 |
 | SUS usability (0 to 100) | 15 | 71.67 | 71.47 to 71.67 | 71.47 to 71.67 |
 | Perceived safety, Faas (−3 to 3) | 12 | 1.17 | 1.17 to 1.19 | 2.95 to 2.96 |
 | UEQ pragmatic quality (−3 to 3) | 10 | 1.36 | 1.35 to 1.37 | 2.15 to 2.18 |
@@ -134,7 +134,7 @@ People who report more workload rate a system as less usable. The correlation is
 <!-- table: effects -->
 | Manipulation | Measure | k | Pooled difference in SD [HKSJ 95% CI] | I² |
 | --- | --- | --- | --- | --- |
-| Higher task demand | NASA-TLX Composite Score | 3 | 0.96 [−0.11, 2.03] | 88% |
+| Higher task demand | NASA-TLX Composite Score | 3 | 0.92 [−0.05, 1.88] | 86% |
 | Higher task demand | Effort | 3 | 0.79 [−0.50, 2.07] | 91% |
 | Higher task demand | Frustration | 3 | 0.64 [−0.01, 1.29] | 68% |
 | Higher task demand | Mental Demand | 3 | 0.71 [−0.37, 1.79] | 92% |
@@ -151,20 +151,43 @@ One interval excludes 0. Pedestrians feel safer if an automated vehicle has a di
 
 ## Errors that the comparison found
 
-Some errors are invisible inside one study and stand out next to the others. We compared every study with the rest of the corpus and with its documentation. 22 of the 88 studies needed a correction, 16 of them in the held-out sets.
+Some errors are invisible inside one study and stand out next to the others. We compared every study with the rest of the corpus and with its documentation. 23 of the 88 studies needed a correction, 17 of them in the held-out sets.
 
 | Problem | Studies | Example |
 |---|---|---|
-| The mapping did not declare a shorter or longer rating scale | 13 | Ratings from 1 to 5 were read as ratings from 1 to 7 |
+| The mapping did not declare the scale of the answers | 14 | Ratings from 1 to 5 were read as ratings from 1 to 7 |
 | The column has another unit than the measure | 3 | Reaction times in milliseconds were read as seconds |
 | The column holds another measure than the mapping says | 7 | `PE` is a NASA-TLX item in two studies, and the schema read it as performance expectancy |
 | The table contains rows that are not participants | 3 | Column means and standard deviations below the last participant |
 | An item runs in the opposite direction | 2 | High values of NASA-TLX performance meant success |
 | A cell is damaged | 1 | A mean heart rate of 0.83 beats per minute |
 
-Some studies have more than one problem. Most problems were gaps in our mappings, and a few lie in the published files. `opendv check-data` now looks for all of these patterns.
+Some studies have more than one problem. Most problems were gaps in our mappings, and a few lie in the published files.
 
 The frozen mappings of the held-out studies stay unchanged as a record. The corpus uses corrected copies, each with the reason ([`mappings`](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/opendv_corpus/mappings)). We repeated both pre-registered tests with the corrected data, and no decision changed ([`heldout_sensitivity.json`](https://github.com/M-Colley/dv-standardization-tool/blob/main/analyses/opendv_corpus/heldout_sensitivity.json)).
+
+### How many errors do the checks find?
+
+`opendv check-data` looks for these patterns. To measure how many errors it finds, a script plants errors in the corrected corpus ([`planted_errors.py`](https://github.com/M-Colley/dv-standardization-tool/blob/main/analyses/opendv_corpus/planted_errors.py)). Each kind of error is planted once in every study and measure where it can occur.
+
+<!-- table: planted_errors -->
+| Planted error | Cases | Studies | Found [95% CI] |
+| --- | --- | --- | --- |
+| Means and standard deviations below the participants | 86 | 86 | 100% [96%, 100%] |
+| A shorter rating scale that the mapping does not declare | 128 | 60 | 95% [91%, 99%] |
+| A questionnaire item in the opposite direction | 59 | 47 | 92% [84%, 98%] |
+| Milliseconds instead of seconds or the reverse, and the header names no unit | 35 | 28 | 74% [57%, 88%] |
+| A shorter rating scale in one file or column of a study | 40 | 21 | 50% [27%, 72%] |
+| The columns of two measures on the same scale exchanged | 73 | 34 | 19% [10%, 29%] |
+<!-- /table -->
+
+- **Errors in a whole column or table are mostly found.** This holds for undeclared scales, reversed items and summary rows.
+- **A shorter scale in one part of a study is found in half of the cases.** It stays hidden if few participants chose its highest value.
+- **Exchanged measures are rarely found.** Two ratings on the same scale have similar values. A person has to compare the mapping with the questionnaire, and this also holds for mappings by a language model.
+
+We set the limits of the checks on this corpus, so they can find fewer errors in other data. Correct data can cause findings, too. The corrected corpus still has 42 findings in 13 studies, and we compared each of them with the documentation of its study ([`data_checks.txt`](https://github.com/M-Colley/dv-standardization-tool/blob/main/analyses/opendv_corpus/data_checks.txt)).
+
+### Which values stay in the low part of their scale?
 
 An audit compares the values of every study and measure with the scale of the measure:
 
@@ -172,18 +195,27 @@ An audit compares the values of every study and measure with the scale of the me
 | Status | Pairs |
 | --- | --- |
 | in the canonical range | 395 |
-| on a common scale outside it, rescaled by the analysis | 157 |
+| on a common scale outside it, rescaled by the analysis | 158 |
 | on no known scale, left out | 3 |
-| in the bottom half of the range or up to the end of a shorter scale, such as 5 of 7: compared with the documentation of the study | 19 |
+| in the bottom half of the range or up to the end of a shorter scale, such as 5 of 7: compared with the documentation of the study | 18 |
 <!-- /table -->
 
-The last group holds low values that are plausible for their study, such as symptoms of simulator sickness.
+The last group has 18 pairs. Seven are symptoms of simulator sickness, which most participants do not have, and one is an item of the SUS. The other ten are NASA-TLX answers of two studies by one group. Their documentation names a scale up to 20, and no answer exceeds 9. We kept the documented scale. Without these two studies, the pooled means of the five subscales rise by 0.2 to 0.4 points.
 
-For a new mapping, declare the scale of every rating and run `opendv check-data`. The [mapping guide](sigchi_mapping_guide.md) describes both.
+### Open questions about three data sets
+
+The documentation of these studies does not explain the following values. We have not asked the authors yet, and the data stay in the corpus as published.
+
+- `physio_hrc_2025`: the answers of one participant in different conditions are no more alike than the answers of different participants (60 measures, median intraclass correlation 0.00). In other studies, repeated answers to the NASA-TLX correlate with about .4 to .5. The participant numbers may not refer to the same person in all conditions.
+- `nl2tap_filter_2026` and `build_pc_mar_2026`: physical demand has the same value for all participants (0 for 85 participants and 1 for 60). The value may be a default of the form.
+
+### For a new mapping
+
+Declare the scale of every rating and run `opendv check-data`. The [mapping guide](sigchi_mapping_guide.md) describes both.
 
 ## Limits
 
 - **Fields.** Driving is over-represented, and 21 of the studies come from SIGCHI venues. The pooled values cover the instruments that are common there.
 - **Selection.** The held-out studies were chosen because their files hold at least two measures of the schema. The corpus therefore says little about how much of HCI the schema covers.
 - **One team.** The same team built the schema and mapped all studies. Claude wrote the mappings of the 49 later studies. Another group might map some columns differently.
-- **Undetected errors.** The checks find a wrong scale only if the values look unusual. The documentation of each study remains the only proof.
+- **Undetected errors.** The checks miss some errors, above all exchanged measures. The documentation of each study remains the only proof.

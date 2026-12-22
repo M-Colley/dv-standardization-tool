@@ -32,16 +32,16 @@ The simulated studies do not pass as human studies. Every one of them receives f
 <!-- table: simulated -->
 | Check | Human studies, share with p < .05 | Simulated studies, share with p < .05 | Checks |
 | --- | --- | --- | --- |
-| Mean | 6% | 27% | 48 |
-| Spread of the answers | 7% | 27% | 48 |
+| Mean | 6% | 29% | 48 |
+| Spread of the answers | 6% | 27% | 48 |
 | Correlation between two answers of a person | 5% | 48% | 48 |
 | Correlation between two measures | 6% | 62% | 168 |
-| **All checks** | 6% | 49% | 312 |
+| **All checks** | 6% | 50% | 312 |
 <!-- /table -->
 
-- **The means of the workload items look human.** For five of the six NASA-TLX subscales, 2 of 30 checks of the mean have p < .05. A comparison of means alone would accept these answers. The SUS scores are lower than in human studies (median 51 against 72).
-- **The answers agree too well with each other.** The median correlation between two measures is .83, against .47 in human studies (absolute values, without the performance item and the total). The two NASA-TLX totals of one simulated person correlate with .90, against .45.
-- **The model reads one item in the wrong direction.** The performance item runs from 0 (perfect) to 100 (failure), and the prompt says so. The model gives high numbers for success. In all six studies, performance therefore correlates with workload and usability in the opposite direction, and its mean is 16.7 of 20 instead of 7.5.
+- **The means of the workload items look human.** For five of the six NASA-TLX subscales, 2 of 30 checks of the mean have p < .05. A comparison of means alone would accept these answers. The SUS scores are lower than in human studies (median 51, against a pooled mean of 72).
+- **The answers agree too well with each other.** The median correlation between two measures is .83, against .50 for the same pairs in human studies (absolute values, without the performance item and the total). The two NASA-TLX totals of one simulated person correlate with .90, against .50.
+- **The model reads one item in the wrong direction.** The performance item runs from 0 (perfect) to 100 (failure), and the prompt says so. The model gives high numbers for success. In all six studies, performance therefore correlates negatively with mental demand, effort and frustration and positively with usability, although high values mean failure. Its mean is 16.7 of 20 instead of 7.5.
 
 Bisbee et al. (2024, [doi](https://doi.org/10.1017/pan.2024.5)) report a similar pattern for survey answers by ChatGPT: the averages are close to those of people, while the spread and the relations between the answers differ.
 

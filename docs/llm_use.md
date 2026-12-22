@@ -24,7 +24,7 @@ We let a small local model (`gemma4:e2b`) name 509 columns from 49 studies in it
 | OpenDV, decision model | 99 | 643 | 532 | 0.49 [0.33, 0.65] |
 <!-- /table -->
 
-The model gave the 509 columns 389 different names, because it does not know the names it chose for other studies. Free names therefore link hardly more columns than the original column names. Merging similar names helps, and most of the merged links are wrong. The schema gives every study the same list of names. The same model finds more links with this list, and the mappers of OpenDV find the most ([experiment](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/free_naming)).
+The model gave the 509 columns 389 different names, because it does not know the names it chose for other studies. Free names therefore link even fewer columns than the original column names. Merging similar names helps, and most of the merged links are wrong. The schema gives every study the same list of names. The same model finds more links with this list, and the mappers of OpenDV find the most ([experiment](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/free_naming)).
 
 A larger model probably writes better names. It still cannot know which name another person's model chose for the same measure, so a shared list stays necessary.
 
@@ -43,7 +43,7 @@ opendv check-mapping my_study_mapping.yaml
 3. It asks a decision model which of them the column contains. The model sees the definitions, the column's values, the neighbouring columns and the file name. "Something else" is one of the options.
 4. It combines the model's probabilities with the similarity of the names and accepts a measure from a probability of .5.
 
-The draft lists every accepted measure with its probability. Undecided columns stay in the file as comments with their likeliest measures. A person has to check the draft, because errors in a mapping are hard to see later.
+The draft lists every accepted measure with its probability. Undecided columns stay in the file as comments with their likeliest measures. A person has to check the draft. `opendv check-data` later finds most wrong scales, but it misses most exchanged measures ([detection rates](opendv_corpus.md#how-many-errors-do-the-checks-find)).
 
 `--model none` uses the names alone and needs no model.
 
@@ -116,11 +116,11 @@ We tested the comparison on human data. Every one of 67 human studies was compar
 <!-- table: reference_checks -->
 | Check | Human studies with p < .05 [95% CI] | Checks | Studies |
 | --- | --- | --- | --- |
-| Mean | 5.9% [2.1%, 10.8%] | 289 | 65 |
-| Spread of the answers | 7.3% [2.9%, 13.2%] | 289 | 65 |
-| Correlation between two answers of a person | 5.1% [1.4%, 10.3%] | 176 | 33 |
+| Mean | 5.7% [1.9%, 10.7%] | 314 | 67 |
+| Spread of the answers | 6.4% [2.5%, 11.4%] | 314 | 67 |
+| Correlation between two answers of a person | 4.9% [1.9%, 8.8%] | 244 | 49 |
 | Correlation between two measures | 5.8% [2.8%, 10.1%] | 636 | 48 |
-| **All checks** | 6.0% [3.6%, 9.1%] | 1,390 | 67 |
+| **All checks** | 5.8% [3.4%, 8.6%] | 1,508 | 67 |
 <!-- /table -->
 
 About 6% of the checks have p < .05, where a correct method expects 5%. Five of the 67 studies receive a flag after the correction. A flag on a human study usually means an unusual sample, or an error in the file ([validation](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/human_reference)).
@@ -130,11 +130,11 @@ A small model fails the same comparison. `gemma4:e2b` answered the NASA-TLX and 
 <!-- table: simulated -->
 | Check | Human studies, share with p < .05 | Simulated studies, share with p < .05 | Checks |
 | --- | --- | --- | --- |
-| Mean | 6% | 27% | 48 |
-| Spread of the answers | 7% | 27% | 48 |
+| Mean | 6% | 29% | 48 |
+| Spread of the answers | 6% | 27% | 48 |
 | Correlation between two answers of a person | 5% | 48% | 48 |
 | Correlation between two measures | 6% | 62% | 168 |
-| **All checks** | 6% | 49% | 312 |
+| **All checks** | 6% | 50% | 312 |
 <!-- /table -->
 
 The means of the workload items look human. The answers to different questions agree far too well with each other, and the model reads the performance item of the NASA-TLX in the wrong direction. A comparison of means alone would have missed both ([experiment](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/simulated_participants)). The experiment covers one model and one prompt.

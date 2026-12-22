@@ -1,0 +1,55 @@
+# CORPUS COPY of analyses/heldout_2/mappings/vr_spirit_ataxia_2023_mapping.yaml (frozen with its pre-registered test; not revised).
+# Written by python -m analyses.opendv_corpus.corrections; the corrections found by the corpus audits
+# of 2026-11-15 and 2026-12-22 are marked 'corpus correction'. Used only by analyses/opendv_corpus/.
+# Corrections: nausea: [0, 100] -> [0, 200.34]; oculomotor disturbancies: [0, 100] -> [0, 159.18]; disorientation: [0, 100] -> [0, 292.32]
+#
+# Second held-out test mapping for vr_spirit_ataxia_2023 (docs/preregistration_heldout_relations_2.md).
+# Paper: "Is Social Training Delivered with a Head-Mounted Display Suitable for Patients with Hereditary
+#   Ataxia?", Brain Sciences 2023, DOI 10.3390/brainsci13071017.
+# Data: Zenodo 10.5281/zenodo.8139260, CC-BY-4.0; the record description lists the sheets.
+# File: Zenodo_Malerbaetal2023.xlsx, one sheet per instrument, one row per patient (10, single session).
+#   The manifest stacks the SUS and SSQ sheets (column `sheet`), so each patient's scores combine by ID.
+#   SUS "Sum" = SUS score (0-100) -> usability; SSQ nausea, oculomotor and disorientation subscale scores
+#   -> ssq_nausea, ssq_oculomotor, ssq_disorientation.
+# Not read: SEQ (Suitability Evaluation Questionnaire), ITC-SOPI (no schema DV), Performance (stored as
+#   "mean (SD)" text), Characteristics. The record mentions PANAS, but the workbook has no PANAS sheet.
+
+ID: meta_participant_id
+sheet: meta_sheet
+Sum: usability
+nausea: ssq_nausea
+oculomotor disturbancies: ssq_oculomotor
+disorientation: ssq_disorientation
+
+# --- corpus correction: recording scales ---
+scale_conversions:
+- columns:
+  - nausea
+  from:
+  - 0
+  - 100
+  to:
+  - 0
+  - 200.34
+  reason: 'percent of the maximum: every value is a multiple of 100/21, and each subscale sums seven items from
+    0 to 3; the SSQ multiplies this sum by 9.54'
+- columns:
+  - oculomotor disturbancies
+  from:
+  - 0
+  - 100
+  to:
+  - 0
+  - 159.18
+  reason: 'percent of the maximum: every value is a multiple of 100/21, and each subscale sums seven items from
+    0 to 3; the SSQ multiplies this sum by 7.58'
+- columns:
+  - disorientation
+  from:
+  - 0
+  - 100
+  to:
+  - 0
+  - 292.32
+  reason: 'percent of the maximum: every value is a multiple of 100/21, and each subscale sums seven items from
+    0 to 3; the SSQ multiplies this sum by 13.92'

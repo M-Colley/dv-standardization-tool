@@ -505,6 +505,7 @@ nl2tap_filter_2026,effort,85,0.0,100.0,0,20.0,rescaled 0.0-100.0 -> 0.0-20.0,res
 nl2tap_filter_2026,frustration,85,0.0,100.0,0,20.0,rescaled 0.0-100.0 -> 0.0-20.0,rescaled
 nl2tap_filter_2026,mental_demand,85,0.0,100.0,0,20.0,rescaled 0.0-100.0 -> 0.0-20.0,rescaled
 nl2tap_filter_2026,performance,85,0.5,100.0,0,20.0,rescaled 0.0-100.0 -> 0.0-20.0,rescaled
+nl2tap_filter_2026,physical_demand,85,0.0,0.0,0,20.0,rescaled 0.0-100.0 -> 0.0-20.0,rescaled
 nl2tap_filter_2026,temporal_demand,85,0.0,100.0,0,20.0,rescaled 0.0-100.0 -> 0.0-20.0,rescaled
 nl2tap_filter_2026,trust_rating,765,1.5,7.0,1,5.0,rescaled 1.0-7.0 -> 1.0-5.0,rescaled
 perceived_risk_merging_2022,trust_rating,429,0.0,10.0,1,5.0,rescaled 0.0-10.0 -> 1.0-5.0,rescaled
@@ -569,7 +570,6 @@ incar_vr_gain_chi24,ssq_disorientation,204,0.0,97.44,0,292.32,,review_narrower_s
 incar_vr_gain_chi24,ssq_nausea,204,0.0,76.32,0,200.34,,review_narrower_scale
 incar_vr_gain_chi24,ssq_total,204,0.0,108.46,0,235.62,,review_narrower_scale
 midair_map_making_2026,SUS6,30,1.0,3.0,1,5.0,,review_narrower_scale
-nl2tap_filter_2026,physical_demand,85,0.0,0.0,0,20.0,,review_narrower_scale
-vr_spirit_ataxia_2023,ssq_disorientation,10,0.0,47.61904761904761,0,292.32,,review_narrower_scale
-vr_spirit_ataxia_2023,ssq_nausea,10,0.0,42.85714285714285,0,200.34,,review_narrower_scale
-vr_spirit_ataxia_2023,ssq_oculomotor,10,0.0,23.809523809523807,0,159.18,,review_narrower_scale
+vr_spirit_ataxia_2023,ssq_disorientation,10,0.0,139.2,0,292.32,,review_narrower_scale
+vr_spirit_ataxia_2023,ssq_nausea,10,0.0,85.85999999999999,0,200.34,,review_narrower_scale
+vr_spirit_ataxia_2023,ssq_oculomotor,10,0.0,37.9,0,159.18,,review_narrower_scale

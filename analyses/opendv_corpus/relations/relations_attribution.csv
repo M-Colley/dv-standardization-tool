@@ -59,7 +59,7 @@ between_person,arousal,valence,cross_construct,0,False,0,False,,4,False,-0.52712
 between_person,mental_demand,task_completion_time,cross_construct,0,False,0,False,,4,False,0.09833858494498902,4,False,0.09833858494498902,curated,
 between_person,mental_demand,ueq_hedonic,cross_construct,0,False,0,False,,4,False,0.10960194470463851,4,False,0.10960194470463851,curated,
 between_person,mental_demand,ueq_pragmatic,cross_construct,0,False,0,False,,4,False,-0.052591528292742946,4,False,-0.052591528292742946,curated,
-between_person,ssq_disorientation,ssq_nausea,shared_items,2,False,2,False,0.7780507053005008,4,False,0.6912665212238669,4,False,0.6912665212238669,names,
+between_person,ssq_disorientation,ssq_nausea,shared_items,2,False,2,False,0.7780507053005008,4,False,0.691266521223867,4,False,0.691266521223867,names,
 between_person,ssq_disorientation,ssq_oculomotor,shared_items,0,False,0,False,,4,False,0.8700127527094301,4,False,0.8700127527094301,curated,
 between_person,ssq_nausea,ssq_oculomotor,shared_items,0,False,0,False,,4,False,0.7345831920000369,4,False,0.7345831920000369,curated,
 between_person,task_completion_time,usability,cross_construct,0,False,0,False,,4,False,0.07916001032996986,4,False,0.07916001032996986,curated,

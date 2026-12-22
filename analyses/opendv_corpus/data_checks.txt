@@ -2,30 +2,30 @@ ar_pedestrian_online_2023
   [text cells] AOA1, AOA2, AOA3, AOA4, AOA5, AOA6, AOA7, AOA8, AOA9, aesthetics_rating, understanding_rating: 9 of 10179 cells are text, e.g. in 'Q40_1' of raw_data.xlsx; they count as missing
 build_3d_mr_2025
   [item direction] Data_NASA_TLX_xlsx: effort ('EF') runs against its key in nasa_tlx_raw (loading -0.30, 60 rows)
-  [short scales] effort, mental_demand, temporal_demand: no answer above 9 on a scale from 0 to 20; declare the scale if the study used a shorter one
-  [unusual values] physical_demand: spread 0.66; 26 other studies predict 2.77 to 7.17
-  [unusual values] frustration: spread 0.90; 28 other studies predict 2.13 to 9.18
-  [unusual values] effort: spread 1.50; 29 other studies predict 2.18 to 7.95
-  [unusual values] mental_demand: spread 1.65; 34 other studies predict 2.33 to 8.34
+  [short scales] effort, frustration, mental_demand, physical_demand, temporal_demand: no answer above 9 on a scale from 0 to 20; declare the scale if the study used a shorter one
+  [unusual values] physical_demand: spread 0.66; 28 other studies predict 2.88 to 7.21
+  [unusual values] frustration: spread 0.90; 31 other studies predict 2.35 to 8.87
+  [unusual values] effort: spread 1.50; 32 other studies predict 2.40 to 7.94
+  [unusual values] mental_demand: spread 1.65; 38 other studies predict 2.49 to 8.10
 build_pc_mar_2026
   [item direction] NASA_MAR_xlsx: frustration ('FL') runs against its key in nasa_tlx_raw (loading -0.54, 60 rows)
-  [short scales] effort: no answer above 5 on a scale from 0 to 20; declare the scale if the study used a shorter one
-  [short scales] mental_demand: no answer above 9 on a scale from 0 to 20; declare the scale if the study used a shorter one
-  [unusual values] mental_demand: spread 1.16; 34 other studies predict 2.57 to 7.72
-  [unusual values] effort: spread 1.09; 29 other studies predict 2.44 to 7.29
-  [unusual values] temporal_demand: spread 0.98; 27 other studies predict 2.30 to 7.54
-  [unusual values] frustration: spread 0.98; 28 other studies predict 2.06 to 9.42
-  [unusual values] effort: mean 2.37; 29 other studies predict 3.89 to 14.53
+  [short scales] effort, frustration, mental_demand, physical_demand, temporal_demand: no answer above 9 on a scale from 0 to 20; declare the scale if the study used a shorter one
+  [unusual values] temporal_demand: spread 0.98; 30 other studies predict 2.60 to 7.20
+  [unusual values] effort: spread 1.09; 32 other studies predict 2.68 to 7.27
+  [unusual values] mental_demand: spread 1.16; 38 other studies predict 2.74 to 7.50
+  [unusual values] frustration: spread 0.98; 31 other studies predict 2.28 to 9.10
+  [unusual values] effort: mean 2.37; 32 other studies predict 3.70 to 14.30
   [unusual values] mental_demand × temporal_demand: correlation -0.05; 29 other studies predict 0.16 to 0.81
   [unusual values] effort × frustration: correlation -0.24; 30 other studies predict -0.05 to 0.80
-  [unusual values] frustration: mean 2.22; 28 other studies predict 2.95 to 10.45
-  [unusual values] physical_demand: spread 0.00; 27 other studies predict 0.66 to 6.55
+  [unusual values] physical_demand: spread 0.00; 30 other studies predict 0.00 to 6.77
 chatgpt_roleplay_2025
   [item direction] Usability_of_ChatGPT_1_20_xlsx: SUS2 ('I found the platform unnecessarily complex') runs against its key in sus (loading 0.91, 20 rows)
   [item direction] Usability_of_ChatGPT_1_20_xlsx: SUS4 ('I think that I would need the support of a technical person to be able to use this platform') runs against its key in sus (loading 0.95, 20 rows)
   [item direction] Usability_of_ChatGPT_1_20_xlsx: SUS6 ('I thought there was too much inconsistency in the platform') runs against its key in sus (loading 0.91, 20 rows)
   [item direction] Usability_of_ChatGPT_1_20_xlsx: SUS8 ('I found the platform very cumbersome to use') runs against its key in sus (loading 0.90, 20 rows)
   [item direction] Usability_of_ChatGPT_1_20_xlsx: SUS10 ('I needed to learn a lot of things before I could get going with this platform') runs against its key in sus (loading 0.87, 20 rows)
+concurrent_speech_2022
+  [questionnaire totals] Investigating_cognitive_workload_in_concurrent_speech_based_information_communication_csv: TLX_SCORE has a mean of 49.62, and the score of its items one of 45.43 (640 rows)
 driving_style_takeover_2024
   [standardized values] takeover_time: mean 0 and SD 1, so the values have no unit: 'A. Hands-on-wheel time (s)*'
   [standardized values] ttc: mean 0 and SD 1, so the values have no unit: 'A. Minimum TTC (s)*'
@@ -33,12 +33,12 @@ ehmi_optimization_chi25
   [item direction] eHMI_bo_participantdata_u_36_QuestionnaireData_36_QuestionnaireResponses_csv: perceived_safety_item_03 ('PerceivedSafety3') runs against its key in perceived_safety_items (loading -0.79, 20 rows)
   [text cells] aesthetics_rating: 3 of 20 cells are text, e.g. in 'Aesthetics' of eHMI-bo-participantdata/u_2/ObservationsPerEvaluation.csv; the measure can be missing from the analysis
 fido2_auth_chi23
-  [unusual values] AOA_SATISFYING: mean 1.42; 8 other studies predict 0.17 to 0.74
-  [unusual values] usability: mean 90.23; 13 other studies predict 61.86 to 79.30
+  [unusual values] usability: mean 90.23; 14 other studies predict 62.38 to 78.56
+  [unusual values] AOA_SATISFYING: mean 1.42; 8 other studies predict 0.17 to 0.75
+  [unusual values] usability: spread 8.56; 14 other studies predict 13.48 to 23.83
+  [unusual values] AOA_USEFULNESS: spread 0.43; 8 other studies predict 0.69 to 1.09
   [unusual values] AOA_USEFULNESS: mean 1.44; 8 other studies predict 0.23 to 0.99
-  [unusual values] usability: spread 8.56; 13 other studies predict 10.76 to 28.07
-human_swarm_pfm_2025
-  [unusual values] AOA_USEFULNESS: retest correlation 0.77; 6 other studies predict 0.12 to 0.31
+  [unusual values] AOA_SATISFYING: spread 0.51; 8 other studies predict 0.67 to 1.35
 longitudinal_usa_germany_ehmi
   [item direction] QuestionnaireResult_Germany_xlsx: tia_k07 ('trustiaunderp_sq002') runs against its key in tia_koerber (loading 0.34, 84 rows)
   [item direction] QuestionnaireResult_USA_xlsx: tia_k07 ('trustiaunderp_sq002') runs against its key in tia_koerber (loading 0.62, 90 rows)
@@ -46,9 +46,11 @@ longitudinal_usa_germany_ehmi
 mr_airplane_layouts_2021
   [unusual values] mental_demand × physical_demand: correlation 0.95; 27 other studies predict -0.07 to 0.85
   [unusual values] effort × physical_demand: correlation 0.95; 27 other studies predict -0.16 to 0.88
+nl2tap_filter_2026
+  [unusual values] physical_demand: spread 0.00; 30 other studies predict 0.00 to 6.77
 physio_hrc_2025
   [item direction] PhysioHRC_1_0_Experiment3_LeggedRobot_Simulation_questionnaires_nasa_tlx_csv: mental_demand ('mental_demand') runs against its key in nasa_tlx_raw (loading -0.37, 25 rows)
   [item direction] PhysioHRC_1_0_Experiment3_LeggedRobot_Simulation_questionnaires_nasa_tlx_csv: temporal_demand ('temporal_demand') runs against its key in nasa_tlx_raw (loading -0.77, 25 rows)
 woz_adaptation_ijhcs24
   [text cells] mental_demand: 1 of 97 cells are text, e.g. in 'TLX 1.1' of NSF2151464_Study2_ResearchData.xlsx; they count as missing
-41 findings in 12 studies
+42 findings in 13 studies
