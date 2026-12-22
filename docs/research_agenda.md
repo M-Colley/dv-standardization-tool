@@ -35,11 +35,14 @@ harmonization decision moves the result.
 
 **Contributions.**
 
-1. A canonical DV schema (160 DVs in thematic clusters, with measurement
-   metadata and item → construct structure) and an open, tested pipeline.
-2. An empirical audit of 11 open automotive-HCI datasets (RQ1).
-3. A leave-alias-out benchmark of LLM DV mapping with a plausibility layer
-   (RQ2), seeded by `opendv/analysis/evaluate_llm_mapping.py`.
+1. A canonical DV schema (206 DVs in thematic clusters, with definitions,
+   measurement metadata and item → construct structure) and an open, tested
+   pipeline.
+2. An empirical audit of 88 studies with open data (RQ1,
+   [results](opendv_corpus.md)).
+3. A leave-alias-out benchmark of DV mapping with language models, and a
+   mapper that can decline (RQ2, `opendv/analysis/evaluate_llm_mapping.py`,
+   `opendv/analysis/decision_benchmark.py`).
 4. A harmonization multiverse showing how much pooled estimates depend on
    analytic choices (RQ3), seeded by `opendv/analysis/multiverse_analysis.py`.
 5. A taxonomy of silent failures with concrete instances from this
@@ -68,7 +71,7 @@ mappings); "E2" holds out schema aliases. Model: `google/gemma-4-E2B-it`
 | Imputation of empty rows | PCA composite median-imputed rows with no shared DV observed | `ehmi_for_all_chi26` counted 924,223 rows (mostly telemetry); PC1 "explained variance" 0.50 → 0.24 on real observations | Rows with no observed shared DV are dropped before imputation |
 | Semantically absurd LLM mappings | Participant **age** → `retention_time`; a survey's **random seed** → `trust_rating`; total survey duration → `sart_total`; participant IDs → Godspeed intelligence | Pooled `retention_time` (k = 3) in the committed results was built partly from participant ages | Plausibility layer (`schemas/llm_plausibility_rules.yaml`): name, data-type and range rules, all rejections logged |
 | Tautological causal edges | Item columns (`perceived_safety_item_0x`) entered the LiNGAM DAG next to their own scale score | DAG edges "item → scale" reported as causal structure | Construct → item hierarchy derived from the schema (`subitem_of`, `<construct>_item_NN`) |
-| Silent no-ops | Bootstrap edge stability and PC skeleton returned nothing whenever DVs only partly overlapped | No stability estimate for the reported DAG | Both now run on the exact matrix the DAG was fit on |
+| Silent no-ops | Bootstrap edge stability and PC skeleton returned nothing whenever DVs only partly overlapped | No stability estimate for the reported DAG | Both ran on the exact matrix the DAG was fit on; the causal step was removed in 4.0 (P6) |
 | Silent data loss | `psych_conflict_handling` stores Likert answers as text labels ("Rather agree") | The study was in the committed 11-study run but contributed **0** numeric DVs | Declarative `value_labels` in mapping YAMLs; all 432 rows of each item recoded, unmatched labels counted |
 | Silent truncation of a scale | LimeSurvey exports negative AOA answers as `neg1`/`neg2`; numeric coercion turned them into missing values | eHMI-for-All and ROADS lost 30% of AOA answers (1,868/6,480 and 749/2,484 cells), all of them negative, so the AOA means were biased upward | `negN` codes recoded to −N in survey-like tables, counted in `-quality.json` |
 | Wrong scale assumption | The derived AOA usefulness/satisfying formula hard-coded the 1–5 midpoint (3) | For studies coding items −2…+2 the composite was shifted and then mis-rescaled | Each study's coding midpoint is used, so 1–5 and −2…+2 give identical scores (regression test) |
@@ -88,7 +91,16 @@ mappings); "E2" holds out schema aliases. Model: `google/gemma-4-E2B-it`
 | LLM mappings checked only where they surfaced | Wrong LLM columns were locked one study at a time, after they showed up in a figure (Curved Dragging, FOV Snap-Turn, Gaze Platformer), so the errors found were the conspicuous ones | Of the 378 LLM-mapped columns the all-mappings analysis still pooled (22 studies; 56 of its 88 DVs had LLM rows), 34 had the right DV: in-situ precision 9.0% [6.5, 12.3] (Wilson), 14.0% [8.2, 22.8] of 86 decisions. The three STS-AD trust columns behind the `llm`-level finding mental demand × STS-AD trust were a driving-style rating, a usability item and a maximum motion-sickness rating; SenseCobot's NASA-TLX performance was 36 EEG band powers | Every pooled LLM column audited against its study's documentation, verdicts committed before the fixes (`analyses/llm_mapping_audit/`, 2026-11-15); right ones curated, wrong ones remapped or locked. Locking part of a table moved the LLM to its other columns (40 new wrong mappings), so the gate in the rerun repeats the inventory after the batch, SenseCobot is left out of the LLM step and eHMI on the car body is fully mapped. No LLM column is pooled now |
 | A shared alias over a study mapping | osf_cwd6h's mapping sends `ArduinoData1` (its perceived-risk VAS) to `perceived_risk` and says it overrides the sensor schema; without `override_standard_aliases` the shared sensor alias won | The study's main DV never reached a pool; once the LLM audit locked its LLM-mapped demographic items it contributed no DV at all | Flag set (2026-11-15): perceived risk pools three studies. `opendv check-mapping` (PR #50) lists study aliases a shared schema captures first; across 88 studies this was the only DV target lost that way |
 | A scale narrower than the DV's | Values inside the canonical range are taken to be on it, so 1–7 SART items under 0–20 subscales, a 5-point SAM under the 9-point, 0–10 and 1–5 risk ratings under a 1–100 VAS and a 0–21 NASA-TLX pass unconverted | Pooled perceived risk 2.88 from a 0–10 and a 1–5 rating; the instrument registry scored Running into Traffic's 0–21 TLX on 0–100 (total 3.89 instead of 18.52) | Declared `scale_conversions`, endpoint to endpoint (2026-11-15), from PR #50's scale screen and each study's documentation (Running into Traffic: the paper's workload means are reproduced on 0–21) |
-| Samples counted as participants | osf_cwd6h's drive logs carry no participant id (it is their folder), so each of their 1,811,262 samples of perceived risk counted as a participant | The fixed-effect safety/trust subgroup pool gave osf_cwd6h 99.8% of its weight; the random-effects pools hardly moved | Participant ids from the log folders (`participant_from_file`, 2026-11-15): 27 participants. Known and still open: the DV pools take a study's variance from its rows (sd²/rows; participant means are a multiverse axis), and the exploratory PCA composite weights rows, so its PC1 (83%) is mostly osf_cwd6h's perceived risk |
+| Samples counted as participants | osf_cwd6h's drive logs carry no participant id (it is their folder), so each of their 1,811,262 samples of perceived risk counted as a participant | The fixed-effect safety/trust subgroup pool gave osf_cwd6h 99.8% of its weight; the random-effects pools hardly moved | Participant ids from the log folders (`participant_from_file`, 2026-11-15): 27 participants. Since 4.0 every pool of means takes a study's variance from its participants (row below), and the PCA composite is gone |
+| Answers counted as participants in the pooled means | Every pool of means used sd²/rows, although most studies ask each participant several times | Studies with many answers per person claimed too much precision, so the confidence intervals of single studies were too narrow and I² too high | Pools use the mean answer of each participant (4.0, `participant_level`); `--unit rows` keeps the old behaviour for comparison |
+| An index that cannot differ between studies | The cross-study composite was a PCA over values that had been z-scored within each study | Every study mean was 0 by construction, so the comparison of studies showed nothing | Removed in 4.0 |
+| Raw scales pooled by a second entry point | The catalog workflow pooled values without rescaling them, unlike `opendv analyze` | NASA-TLX answers on 0–100 and 0–20 entered one mean | Both entry points rescale (4.0) |
+| Warnings that nobody read | The batch had reported 17 reversed items and several mixed scales in the held-out studies | 22 of 88 studies entered the corpus with undeclared scales, wrong units, summary rows or reversed items ([corrections](opendv_corpus.md#errors-that-the-comparison-found)) | `opendv check-data` lists these findings and compares every study with the others (4.0) |
+| One text cell in a numeric column | A single comment or symbol made pandas read the whole column as text | 13 of 631 pairs of study and measure disappeared from the analysis without a message | A column is numeric if 90% of its cells are numbers, and `n_text` counts the others (4.0) |
+| Values without a common unit | One study reports its takeover times as z-scores. Error rates are counts in some studies and shares in others | They entered pooled means | Neither is pooled. `check-data` reports z-scores and wrong units (4.0) |
+| One of several conditions scored | In tables with one column per condition, the scoring read the first condition only | The SUS scores of two studies rested on a part of their answers | All conditions of a person are averaged (4.0) |
+| A model that cannot decline | The generative model had to name one of eight measures for every column | 1,214 of its 1,395 answers in the development studies were wrong | The new mappers can answer "none of these" (4.0) |
+| One constant item | Physical demand is 0 for every participant of NL2TAP | The NASA-TLX was not tested for invariance in any study | The study is left out of this test and named (4.0) |
 | Fixed-effect meta-regression | The slope test ignored residual heterogeneity | p < .05 for 60% of null slopes (τ = 0.5, k = 6); 36 of 50 DVs "significant" | Random-effects meta-regression with the Knapp-Hartung test |
 | Participant ids from the wrong column | Aggregation used the first ID-like column | eHMI for All lost every survey DV at the participant level | Declared participant columns for all studies (23 then, 39 now) |
 | An implausible questionnaire coding | The instrument registry took the first coding that holds every answer; Running into Traffic's NASA-TLX subscales run 0..21, which only 0–100 holds | Its `TLX_SCORE` was 3.89 instead of 18.52, in the development pool | A coding four or more times wider than one the answers miss by a single point is not used; the answers are read on the narrow coding widened by that point, 0–21 (2026-11-15, `tests/test_scale_plausibility.py`). Running into Traffic's mapping now also declares 0–21 → 0–20 (row above); the rule is for studies whose scale nobody declared |
@@ -566,6 +578,10 @@ DV. No true DV column is blocked.
 P1 must confirm it on a held-out split.
 
 ### 2.3 Pooled estimates depend on harmonization choices (RQ3)
+
+This section describes runs over the 39 development studies. Their output files were
+removed in 4.0 and are in commit `58a91dc`. The multiverse of the 88-study corpus is in
+`analyses/opendv_corpus/multiverse/`.
 
 The multiverse crosses five binary choices (32 specifications). Results for
 the 39 development studies (rerun of 2026-11-15 after the LLM-mapping audit,
@@ -1068,6 +1084,19 @@ Paired differences [95% CI], two-sided p (Holm over the 12 tests).
 
 ---
 
+### 2.8 Results of version 4.0
+
+| Question | Result | Where |
+|---|---|---|
+| Do free names of a language model make studies comparable? (RQ1) | No. 509 columns received 389 names, and 5% of the links between studies appeared. The same model with the names of the schema finds 19%, and the mappers of OpenDV find 41% to 44% | [`analyses/free_naming`](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/free_naming) |
+| Can a small local model map columns without harm? (RQ2) | Yes, if it may decline. 86% of the accepted mappings are right, against 26% with a forced choice | [`analyses/decision_mapping`](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/decision_mapping) |
+| Which analysis choice changes a pooled mean? (RQ3) | Only the conversion of the scales. Mental demand is 8.9 of 20 with converted scales and about 20 without | [corpus](opendv_corpus.md#which-analysis-choices-matter) |
+| Which errors stay invisible within one study? (RQ4) | Undeclared scales, wrong units, summary rows and reversed items, in 22 of 88 studies | [corpus](opendv_corpus.md#errors-that-the-comparison-found) |
+| Do human studies help to plan a new one? | The cautious values do. The sample is large enough in 84% of 176 cases, against 57% for a rule of thumb | [`analyses/human_reference`](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/human_reference) |
+| Do simulated participants answer like people? | Those of one small model do not. 49% of 312 checks have p < .05, against 6% for human studies | [`analyses/simulated_participants`](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/simulated_participants) |
+
+---
+
 ## 3. Proposed studies (ranked by value / effort)
 
 ### P1. OpenDV-Bench: a public benchmark for DV harmonization *(high value, low effort)*
@@ -1099,24 +1128,17 @@ reach 97% recall@8 (§2.4). Next steps:
 Hypothesis: recall@10 > 95% and precision > 80% at 80% coverage. Evaluate on
 P1's held-out split.
 
-### P3. Conformal abstention: mappings with a precision guarantee *(high value, medium effort)*
+### P3. Mappings with a precision guarantee *(first version done, high value)*
 
-Treat LLM mapping as selective prediction. Calibrate a confidence score
-(self-consistency over sampled answers, agreement between two models, or the
-answer's token log-probability) on P1's calibration split, then use split
-conformal prediction to choose the abstention threshold so that accepted
-mappings reach a user-chosen precision (e.g. ≥ 90%). The pipeline would
-then accept LLM mappings only with a stated error guarantee, which turns the
-current warning ("LLM rows may be wrong") into a quantified contract.
-Stability under schema edits and candidate orders is a further candidate
-score: accepted mappings that never changed were three to five times as
-often correct as those that did (§2.6). Agreement across three candidate
-orders gives the same signal from three prompts: accepted answers were
-correct 29% of the time when all three orders agreed, 14% when two did
-and 7% when all differed. Abstaining unless they all agree removed about
-ten wrong mappings per correct one lost (§2.7). The score to calibrate
-can therefore be a vote over orders, with the number of orders as a
-cost parameter.
+Version 4.0 contains a mapper that can answer "none of these" and states a probability ([results](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/decision_mapping)). A decision model of 0.83 GB combined with the similarity of the names maps 149 of 934 held-out columns, and 86% of these mappings are right. The generative model with its forced choice maps 537 columns, and 26% are right.
+
+Open questions:
+
+- **A guarantee for one study.** The share of right mappings was 95% in the first held-out set and 77% in the second. Conformal methods assume that new columns resemble the calibration columns. Columns of one study depend on each other, so the calibration has to work on studies.
+- **More columns at the same precision.** The mapper finds 25% of the DV columns alone, and the right DV is among its first three for 69%. The question texts, the codebook and the paper of a study contain the missing information.
+- **Larger decision models.** The benchmark runs with any model that returns probabilities (`MODEL=<tag> bash analyses/decision_mapping/run.sh development`).
+
+Agreement between several prompts is another score for calibration. Accepted answers of the generative model were right in 29% of the cases if three candidate orders agreed, in 14% if two agreed, and in 7% if all differed (§2.7).
 
 ### P4. Psychometrics-in-the-loop instrument recognition *(medium–high value, medium effort)*
 
@@ -1124,7 +1146,7 @@ Many DVs are items of standard instruments (NASA-TLX, SUS, TiA, UEQ-S,
 STS-AD, SART). Detect instruments from *structure* rather than names: the
 number of items, response scale, inter-item correlations (Cronbach's α,
 already computed in `opendv/item_composition.py`) and one-factor fit
-(`semopy` is installed with lingam). Map whole instruments at once,
+(lavaan, as in `measurement_invariance.py`). Map whole instruments at once,
 including reverse-keyed items. This also enables
 **measurement-invariance tests** across studies (configural / metric /
 scalar), which ask whether "trust" means the same thing in five eHMI
@@ -1144,15 +1166,9 @@ data: the share of specifications that support the headline claim. Pair it
 with a simulation study quantifying the bias of linear Likert rescaling
 (5 → 7 points) under realistic response distributions.
 
-### P6. Studies as environments: invariant causal prediction *(medium value, medium effort)*
+### P6. Studies as environments *(medium value, blocked by the data)*
 
-Pooled LiNGAM across heterogeneous studies is hard to defend: within-study
-z-scoring removes level differences but not design differences. Treat
-studies as *environments* and use invariant causal prediction (Peters,
-Bühlmann & Meinshausen, 2016) or invariant risk minimization to keep only
-DV–DV relations that are stable across studies. Report which relations
-survive (e.g. perceived safety → trust), and compare with the bootstrap
-stability that is now computed.
+Version 4.0 removed the LiNGAM graph, because its complete rows came from one study. A causal claim across studies needs relations that stay stable while the design changes (invariant causal prediction; Peters, Bühlmann & Meinshausen, 2016). The method needs several studies that measure the same four or more constructs and manipulate different factors. The corpus has no such set beyond the NASA-TLX subscales. The pooled correlations with their prediction intervals (`analyses/opendv_corpus/relations/`) are what the data support today.
 
 ### P7. Human-in-the-loop curation study *(high HCI value, medium effort)*
 
@@ -1235,14 +1251,14 @@ shows when a question is answered and when more studies are futile.
   With the original two studies, Van der Laan *satisfying* reached scalar
   and *usefulness* metric invariance; adding FIDO2 removed both, and the AR
   survey removes the rest. No shared scale reaches even configural
-  invariance, so none supports pooling means. Whether NASA-TLX would fit
-  without NL2TAP's physical-demand item (or without NL2TAP) is untested;
-  the module fits all studies that share a scale or none. All 39 studies
-  declare their participants in `schemas/study_designs.yaml`; a scale is
-  still fitted without the cluster correction when one of its studies has
-  one observation per participant (FIDO2, PairSonic, NL2TAP, WoZ
-  Adaptation, music tempo, AV Prevalence, eHMI State/Intent), because
-  lavaan refuses singleton clusters.
+  invariance, so none supports pooling means. A scale is fitted without the
+  cluster correction when one of its studies has one observation per
+  participant, because lavaan refuses singleton clusters.
+  The same holds for the 88 studies of version 4.0. Twelve scales were
+  tested, each in 2 to 21 studies, and none reaches configural invariance.
+  The NASA-TLX is now tested as well, in 21 studies without NL2TAP
+  (7,169 answers): robust CFI .905, robust RMSEA .149 against the limit
+  of .08 ([table](https://github.com/M-Colley/dv-standardization-tool/blob/main/analyses/opendv_corpus/analysis/measurement_invariance.csv)).
   Correlations need less than means (metric invariance at most), which is
   why §2.5 pools relations instead.
   The negative *performance* loading of the 2-study run revealed that Running
@@ -1252,9 +1268,6 @@ shows when a question is answered and when more studies are futile.
   items of the same study. It is reverse-scored since 2026-10-26
   (`schemas/running_into_traffic_mapping.yaml`).
   `meta_analysis_summary.csv` now carries a `measurement_invariance` column.
-- **Observation-level n.** Pooled estimates use row-level n, which is
-  anti-conservative for repeated measures. P5 reports the participant-level
-  alternative; the multiverse already includes it.
 - **Model and hardware dependence.** The committed LLM results are for one
   small local model (Gemma-4-E2B), the one the pipeline picks on a 16 GB
   GPU. E4B fails that memory check but runs there with its per-layer
@@ -1284,25 +1297,4 @@ shows when a question is answered and when more studies are futile.
 
 ## 5. Reproduction
 
-```bash
-# Deterministic run (gold labels for the evaluation)
-python -m opendv.run_batch_standardization --manifest sources_manifest_no4tu.yaml \
-  --output-dir data/processed/det_run --cache-dir data/processed/cache --disable-llm-deduction
-
-# LLM mapping benchmark (E1 + E2); --max-per-source 1000 asks about every
-# curated column, which the LLM replay of construct_relations needs
-python -m opendv.analysis.evaluate_llm_mapping --manifest sources_manifest_no4tu.yaml \
-  --batch-dir data/processed/det_run --cache-dir data/processed/cache --max-per-source 1000 \
-  --subset added_2026_11_04=analyses/development_sources/sources.yaml
-
-# Full LLM-assisted run, analysis, multiverse and figures
-python -m opendv.run_batch_standardization --manifest sources_manifest_no4tu.yaml \
-  --output-dir data/processed/catalog_meta_analysis --cache-dir data/processed/cache --snapshot-manifest
-python -m opendv.analysis.multi_study_analysis --input-dir data/processed/catalog_meta_analysis/standardized \
-  --output-dir analyses/output_python_full --exclude-llm-deduced
-python -m opendv.analysis.multiverse_analysis --input-dir data/processed/catalog_meta_analysis/standardized
-python -m opendv.analysis.make_chi_figures
-python -m opendv.analysis.construct_relations --input-dir data/processed/catalog_meta_analysis/standardized \
-  --output-dir analyses/output_relations \
-  --llm-replay-items analyses/output_llm_evaluation/llm_mapping_evaluation_items.csv
-```
+See [Reproducing the results](reproducibility.md).

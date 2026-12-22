@@ -14,8 +14,14 @@ opendv/                  → The Python package (installed with `pip install .`)
                            multiverse, LLM benchmarks, CHI figures
     ui/                  → Streamlit app (`opendv ui`), components and assets
 scripts/, analyses/*.py  → Aliases of the pre-3.1 module paths (source checkouts only)
-analyses/                → Committed analysis outputs (output_*), figures (figures_chi) and
-                           run_latest_multi_study_analysis.sh
+analyses/                → Committed results, each folder with its README and run script
+    opendv_corpus/       → The 88 studies as one corpus: corrections, pooled values, relations
+    heldout/, heldout_2/ → The two pre-registered tests (frozen)
+    decision_mapping/, free_naming/, simulated_participants/
+                         → Experiments with local language models
+    human_reference/     → Validation of the human reference values
+    figures_chi/         → Figures
+    output_*/            → Benchmark of the generative models and relations of the 39 development studies
 data/
     raw/                 → Unprocessed CSVs and the example catalog file
     processed/           → Standardized datasets and batch outputs (gitignored)
@@ -24,7 +30,7 @@ notebooks/               → Prototyping and testing notebooks
 schemas/                 → Canonical schemas, instrument registry, study designs, dataset mappings
                            (installed as opendv.schemas)
 tests/                   → Pytest suite
-troubleshooting/         → Logs, mismatches, kernel and schema issues
+troubleshooting/         → Notes from the 2025 prototype (current help: docs/troubleshooting_index.md)
 sources_manifest_example.yaml → Example batch manifest covering GitHub / OSF / 4TU / ACM
 ```
 

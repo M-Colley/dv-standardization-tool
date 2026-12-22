@@ -22,7 +22,7 @@ opendv analyze --input-dir out/standardized --output-dir results
 |---|---|
 | `dv_presence_matrix.csv`, `dv_overlap_matrix.csv`, `dv_overlap_details.csv`, `dv_frequency.csv` | which study has which measure, and how much two studies share |
 | `harmonized_dv_summary.csv` | one row per study and measure: `n`, `mean` and `sd` of the rows, `n_participants`, `participant_mean` and `participant_sd` of the participants' mean answers, the rescaling applied, and the step that mapped the columns |
-| `meta_analysis_summary.csv` | pooled mean per measure with Wald, Hartung-Knapp-Sidik-Jonkman (HKSJ) and prediction intervals, heterogeneity, and the invariance level reached |
+| `meta_analysis_summary.csv` | pooled mean per measure with Wald, Hartung-Knapp-Sidik-Jonkman (HKSJ) and prediction intervals, heterogeneity, and the invariance level reached. `fixed_scale` is false for times and counts, whose means depend on the task |
 | `contrast_effects.csv`, `contrast_study_effects.csv`, `contrast_meta_analysis.csv` | effects of manipulated conditions, per study and pooled |
 | `measurement_invariance.csv`, `.json` | fit of the invariance models per questionnaire |
 | `study_vs_pool_standardized_deviation.csv`, `subgroup_meta_analysis.csv` | how far each study lies from the grand mean of a measure, and these deviations pooled per cluster of the schema |
@@ -31,6 +31,13 @@ opendv analyze --input-dir out/standardized --output-dir results
 | `llm_columns_set_aside.csv` | columns that a model mapped and that were left out because the study has a curated column of the same measure |
 
 Read the HKSJ interval first. With few studies the Wald interval is too narrow. With two studies the pool uses fixed effects, and its interval says little. The prediction interval shows where the mean of a new study would lie.
+
+## Which columns enter
+
+- **Mapped columns only.** The analysis uses the measures that the batch assigned. It does not read a column by its name.
+- **Numbers on a known scale.** Ratings that leave the range of their measure are rescaled if they fit a common scale of the instrument. A measure on no known scale is not pooled, and `scale_note` gives the reason.
+- **No z-scores in means.** Values with a mean of 0 and a standard deviation of 1 have no unit. They enter correlations and stay out of pooled means.
+- **No mixture of counts and shares.** Error rates come as counts, shares and percentages, so they are not pooled.
 
 ## Participants as units
 
@@ -67,7 +74,7 @@ A factor without `canonical` gives contrasts within the study and needs a `refer
 
 ## Measurement invariance
 
-Pooled means are comparable only if a questionnaire measures the same thing in every study. For each registered questionnaire whose items are present in two or more studies, the analysis fits a one-factor model in R (`lavaan`, robust maximum likelihood, participants as clusters) at three levels: same structure, equal loadings, equal intercepts. The first level needs CFI ≥ .90, RMSEA ≤ .08 and SRMR ≤ .08. A stricter level fails by the rules of Chen (2007). The column `measurement_invariance` in `meta_analysis_summary.csv` gives the highest level that holds.
+Pooled means are comparable only if a questionnaire measures the same thing in every study. For each registered questionnaire scale of three or more items that two or more studies contain, the analysis fits a one-factor model in R (`lavaan`, robust maximum likelihood, participants as clusters) at three levels: same structure, equal loadings, equal intercepts. The first level needs CFI ≥ .90, RMSEA ≤ .08 and SRMR ≤ .08. A stricter level fails by the rules of Chen (2007). A study in which an item never varies is left out, and the column `warning` names it. The column `measurement_invariance` in `meta_analysis_summary.csv` gives the highest level that holds.
 
 ## Further analyses
 

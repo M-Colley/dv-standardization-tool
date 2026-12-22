@@ -1,4 +1,4 @@
-"""Fills the result tables of the documentation from the committed outputs of the corpus.
+"""Fills the result tables of the documentation from the committed outputs of the analyses.
 
 A page marks each table with a pair of comments::
 
@@ -15,6 +15,7 @@ Everything between the comments is replaced, so no number in these tables is typ
 from __future__ import annotations
 
 import argparse
+import json
 import re
 from collections.abc import Callable, Iterable
 from pathlib import Path
@@ -23,7 +24,8 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
-PAGES = ("README.md", "docs/opendv_corpus.md", "docs/contribution.md")
+PAGES = ("README.md", "docs/opendv_corpus.md", "docs/contribution.md", "docs/llm_use.md",
+         "analyses/human_reference/README.md", "analyses/simulated_participants/README.md")
 MINUS = "\N{MINUS SIGN}"
 BLOCK = re.compile(r"(<!-- table: (\w+) -->\n).*?(<!-- /table -->)", re.DOTALL)
 
@@ -34,6 +36,10 @@ def _read(name: str) -> pd.DataFrame:
 
 def number(value: float, digits: int = 2) -> str:
     return f"{value:.{digits}f}".replace("-", MINUS)
+
+
+def percent(value: float, digits: int = 0) -> str:
+    return f"{100 * value:.{digits}f}%"
 
 
 def interval(low: float, high: float, digits: int = 2) -> str:
@@ -90,8 +96,49 @@ AUDIT = {
     "in_range": "in the canonical range",
     "rescaled": "on a common scale outside it, rescaled by the analysis",
     "not_pooled": "on no known scale, left out",
-    "review_narrower_scale": "in the bottom half of the range: review for a narrower recording scale",
+    "review_narrower_scale": "in the bottom half of the range or up to the end of a shorter scale, such as 5 of 7: "
+                             "compared with the documentation of the study",
 }
+VENUES = {
+    "sigchi": "SIGCHI conferences and journals",
+    "acm_other": "Other ACM venues",
+    "ieee": "IEEE venues",
+    "journal_other": "Other journals and conferences",
+    "no_paper": "Data repository without a paper",
+}
+MULTIVERSE = {**POOLED, "understanding_rating": "Understanding rating (1 to 5)"}
+FACTORS = {
+    "task_demand": "Higher task demand",
+    "ehmi_presence": "Display on the outside of the vehicle (eHMI)",
+    "situation_criticality": "More critical situation",
+}
+MAPPERS = {
+    "names": "Word match (default)",
+    "model": "Decision model `tev1:0.8b`",
+    "baseline": "Generative model that must choose (old default)",
+}
+CHECKED = {
+    "mean": "Mean",
+    "spread": "Spread of the answers",
+    "retest correlation": "Correlation between two answers of a person",
+    "correlation": "Correlation between two measures",
+    "all checks": "**All checks**",
+}
+PLANNED = {
+    "Corpus, cautious values": "**Corpus, cautious values**",
+    "Corpus, typical values": "Corpus, typical values",
+    "Rule of thumb (SD a quarter of the scale, r = .5)": "Rule of thumb (SD a quarter of the scale, r = .5)",
+    "One earlier study": "One earlier study",
+}
+
+
+def corpus() -> str:
+    studies = _read("corpus_studies.csv")
+    counts = pd.crosstab(studies["venue_group"], studies["study_set"])
+    sets = ["development", "heldout_1", "heldout_2"]
+    rows = [[label, *counts.loc[key, sets], counts.loc[key].sum()] for key, label in VENUES.items()]
+    return table(["Venue", "Development", "Held-out 1", "Held-out 2", "All"],
+                 [*rows, ["**All**", *counts[sets].sum(), len(studies)]])
 
 
 def names() -> str:
@@ -125,6 +172,36 @@ def pooled_values() -> str:
           interval(r.prediction_interval_low, r.prediction_interval_high), f"{r.heterogeneity_i2_pct:.1f}%"]
          for dv, label in POOLED.items() for r in [ref.loc[dv]]),
     )
+
+
+def multiverse() -> str:
+    specs = _read("multiverse/multiverse_specifications.csv")
+    default = _read("multiverse/multiverse_summary.csv").set_index("dv")
+    ranges = specs.groupby(["dv", "scales"])["estimate"].agg(["min", "max"])
+    return table(
+        ["Measure", "k", "Default analysis", "Range, scales converted", "Range, scales as recorded"],
+        ([label, default.loc[dv, "k_max"], number(default.loc[dv, "estimate_default"]),
+          *(" to ".join(number(v) for v in ranges.loc[(dv, scales)]) for scales in ("harmonized", "raw"))]
+         for dv, label in MULTIVERSE.items()),
+    )
+
+
+def effects() -> str:
+    pooled = _read("analysis/contrast_meta_analysis.csv")
+    labels = _labels()
+    pooled["order"] = pooled["canonical_factor"].map(list(FACTORS).index)
+    return table(
+        ["Manipulation", "Measure", "k", "Pooled difference in SD [HKSJ 95% CI]", "I²"],
+        ([FACTORS[r.canonical_factor], labels[r.dv], r.k_studies,
+          f"{number(r.random_effects_mean)} {interval(r.hksj_ci95_low, r.hksj_ci95_high)}",
+          f"{r.heterogeneity_i2_pct:.0f}%"]
+         for r in pooled.sort_values(["order", "dv"]).itertuples()),
+    )
+
+
+def _labels() -> dict[str, str]:
+    schema = pd.read_csv(REPO / "schemas/export/opendv_dvs.csv").set_index("id")
+    return schema["label"].str.replace(" \N{EM DASH} ", ": ").to_dict()
 
 
 def ladder() -> str:
@@ -166,15 +243,14 @@ def evidence() -> str:
     pool = pool[pool["subset"] == "all"].set_index("strategy")
     steps = _read("relations/harmonization_ladder.csv")
     steps = steps[steps["association"] == "between_person"].set_index("level")
-    percent = "{:.1f}%".format
     return table(
         ["In 88 studies with open data", "Column names", "OpenDV mapping"],
         [
             ["Names or measures behind the same dependent-variable columns",
              f"{pool.loc['normalized_label', 'distinct_measures']:,}", pool.loc["opendv", "distinct_measures"]],
             ["Pairs of studies that share a measure",
-             percent(100 * pool.loc["normalized_label", "share_of_pairs_sharing"]),
-             percent(100 * pool.loc["opendv", "share_of_pairs_sharing"])],
+             percent(pool.loc["normalized_label", "share_of_pairs_sharing"], 1),
+             percent(pool.loc["opendv", "share_of_pairs_sharing"], 1)],
             ["Measures found in 10 or more studies", pool.loc["normalized_label", "measures_in_10plus_studies"],
              pool.loc["opendv", "measures_in_10plus_studies"]],
             ["Correlations of two different constructs that can be pooled over 3 or more studies",
@@ -183,9 +259,71 @@ def evidence() -> str:
     )
 
 
-TABLES: dict[str, Callable[[], str]] = {
-    f.__name__: f for f in (names, poolability, pooled_values, ladder, relations, scale_audit, evidence)
-}
+def mappers() -> str:
+    results = json.loads((HERE / "../decision_mapping/heldout/results.json").read_text(encoding="utf-8"))["mappers"]
+    rows = []
+    for key, label in MAPPERS.items():
+        r = results[key]
+        first = r.get("first_choice_right", r["dv_correct_share"])  # the forced choice maps its first choice
+        rows.append([label, percent(first), r["mapped"], " ".join([
+            percent(r["precision"]), "[" + ", ".join(percent(v) for v in r["precision_interval"]) + "]"]),
+            percent(r["dv_correct_share"]), percent(r["other_mapped_share"])])
+    return table(["Mapper", "First choice right", "Columns mapped, of 934", "of these right [95% CI]",
+                  "Measures mapped correctly", "Other columns mapped by mistake"], rows)
+
+
+def free_names() -> str:
+    results = _read("../free_naming/results.csv")
+    return table(
+        ["Names", "Different names for 509 columns", f"Links found, of {results['shared'].iat[0]:,}", "Wrong links",
+         "F1 [95% CI]"],
+        ([r.names[0].upper() + r.names[1:], r.distinct_names, r.found, f"{r.wrong:,}",
+          f"{number(r.f1)} {interval(r.f1_low, r.f1_high)}"] for r in results.itertuples()),
+    )
+
+
+def _shares(result: str, groups: Iterable[str]) -> Iterable[list[str]]:
+    rows = _read("../human_reference/summary.csv").set_index(["result", "group"]).loc[result]
+    for group in groups:
+        r = rows.loc[group]
+        yield [f"{percent(r.share, 1)} [{percent(r.low, 1)}, {percent(r.high, 1)}]", f"{r.cases:,.0f}",
+               f"{r.studies:.0f}"]
+
+
+def reference_checks() -> str:
+    return table(["Check", "Human studies with p < .05 [95% CI]", "Checks", "Studies"],
+                 ([label, *row] for label, row in zip(CHECKED.values(), _shares("p < .05", CHECKED), strict=True)))
+
+
+def reference_plans() -> str:
+    enough, close = _shares("planned enough", PLANNED), _shares("planned within a factor of 2", PLANNED)
+    return table(["Sample planned from", "Large enough [95% CI]", "Within a factor of 2 [95% CI]"],
+                 ([label, a[0], b[0]] for label, a, b in zip(PLANNED.values(), enough, close, strict=True)))
+
+
+def simulated() -> str:
+    human = _read("../human_reference/summary.csv").set_index(["result", "group"]).loc["p < .05", "share"]
+    checks = _read("../simulated_participants/checks.csv")
+    checks["low_p"] = checks["p"] < 0.05
+    groups = {**{name: part for name, part in checks.groupby("check")}, "all checks": checks}
+    return table(["Check", "Human studies, share with p < .05", "Simulated studies, share with p < .05", "Checks"],
+                 ([label, percent(human[key]), percent(groups[key]["low_p"].mean()), len(groups[key])]
+                  for key, label in CHECKED.items()))
+
+
+def detectable() -> str:
+    found, labels = _read("../human_reference/detectable.csv"), _labels()
+    return table(
+        ["Measure", "Studies", "Median participants", "Detectable difference", "in SD"],
+        ([labels[r.dv], r.studies, r.median_participants,
+          number(r.detectable_difference, 2 if r.detectable_difference < 2 else 1), number(r.detectable_in_sd)]
+         for r in found.itertuples()),
+    )
+
+
+TABLES: dict[str, Callable[[], str]] = {f.__name__: f for f in (
+    corpus, names, poolability, pooled_values, multiverse, ladder, relations, effects, scale_audit, evidence, mappers,
+    free_names, reference_checks, reference_plans, detectable, simulated)}
 
 
 def fill(text: str) -> str:

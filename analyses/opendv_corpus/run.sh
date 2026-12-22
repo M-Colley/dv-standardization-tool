@@ -26,5 +26,6 @@ wait $analysis; wait $relations; wait $multiverse
 "$PYTHON" -m opendv.human_reference build --input-dir "$RUN/standardized" --relations $OUT/relations/relations_by_study.csv
 "$PYTHON" -m opendv.cli check-data "$RUN" > $OUT/data_checks.txt || true  # exit code 1 means findings
 "$PYTHON" -m analyses.opendv_corpus.heldout_sensitivity --batch-dir "$RUN"
+"$PYTHON" -m analyses.human_reference.validate
 "$PYTHON" -m opendv.analysis.make_chi_figures
 "$PYTHON" -m analyses.opendv_corpus.report

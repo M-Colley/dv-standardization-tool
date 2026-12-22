@@ -49,13 +49,15 @@ validation:
 
 nav:
   - Home: index.md
+  - What this project contributes: contribution.md
   - Getting started:
-      - Overview: overview.md
       - Usage workflows: usage_workflows.md
       - Reproducing the results: reproducibility.md
       - Troubleshooting: troubleshooting_index.md
   - Guides:
+      - Batch runner: batch_runner.md
       - Multi-study analysis: multi_study_analysis_guide.md
+      - Working with language models: llm_use.md
       - Cross-study relations: cross_study_insights.md
       - Dataset guidelines: dataset_guidelines.md
       - Mapping a study (CHI and SIGCHI venues): sigchi_mapping_guide.md
@@ -78,7 +80,4 @@ nav:
       - "Design: schema stability of LLM mappings": schema_stability_design.md
       - "Design: E4B against E2B on the LLM benchmark": model_comparison_design.md
       - "Design: schema stability follow-up (padding, order votes)": schema_stability_followup_design.md
-      - Summary: summary.md
-      - Future plans: future_plans.md
   - Changelog: changelog.md
-  - Release notes 2.1: new_features_v2.1.md

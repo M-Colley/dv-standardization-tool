@@ -1,34 +1,37 @@
-# Dataset Upload & Anonymization Guidelines
+# Sharing a dataset that others can pool
 
-## Sourcing Data
+These rules make a study easy to reuse, with or without OpenDV. They come from mapping 88 open HCI studies.
 
-* Prioritize publicly available HCI datasets shared through ACM Digital Library, OSF, or repositories with DOI support.
-* Ensure data contain relevant DV fields with some inconsistencies for transformation testing.
+## Tables
 
-## Publishing data so the pipeline can read it
+- **One row per participant and condition**, or per trial. Name the participant column and one column per factor.
+- **Open formats:** CSV, TSV, Parquet or Excel. The pipeline also reads SPSS, Stata and JSON.
+- **Only participants in the rows.** Put means, counts and question texts in another file. Two of the 88 studies had column means below their participants, and the pipeline first read these rows as people.
+- **Item answers, not only scores.** The analysis then scores every study in the same way.
+- **Numbers in number columns.** Leave a missing answer empty.
 
-Deposits on Zenodo, figshare, 4TU.ResearchData or a Dataverse installation can be added to a manifest directly (`zenodo_record`, `figshare_article`, `fourtu_dataset`, `dataverse_dataset`; see the README). To make a deposit easy to standardize:
-- upload tables as CSV/TSV/XLSX (or zip archives of them) rather than only as PDFs or proprietary formats;
-- keep the raw column names and add a short mapping YAML (`raw column: canonical DV id`, optionally `value_labels` and `scales`) next to the data;
-- state participant and condition columns, so the study can be added to `schemas/study_designs.yaml`.
+## Codebook
 
-## Upload Protocol
+A codebook answers five questions for every measure:
 
-1. Use `data/raw/` for unprocessed datasets
-2. Upload corresponding `schema.yaml` under `schemas/`
-3. Add logs in `logs/` after running the tool
+1. Which questionnaire and which version is it?
+2. What is the wording of each item?
+3. What are the lowest and the highest answer, and what are their labels?
+4. Which items are reversed, and are they already reversed in the file?
+5. How were scores computed?
 
-## Anonymization
+The third and fourth question matter most. Undeclared answer scales and undocumented directions caused most of the errors that the corpus audits found ([corpus](opendv_corpus.md)). The direction of the NASA-TLX performance item was undocumented in several studies.
 
-* No personally identifiable information (PII) must be present in uploaded data
-* Fields like `participant_id`, `email`, or `free_text_response` should be:
+## Mapping
 
-  * Removed
-  * Pseudonymized
-  * Or flagged in schema via `sensitive: true`
+Add a mapping file next to the data. It lists `raw column: measure` pairs and declares reversed items, recorded scales and missing-value codes ([mapping guide](sigchi_mapping_guide.md)). `opendv suggest <table> --yaml` drafts it, and `opendv check-mapping` checks it.
 
-## Sample Workflow
+Then add the participant and condition columns of the study to `schemas/study_designs.yaml`. The analysis needs them to count participants and to compare conditions.
 
-```
-raw_dataset.csv → anonymize → schema.yaml → convert → standardized_output.csv
-```
+## Repository
+
+Deposit the data on Zenodo, figshare, 4TU.ResearchData, OSF or a Dataverse, with a DOI and an open license. A manifest can read all of these directly ([batch runner](batch_runner.md#source-types)).
+
+## Privacy
+
+OpenDV does not anonymize data. Before you deposit a table, remove names, e-mail addresses, IP addresses, survey access codes, exact dates of birth and free-text answers that can identify a person. Replace participant identifiers with numbers. Survey exports from Qualtrics and LimeSurvey contain IP addresses and locations by default.

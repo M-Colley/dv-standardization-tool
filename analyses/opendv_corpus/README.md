@@ -1,21 +1,25 @@
 # OpenDV corpus: 88 studies with open data
 
-Every study the repository maps, analysed as one corpus with curated mappings only (no LLM). The write-up of the results is [docs/opendv_corpus.md](../../docs/opendv_corpus.md).
+This folder analyses every study that the repository maps as one corpus. Only curated mappings are used, and no language model takes part. The results are described in [docs/opendv_corpus.md](../../docs/opendv_corpus.md).
 
-| File | What it is |
+| File | Content |
 |---|---|
-| `build_manifest.py` → `sources_manifest.yaml` | batch manifest of the 39 development and 49 held-out studies (each entry unchanged, plus `study_set`) |
-| `corrections.py` → `mappings/` | corrected copies of six held-out mappings whose NASA-TLX scales were not declared (the frozen files are not changed; see `docs/opendv_corpus.md` §5) |
-| `studies.py` → `corpus_studies.csv` | one row per study: set, venue, year, DOI, venue group (SIGCHI, other ACM, IEEE, other, no paper) |
-| `analysis/` | `opendv analyze` on the corpus run |
-| `relations/` | `construct_relations` on the corpus run, at the levels raw names, shared schema, curated mappings |
-| `value.py` → `value/` | what the mapping adds: names per DV, measures and study pairs shared under raw names vs the mapping, ambiguous raw names, schema growth from the git history, pooled values with k ≥ 5, and a scale audit of every study × DV |
+| `build_manifest.py` → `sources_manifest.yaml` | batch manifest of the 39 development and 49 held-out studies |
+| `corrections.py` → `mappings/` | corrected copies of held-out mappings, each with the reason for the correction. The frozen files stay unchanged. |
+| `studies.py` → `corpus_studies.csv` | one row per study: set, venue, year, DOI and venue group |
+| `analysis/` | tables of `opendv analyze` (leave out `--no-plots` for the plots of every measure) |
+| `relations/` | output of `construct_relations` for raw names, the shared schema and curated mappings |
+| `multiverse/` | the pooled means under every combination of the analysis choices |
+| `value.py` → `value/` | what the mapping adds: names per measure, shared measures, ambiguous names, growth of the schema, pooled values and a scale audit |
+| `data_checks.txt` | the findings of `opendv check-data` for the corrected data. Each one was compared with the documentation of its study |
+| `heldout_sensitivity.py` → `heldout_sensitivity.json` | the two pre-registered tests with the corrected data |
+| `report.py` | writes the tables of the documentation from these files |
 
-The held-out folders (`analyses/heldout/`, `analyses/heldout_2/`) are pre-registered records; this folder only reads their manifests and mappings.
+The folders `analyses/heldout/` and `analyses/heldout_2/` are pre-registered records. This folder only reads their manifests and mappings.
 
 ## Reproduce
 
-Data: the development studies as in `docs/reproducibility.md`; the held-out studies with
+[docs/reproducibility.md](../../docs/reproducibility.md) describes the data of the development studies. The held-out studies are downloaded with:
 
 ```bash
 python -m opendv.analysis.confirmatory fetch --sources analyses/heldout/sources.yaml --data-dir data/raw/heldout
@@ -25,15 +29,9 @@ python -m opendv.analysis.confirmatory fetch --sources analyses/heldout_2/source
 Then:
 
 ```bash
-export HF_HUB_OFFLINE=1 MPLBACKEND=Agg
-python -m analyses.opendv_corpus.corrections
-python -m analyses.opendv_corpus.build_manifest
-python -m analyses.opendv_corpus.studies
-opendv batch --manifest analyses/opendv_corpus/sources_manifest.yaml --output-dir data/processed/corpus88c \
-  --disable-llm-deduction --workers 3 --cache-dir data/processed/cache --no-fair-export
-opendv analyze --input-dir data/processed/corpus88c/standardized --output-dir analyses/opendv_corpus/analysis --exclude-llm-deduced
-python -m opendv.analysis.construct_relations --input-dir data/processed/corpus88c/standardized --output-dir analyses/opendv_corpus/relations
-python -m analyses.opendv_corpus.value --batch-dir data/processed/corpus88c
+bash analyses/opendv_corpus/run.sh
 ```
 
-`value.py` reads the git history of `schemas/standard_dv_mapping.yaml` and of the mapping files, so it needs a git checkout.
+The script runs every step in order. It takes about ten minutes on a desktop computer once the data sets are downloaded, and each batch worker needs about 4 GB of memory.
+
+`value.py` reads the Git history of the schema and of the mapping files, so it needs a Git checkout.

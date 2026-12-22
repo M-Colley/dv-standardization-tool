@@ -1,6 +1,6 @@
 # Python API
 
-`import opendv` gives the functions below; they are stable across 3.x. Every other module is internal. The command line covers the same ground: `opendv standardize | batch | analyze | validate | review | ui | plugins` (`opendv <command> --help`).
+`import opendv` gives the functions below; they are stable across 4.x. Every other module is internal. `opendv --help` lists the commands, which cover the same ground.
 
 ```python
 import opendv
