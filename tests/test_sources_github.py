@@ -9,6 +9,7 @@ batch-discovery tests.
 from __future__ import annotations
 
 import unittest
+from dataclasses import FrozenInstanceError
 from pathlib import Path
 
 from scripts.sources.github import GITHUB_HOSTS, GitHubLocation, _parse_github_location
@@ -22,7 +23,7 @@ class GitHubLocationDataclassTests(unittest.TestCase):
 
     def test_dataclass_is_frozen(self):
         loc = GitHubLocation(clone_url="https://github.com/x/y.git")
-        with self.assertRaises(Exception):
+        with self.assertRaises(FrozenInstanceError):
             loc.clone_url = "evil"  # type: ignore[misc]
 
 

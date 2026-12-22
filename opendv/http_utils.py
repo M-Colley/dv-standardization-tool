@@ -263,7 +263,8 @@ def _is_supported_download_response(final_url: str, headers: Any) -> bool:
     disposition_name = _extract_content_disposition_filename(disposition)
     if disposition_name:
         suffixes.add(Path(disposition_name).suffix.lower())
-    if any(suffix in DATA_FILE_SUFFIXES or suffix in ARCHIVE_SUFFIXES or suffix in MAPPING_SUFFIXES for suffix in suffixes):
+    known = {*DATA_FILE_SUFFIXES, *ARCHIVE_SUFFIXES, *MAPPING_SUFFIXES}
+    if any(suffix in known for suffix in suffixes):
         return True
 
     content_type = (
@@ -564,7 +565,8 @@ def _build_web_dataset_access_error(
     ):
         return SourceAccessError(
             "not_available",
-            f"Dataset is not available at {resolved_url}. The page indicates it is closed or does not expose downloadable data.",
+            f"Dataset is not available at {resolved_url}. "
+            "The page indicates it is closed or does not expose downloadable data.",
         )
 
     if host.endswith("data.4tu.nl"):

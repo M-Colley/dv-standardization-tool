@@ -1,0 +1,3 @@
+source_id,dataset_id,alias,reason
+build_3d_mr_2025,Data_NASA-TLX.xlsx,PE,The curated label is wrong: the column holds the NASA-TLX performance item (the schema alias PE meant performance expectancy)
+build_pc_mar_2026,NASA_MAR.xlsx,PE,The curated label is wrong: the column holds the NASA-TLX performance item (the schema alias PE meant performance expectancy)

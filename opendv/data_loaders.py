@@ -354,10 +354,10 @@ def _load_parquet(path: Path) -> pd.DataFrame:
     except ImportError:
         try:
             return pd.read_parquet(path, engine="fastparquet")
-        except ImportError:
+        except ImportError as exc:
             raise ImportError(
                 "Reading Parquet requires pyarrow or fastparquet: pip install pyarrow"
-            )
+            ) from exc
 
 
 @_register_format(".sav", ".zsav")
@@ -380,10 +380,10 @@ def _load_feather(path: Path) -> pd.DataFrame:
     """Load a Feather/Arrow file via pyarrow."""
     try:
         return pd.read_feather(path)
-    except ImportError:
+    except ImportError as exc:
         raise ImportError(
             "Reading Feather/Arrow requires pyarrow: pip install pyarrow"
-        )
+        ) from exc
 
 
 @_register_format(".json")
@@ -864,7 +864,7 @@ def _rename_columns(df: pd.DataFrame, rename: Any, file_name: str) -> pd.DataFra
     clashes = sorted({name for name in renamed if renamed.count(name) > 1} & set(mapping.values()))
     if clashes:
         raise ValueError(f"rename would give '{file_name}' duplicate columns {clashes}")
-    return df.set_axis([mapping.get(name, col) for name, col in zip(present, df.columns)], axis=1)
+    return df.set_axis([mapping.get(name, col) for name, col in zip(present, df.columns, strict=False)], axis=1)
 
 
 def _load_with_registry(path: Path) -> pd.DataFrame:

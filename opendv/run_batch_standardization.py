@@ -42,7 +42,7 @@ logger = logging.getLogger(__name__)
 # Optional Pydantic v2 manifest validation
 # ---------------------------------------------------------------------------
 try:
-    from pydantic import BaseModel, StrictBool, field_validator, model_validator
+    from pydantic import BaseModel, StrictBool, field_validator
     _PYDANTIC_AVAILABLE = True
 except ImportError:
     _PYDANTIC_AVAILABLE = False
@@ -124,18 +124,16 @@ def _validate_manifest(raw: dict) -> list[str]:
             len(raw.get("sources", [])),
         )
     except Exception as exc:  # noqa: BLE001
-        for err in getattr(exc, "errors", lambda: [{"msg": str(exc)}])():
-            loc = " -> ".join(str(l) for l in err.get("loc", []))
+        details = exc.errors() if hasattr(exc, "errors") else [{"msg": str(exc)}]
+        for err in details:
+            loc = " -> ".join(str(part) for part in err.get("loc", []))
             errors.append(f"Manifest error at [{loc}]: {err['msg']}")
     return errors
 
 
 # DATASET_TYPE_* are re-exported for callers that import them from here;
 # dataset-type behaviour itself is driven by schemas/dataset_type_profiles.yaml.
-# archive_utils owns the suffix sets and the recursive zip extraction helpers.
-# We re-export them so existing test imports
-# (e.g. ``from opendv.run_batch_standardization import _extract_zip_files_recursive``)
-# continue to work after the Wave C extraction.
+# Tests and callers import helpers of these modules from here.
 from opendv.archive_utils import (
     ARCHIVE_SUFFIXES,
     DATA_FILE_SUFFIXES,
@@ -175,13 +173,17 @@ from opendv.convert_dv import (
     strip_duplicate_suffix,
 )
 from opendv.data_loaders import PICKLE_SUFFIXES, table_options_for
+from opendv.decision_mapping import (
+    DEFAULT_MODEL,
+    NONE_OPTION,
+    ColumnEvidence,
+    Decision,
+    DecisionMapper,
+    column_evidence,
+    require_model,
+)
 from opendv.fair_export import frictionless_type
 from opendv.header_matching import HeaderMatch, match_headers
-
-# http_utils owns the URL retry/backoff client, the landing-page parser, and
-# the Cloudflare/login challenge detector. Re-exported here so existing
-# tests (e.g. ``from opendv.run_batch_standardization import _read_url_response``)
-# continue to import them from the same location.
 from opendv.http_utils import (
     HTTP_USER_AGENT,
     NETWORK_TIMEOUTS,
@@ -201,11 +203,6 @@ from opendv.item_composition import (
     is_item_suffixed,
     strip_item_suffix,
 )
-
-# llm_coordinator owns the alias-scoring, candidate-shortlisting, and
-# LLM-deduction aggregation helpers. Re-exported here so existing tests
-# (e.g. ``from opendv.run_batch_standardization import _augment_mapping_with_llm_deductions``)
-# keep working after the Wave C extraction.
 from opendv.llm_coordinator import (
     _augment_mapping_with_llm_deductions,
     _build_llm_deduction_log_lines,
@@ -226,10 +223,6 @@ from opendv.llm_utils import (
     context_fingerprint,
     generation_errors,
 )
-
-# scripts.sources owns the per-source-type loaders (currently github URL
-# parsing + OSF JSON-API traversal). Re-exported here so existing imports
-# continue to work.
 from opendv.sources import repositories
 from opendv.sources.github import _parse_github_location
 from opendv.sources.osf import (
@@ -245,6 +238,7 @@ from opendv.value_labels import (
     apply_scale_conversions,
     apply_unit_conversions,
     apply_value_labels,
+    find_summary_rows,
     recode_negative_answer_codes,
     recode_survey_answer_codes,
 )
@@ -332,6 +326,9 @@ NEVER_MAP_NORMALIZED_COLUMNS = {
     "locationlatitude",
     "locationlongitude",
 }
+
+#: Values of ``--llm-backend``.
+LLM_BACKENDS = ("decision", "names", "generative")
 
 # Technical/admin columns that should never be inferred by the LLM unless an
 # explicit schema mapping exists. This keeps metadata streams out of the DV path.
@@ -479,7 +476,7 @@ def _materialize_web_dataset_source(location: str, target: Path) -> str:
             error_title = parser.title
             host = urlparse(location).netloc.lower()
             if _looks_like_challenge_response(host, error_title, error_html):
-                raise _build_web_dataset_access_error(location, location, error_html, error_title)
+                raise _build_web_dataset_access_error(location, location, error_html, error_title) from exc
         raise
 
     if _is_supported_download_response(final_url, headers):
@@ -515,7 +512,7 @@ def _coerce_manifest_text_list(value: Any) -> list[str]:
     return []
 
 
-def _on_rmtree_error(func: Any, path: str, exc_info: tuple[type[BaseException], BaseException, Any]) -> None:
+def _on_rmtree_error(func: Any, path: str, exc: BaseException) -> None:
     """Best-effort handler for Windows read-only files during recursive delete."""
     try:
         os.chmod(path, stat.S_IWRITE)
@@ -525,15 +522,14 @@ def _on_rmtree_error(func: Any, path: str, exc_info: tuple[type[BaseException], 
             "rmtree retry failed for %s after chmod: %s; re-raising original error.",
             path, chmod_exc,
         )
-        _, exc, _ = exc_info
-        raise exc
+        raise exc from None
 
 
 def _safe_rmtree(path: Path, max_attempts: int = 4) -> None:
     """Recursively delete a directory with Windows-friendly retry behavior."""
     for attempt in range(max_attempts):
         try:
-            shutil.rmtree(path, onerror=_on_rmtree_error)
+            shutil.rmtree(path, onexc=_on_rmtree_error)
             return
         except FileNotFoundError:
             return
@@ -696,7 +692,7 @@ def _load_optional_schema_mapping(
     mapping = schema_data["mapping"]
     aliases_ci = {
         str(alias).lower()
-        for alias in mapping.keys()
+        for alias in mapping
         if isinstance(alias, str)
     }
     return mapping, aliases_ci, str(path)
@@ -1314,6 +1310,7 @@ def _summarize_dataset(
                 "unit": None,
                 "scale": None,
                 "n": n_valid,
+                "n_text": int(series.count()) - n_valid,
                 "mean": float(numeric_series.mean()) if n_valid else None,
                 "sd": float(numeric_series.std(ddof=1)) if n_valid > 1 else None,
                 # Observed range, shown to reviewers next to the DV's canonical range.
@@ -1509,7 +1506,7 @@ class SchemaFamilies:
         mappings[DV_SCHEMA_FILENAME] = dv_mapping
         paths[MAPPING_DOMAIN_DV] = str(dv_schema_path)
         aliases_ci[MAPPING_DOMAIN_DV] = {
-            str(alias).lower() for alias in dv_mapping.keys() if isinstance(alias, str)
+            str(alias).lower() for alias in dv_mapping if isinstance(alias, str)
         }
         for canonical_name in dv_mapping.values():
             canonical_domain_lookup[str(canonical_name)] = MAPPING_DOMAIN_DV
@@ -1584,7 +1581,7 @@ class _MappingResolver:
                 raw_schema = custom_schema_data.get("schema") or {}
                 self._custom[mapping_path] = (
                     custom_mapping,
-                    frozenset(str(alias).lower() for alias in custom_mapping.keys() if isinstance(alias, str)),
+                    frozenset(str(alias).lower() for alias in custom_mapping if isinstance(alias, str)),
                     tuple(custom_schema_data.get("scales") or []),
                     tuple(raw_schema.get("value_labels") or []) if isinstance(raw_schema, dict) else (),
                     tuple(raw_schema.get("reverse_items") or []) if isinstance(raw_schema, dict) else (),
@@ -1665,6 +1662,8 @@ class _SourceJob:
     llm_plausibility_check: bool = True
     output_format: str = "native"
     header_matching: bool = True
+    # Collect what a decision mapper needs to know about the unmapped columns.
+    column_evidence: bool = False
     table_options: dict[str, dict[str, Any]] = field(default_factory=dict)
     allow_pickle: bool = False
 
@@ -1689,6 +1688,7 @@ class _DatasetOutcome:
     mapping_path: str | None = None  # repository mapping YAML resolved for the file
     raw_columns: list[str] = field(default_factory=list)
     unknown_before_llm: list[str] = field(default_factory=list)
+    evidence: list[ColumnEvidence] = field(default_factory=list)
     llm_inferred: list[tuple[str, str]] = field(default_factory=list)
     mapping_debug_records: list[dict[str, Any]] = field(default_factory=list)
     meta_rows: list[dict[str, Any]] = field(default_factory=list)
@@ -1698,8 +1698,8 @@ class _DatasetOutcome:
     error: str | None = None
 
 
-# (resolved mapping, dataset_id, dataset_type, raw_columns, unknown aliases) -> LLM alias delta
-LlmResolver = Callable[[_ResolvedMapping, str, str, list[str], list[str]], dict[str, str]]
+# (resolved mapping, dataset_id, dataset_type, raw_columns, unknown aliases, evidence) -> LLM alias delta
+LlmResolver = Callable[[_ResolvedMapping, str, str, list[str], list[str], list[ColumnEvidence]], dict[str, str]]
 
 
 def _dataset_artifact_prefix(task: _DatasetTask) -> tuple[Path, str]:
@@ -1763,6 +1763,8 @@ def _process_dataset(
         # Rows the authors flagged for exclusion (outlier trials) are dropped
         # first, on the values as read, so nothing below sees them.
         original_df, row_exclusion_report = apply_row_exclusions(original_df, resolved.exclude_rows)
+        # Means and standard deviations below the participants would count as participants.
+        summary_rows = find_summary_rows(original_df)
         # Declared missing-value codes (98/99 "no answer") go next, then
         # text-labelled responses declared in the repository mapping become
         # numbers before anything numeric (profiles, summaries) looks at them.
@@ -1781,9 +1783,9 @@ def _process_dataset(
         # above, so they operate on numeric codes).
         original_df, reverse_report = apply_reverse_keying(original_df, resolved.reverse_items)
         # Columns recorded in another unit than their DV's (ms for seconds).
-        original_df, unit_report = apply_unit_conversions(original_df, resolved.unit_conversions)
+        original_df, unit_report = apply_unit_conversions(original_df, resolved.unit_conversions, dataset_id)
         # Columns recorded on a narrower scale than their DV's (TLX on 0-10).
-        original_df, scale_report = apply_scale_conversions(original_df, resolved.scale_conversions)
+        original_df, scale_report = apply_scale_conversions(original_df, resolved.scale_conversions, dataset_id)
         source_mapping = resolved.mapping
         dataset_mapping = source_mapping
         unknown_before_llm = _filter_llm_eligible_columns(
@@ -1819,6 +1821,10 @@ def _process_dataset(
 
         llm_delta = task.llm_delta
         if llm_delta is None and llm_candidates:
+            evidence = (
+                column_evidence(original_df, llm_candidates, file=task.file_path.name)
+                if source.column_evidence else []
+            )
             if llm_resolver is None:
                 return _DatasetOutcome(
                     index=task.index,
@@ -1828,8 +1834,9 @@ def _process_dataset(
                     mapping_path=str(repository_mapping_path) if repository_mapping_path else None,
                     raw_columns=raw_columns,
                     unknown_before_llm=llm_candidates,
+                    evidence=evidence,
                 )
-            llm_delta = llm_resolver(resolved, dataset_id, dataset_type, raw_columns, llm_candidates)
+            llm_delta = llm_resolver(resolved, dataset_id, dataset_type, raw_columns, llm_candidates, evidence)
 
         llm_inferred: list[tuple[str, str]] = []
         if llm_delta is not None:
@@ -1946,6 +1953,11 @@ def _process_dataset(
         )
         if row_exclusion_report:
             quality["rows_excluded"] = row_exclusion_report
+        if summary_rows:
+            quality["possible_summary_rows"] = summary_rows
+            logger.warning("%s/%s: rows %s look like column means or standard deviations; leave them out with "
+                           "exclude_rows if they are no participants", source.source_id, dataset_id,
+                           ", ".join(str(hit["row"]) for hit in summary_rows))
         if missing_value_report:
             quality["missing_value_codes"] = missing_value_report
         if value_label_report:
@@ -2051,8 +2063,12 @@ class _SourceLlmState:
         preferred_models: list[str] | None,
         shortlist: str = "definition",
         context_cache_dir: Path | None = None,
+        mapper: DecisionMapper | None = None,
     ) -> None:
         self._source = source
+        self._mapper = mapper
+        # Decision per lowercased column name, and the table it was made on.
+        self.decisions: dict[str, tuple[str, ColumnEvidence, Decision]] = {}
         self._shortlist = shortlist
         self._base_dir = base_dir
         self._preferred_models = preferred_models
@@ -2074,8 +2090,11 @@ class _SourceLlmState:
         dataset_type: str,
         raw_columns: list[str],
         unknown_before_llm: list[str],
+        evidence: list[ColumnEvidence],
     ) -> dict[str, str]:
         """Return the aliases the LLM adds on top of ``resolved.mapping``."""
+        if self._mapper is not None:
+            return self._decide(dataset_id, evidence)
         # Column-signature dedup: reuse the deduction of a prior file with the
         # exact same column set, dataset type and mapping to avoid redundant
         # LLM calls.
@@ -2126,6 +2145,54 @@ class _SourceLlmState:
         }
         self._signature_cache[signature] = delta
         return delta
+
+    def _decide(self, dataset_id: str, evidence: list[ColumnEvidence]) -> dict[str, str]:
+        """Accepted DVs of the decision mapper. A column name is decided once per source, on the
+        first table that has it, so all tables of a source are mapped alike."""
+        assert self._mapper is not None
+        delta: dict[str, str] = {}
+        for column in evidence:
+            key = column.name.strip().lower()
+            if key not in self.decisions:
+                self.decisions[key] = (dataset_id, column, self._mapper.map_column(column))
+            dv = self.decisions[key][2].dv
+            if dv:
+                delta[column.name] = delta[column.name.lower()] = dv
+        return delta
+
+
+#: Likeliest DVs per column in ``column_suggestions.csv``.
+SUGGESTED_DVS = 3
+
+
+def _suggestion_rows(source_id: str, state: _SourceLlmState) -> list[dict[str, Any]]:
+    """One row per column the decision mapper was asked about, for a person to review."""
+    rows = []
+    for dataset_id, column, decision in state.decisions.values():
+        ranked = sorted(
+            ((p, dv) for dv, p in decision.probabilities.items() if dv != NONE_OPTION), reverse=True
+        )[:SUGGESTED_DVS]
+        row = {
+            "source_id": source_id, "dataset_id": dataset_id, "column": column.name, "values": column.values,
+            "accepted_dv": decision.dv,
+        }
+        for i, (p, dv) in enumerate(ranked, start=1):
+            row.update({f"dv_{i}": dv, f"probability_{i}": round(p, 3)})
+        rows.append(row)
+    return rows
+
+
+def _decision_mapper(backend: str, models: list[str] | None) -> DecisionMapper | None:
+    """The mapper of ``--llm-backend``. Fails before any download when the model cannot answer."""
+    if backend == "generative":
+        return None
+    if backend == "names":
+        return DecisionMapper(None)
+    if backend != "decision":
+        raise ValueError(f"llm_backend must be one of {', '.join(LLM_BACKENDS)}, got {backend!r}")
+    model = models[0] if models else DEFAULT_MODEL
+    require_model(model)
+    return DecisionMapper(model)
 
 
 @dataclass
@@ -2196,6 +2263,7 @@ def _run_source_datasets(
                         outcome.dataset_type,
                         outcome.raw_columns,
                         outcome.unknown_before_llm,
+                        outcome.evidence,
                     )
                 except Exception as exc:  # noqa: BLE001 — same contract as the sequential path
                     logger.exception(
@@ -2331,6 +2399,7 @@ def run_batch(
     output_format: str = "native",
     fair_export: bool = True,
     header_matching: bool = True,
+    llm_backend: str = "generative",
 ) -> dict[str, Any]:
     """Standardize every source in the manifest and write run-level artefacts.
 
@@ -2351,6 +2420,12 @@ def run_batch(
     (``opendv/header_matching.py``); such mappings are recorded as
     ``header_match``.
 
+    ``llm_backend`` chooses who maps the columns that are left: ``"decision"``
+    (a decision model in a local Ollama server, ``opendv/decision_mapping.py``),
+    ``"names"`` (the same mapper without a model) or ``"generative"`` (a Hugging Face model
+    that names one of eight candidates, ``opendv/llm_utils.py``). The first two write every
+    suggestion with its probabilities to ``column_suggestions.csv``.
+
     ``workers > 1`` processes each source's datasets in that many worker
     processes. Outputs are aggregated in file order, so they match a
     sequential run (apart from per-dataset ``run_timestamp`` values).
@@ -2359,6 +2434,8 @@ def run_batch(
     from opendv.plugins import load_plugins
 
     load_plugins()
+    mapper = _decision_mapper(llm_backend, preferred_models) if llm_deduction_enabled else None
+    suggestions: list[dict[str, Any]] = []
     families = SchemaFamilies.load(schema_path)
     sensor_mapping = families.mappings[DEFAULT_SENSOR_SCHEMA_PATH.name]
     detection_mapping = families.mappings[DEFAULT_DETECTION_SCHEMA_PATH.name]
@@ -2517,6 +2594,7 @@ def run_batch(
                     llm_plausibility_check=llm_plausibility_check,
                     output_format=output_format,
                     header_matching=header_matching,
+                    column_evidence=mapper is not None,
                     table_options=dict(source.get("table_options") or {}),
                     allow_pickle=_allows_pickle(source),
                 )
@@ -2555,7 +2633,7 @@ def run_batch(
                 files = [task.file_path for task in entry.tasks]
                 llm_state = _SourceLlmState(
                     source, entry.source_job.base_dir, entry.preferred_models, llm_shortlist,
-                    context_cache_dir=resolved_cache_root / "llm_context",
+                    context_cache_dir=resolved_cache_root / "llm_context", mapper=mapper,
                 )
                 outcomes = _run_source_datasets(
                     entry.tasks,
@@ -2566,6 +2644,7 @@ def run_batch(
                     progress_desc=f"Datasets ({source_id})",
                     futures=entry.futures,
                 )
+                suggestions += _suggestion_rows(source_id, llm_state)
 
                 processed = 0
                 failed = 0
@@ -2700,6 +2779,12 @@ def run_batch(
     llm_rejections_path = output_dir / "llm_rejected_suggestions.json"
     with open(llm_rejections_path, "w", encoding="utf-8") as f:
         json.dump(llm_rejections, f, indent=2)
+    suggestions_path = None
+    if mapper is not None:
+        suggestions_path = output_dir / "column_suggestions.csv"
+        columns = ["source_id", "dataset_id", "column", "values", "accepted_dv",
+                   *(f"{name}_{i}" for i in range(1, SUGGESTED_DVS + 1) for name in ("dv", "probability"))]
+        pd.DataFrame(suggestions, columns=columns).to_csv(suggestions_path, index=False)
     unknown_alias_summary = build_unknown_alias_summary(unknown_alias_events)
     unknown_alias_summary_path = output_dir / "unknown_alias_summary.json"
     with open(unknown_alias_summary_path, "w", encoding="utf-8") as f:
@@ -2771,6 +2856,8 @@ def run_batch(
         "llm_deductions_json": str(llm_json_path),
         "llm_plausibility_check": llm_plausibility_check,
         "header_matching": bool(llm_deduction_enabled and header_matching),
+        "llm_backend": llm_backend if llm_deduction_enabled else None,
+        "column_suggestions": str(suggestions_path) if suggestions_path else None,
         "llm_shortlist": llm_shortlist,
         "llm_plausibility_rules_version": load_plausibility_rules().version if llm_plausibility_check else None,
         "llm_rejected_count": len(llm_rejections),
@@ -2800,7 +2887,7 @@ def run_batch(
         "workers": workers,
         "output_format": output_format,
         "schema_version": families.schema_version,
-        "llm_models_used": _llm_models_used() if llm_deduction_enabled else [],
+        "llm_models_used": _llm_models_used(mapper) if llm_deduction_enabled else [],
         # Failed generation calls leave a column unmapped exactly like an
         # abstention; a non-zero count means the LLM mappings are incomplete.
         "llm_generation_errors": len(llm_errors),
@@ -2827,39 +2914,23 @@ def run_batch(
     return summary
 
 
-def _llm_models_used() -> list[str]:
-    """Models the local LLM fallback actually loaded in this process."""
+def _llm_models_used(mapper: DecisionMapper | None = None) -> list[str]:
+    """The decision model, or the generative models actually loaded in this process."""
+    if mapper is not None:
+        return [mapper.model] if mapper.model else []
     try:
         from opendv.llm_utils import models_used
     except ImportError:
         return []
     return models_used()
 
-def main() -> None:
-    # Ensure runtime status messages and warnings actually surface when the
-    # script is invoked from the CLI. Library callers can override this by
-    # calling logging.basicConfig themselves before importing this module.
-    if not logging.getLogger().handlers:
-        logging.basicConfig(
-            level=logging.INFO,
-            format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-        )
-    parser = argparse.ArgumentParser(description="Batch DV standardization from a manifest.")
-    parser.add_argument("--manifest", required=True, help="Path to source manifest YAML.")
-    parser.add_argument(
-        "--output-dir",
-        default="data/processed/batch_runs/latest",
-        help="Directory for standardized outputs, logs, and consolidated meta-view artifacts.",
-    )
+
+def add_batch_arguments(parser: argparse.ArgumentParser) -> None:
+    """The options of a batch run, shared with the catalog workflow."""
     parser.add_argument(
         "--schema",
         default=str(SCHEMAS_DIR / "standard_dv_mapping.yaml"),
         help="Path to standard mapping schema YAML.",
-    )
-    parser.add_argument(
-        "--snapshot-manifest",
-        action="store_true",
-        help="Copy the input manifest into the output directory for provenance.",
     )
     parser.add_argument(
         "--disable-llm-deduction",
@@ -2914,12 +2985,21 @@ def main() -> None:
         ),
     )
     parser.add_argument(
+        "--llm-backend",
+        choices=LLM_BACKENDS,
+        default="generative",
+        help=(
+            "Who maps the columns that no mapping covers: a decision model in a local Ollama server (decision; "
+            "--llm-models names its tag), the column names alone (names), or a Hugging Face model that names one "
+            "of eight candidates (generative, default). The first two write column_suggestions.csv."
+        ),
+    )
+    parser.add_argument(
         "--llm-shortlist",
         choices=["fuzzy", "definition", "dense", "mixed", "hierarchical"],
         default="definition",
-        help="How candidate DVs are retrieved for the LLM: TF-IDF over DV definitions (definition; "
-             "default, more than doubles mapping precision in analyses/evaluate_llm_mapping.py) or "
-             "alias-string similarity (fuzzy, the earlier behaviour), or definitions fused with "
+        help="How candidate DVs are retrieved for the generative model: TF-IDF over DV definitions "
+             "(definition, default), alias-string similarity (fuzzy), or definitions fused with "
              "sentence embeddings (dense; BAAI/bge-small-en-v1.5 on CPU, downloaded on first use).",
     )
     parser.add_argument(
@@ -2933,35 +3013,56 @@ def main() -> None:
         action="store_true",
         help="Skip the Frictionless data packages and the RO-Crate written after the run.",
     )
+
+def batch_options(args: argparse.Namespace) -> dict[str, Any]:
+    """The arguments of :func:`run_batch` that :func:`add_batch_arguments` parsed."""
+    return {
+        "schema_path": Path(args.schema).resolve(),
+        "llm_deduction_enabled": not args.disable_llm_deduction,
+        "cache_root": Path(args.cache_dir).resolve() if args.cache_dir else None,
+        "refresh_remote_cache": args.refresh_remote_cache,
+        "preferred_models": [m.strip() for m in (args.llm_models or "").split(",") if m.strip()] or None,
+        "debug_mappings": args.debug_mappings,
+        "workers": args.workers,
+        "llm_plausibility_check": args.llm_plausibility_check,
+        "llm_shortlist": args.llm_shortlist,
+        "output_format": args.output_format,
+        "fair_export": not args.no_fair_export,
+        "header_matching": args.header_matching,
+        "llm_backend": args.llm_backend,
+    }
+
+
+def main() -> None:
+    # Ensure runtime status messages and warnings actually surface when the
+    # script is invoked from the CLI. Library callers can override this by
+    # calling logging.basicConfig themselves before importing this module.
+    if not logging.getLogger().handlers:
+        logging.basicConfig(
+            level=logging.INFO,
+            format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+        )
+    parser = argparse.ArgumentParser(description="Batch DV standardization from a manifest.")
+    parser.add_argument("--manifest", required=True, help="Path to source manifest YAML.")
+    parser.add_argument(
+        "--output-dir",
+        default="data/processed/batch_runs/latest",
+        help="Directory for standardized outputs, logs, and consolidated meta-view artifacts.",
+    )
+    parser.add_argument(
+        "--snapshot-manifest",
+        action="store_true",
+        help="Copy the input manifest into the output directory for provenance.",
+    )
+    add_batch_arguments(parser)
     args = parser.parse_args()
     if args.workers < 1:
         parser.error("--workers must be >= 1")
 
     manifest_path = Path(args.manifest).resolve()
     output_dir = Path(args.output_dir).resolve()
-    schema_path = Path(args.schema).resolve()
-    cache_root = Path(args.cache_dir).resolve() if args.cache_dir else None
 
-    preferred_models = None
-    if args.llm_models:
-        preferred_models = [m.strip() for m in args.llm_models.split(",") if m.strip()] or None
-
-    summary = run_batch(
-        manifest_path,
-        output_dir,
-        schema_path,
-        llm_deduction_enabled=not args.disable_llm_deduction,
-        cache_root=cache_root,
-        refresh_remote_cache=args.refresh_remote_cache,
-        preferred_models=preferred_models,
-        debug_mappings=args.debug_mappings,
-        workers=args.workers,
-        llm_plausibility_check=args.llm_plausibility_check,
-        llm_shortlist=args.llm_shortlist,
-        output_format=args.output_format,
-        fair_export=not args.no_fair_export,
-        header_matching=args.header_matching,
-    )
+    summary = run_batch(manifest_path, output_dir, **batch_options(args))
 
     if args.snapshot_manifest:
         shutil.copy2(manifest_path, output_dir / "manifest_snapshot.yaml")

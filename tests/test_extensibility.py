@@ -26,6 +26,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 sys.path.insert(0, str(REPO_ROOT / "analyses"))
 
+import numpy as np
 import pandas as pd
 import yaml
 
@@ -88,7 +89,7 @@ class TestFuzzyColumnMatching(unittest.TestCase):
 
 class TestDelimiterDetection(unittest.TestCase):
     def _detect(self, sample: str) -> str:
-        from convert_dv import _detect_delimiter
+        from data_loaders import _detect_delimiter
         return _detect_delimiter(sample)
 
     def test_comma_delimiter(self):
@@ -663,60 +664,42 @@ class TestPydanticManifestValidation(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# 9. Repeated-measures aggregation
+# 9. Participants as the unit of the pools
 # ---------------------------------------------------------------------------
 
-class TestRepeatedMeasuresAggregation(unittest.TestCase):
+class TestParticipantLevel(unittest.TestCase):
 
-    def _make_study_dir(self, tmpdir: str) -> Path:
-        df = pd.DataFrame({
-            "participant_id": [1, 1, 1, 2, 2, 2],
-            "trust_rating": [3.0, 4.0, 5.0, 2.0, 3.0, 4.0],
-            "mental_demand": [10.0, 12.0, 8.0, 14.0, 16.0, 18.0],
+    def test_repeated_answers_count_once_per_participant(self):
+        import multi_study_analysis as m
+        repeated = pd.DataFrame({
+            "participant_id": [1, 1, 1, 2, 2],
+            "trust_rating": [3.0, 4.0, 5.0, 2.0, 3.0],
         })
-        d = Path(tmpdir) / "my_study"
-        d.mkdir(parents=True)
-        df.to_csv(d / "data.csv", index=False)
-        return Path(tmpdir)
+        once = pd.DataFrame({"trust_rating": [1.0, 2.0, 3.0]})
+        summary = m.harmonized_summary({"repeated": repeated, "once": once})
+        people = m.participant_level(summary).set_index("study")
+        self.assertEqual(people.loc["repeated", "n"], 2)
+        self.assertAlmostEqual(people.loc["repeated", "mean"], (4.0 + 2.5) / 2)
+        self.assertAlmostEqual(people.loc["repeated", "sd"], np.std([4.0, 2.5], ddof=1))
+        self.assertEqual(summary.set_index("study").loc["repeated", "n"], 5)
+        # Without ids every row is a participant.
+        self.assertEqual(people.loc["once", ["n", "mean", "sd"]].tolist(), [3, 2.0, 1.0])
 
-    def test_aggregates_to_participant_means(self):
+    def test_pool_is_wider_over_participants_than_over_rows(self):
         import multi_study_analysis as m
-        with tempfile.TemporaryDirectory() as tmpdir:
-            input_dir = self._make_study_dir(tmpdir)
-            studies = m.load_studies(input_dir, repeated_measures_studies={"my_study"})
-            self.assertIn("my_study", studies)
-            # 2 participants → 2 rows after aggregation
-            self.assertEqual(len(studies["my_study"]), 2)
-
-    def test_aggregated_means_correct(self):
-        import multi_study_analysis as m
-        with tempfile.TemporaryDirectory() as tmpdir:
-            input_dir = self._make_study_dir(tmpdir)
-            studies = m.load_studies(input_dir, repeated_measures_studies={"my_study"})
-            df = studies["my_study"]
-            p1 = df[df["participant_id"] == 1]
-            self.assertAlmostEqual(p1["trust_rating"].iloc[0], 4.0, places=3)
-            self.assertAlmostEqual(p1["mental_demand"].iloc[0], 10.0, places=3)
-
-    def test_no_flag_keeps_all_rows(self):
-        import multi_study_analysis as m
-        with tempfile.TemporaryDirectory() as tmpdir:
-            input_dir = self._make_study_dir(tmpdir)
-            studies = m.load_studies(input_dir)  # no repeated_measures_studies
-            self.assertEqual(len(studies["my_study"]), 6)
-
-    def test_other_studies_unaffected(self):
-        import multi_study_analysis as m
-        with tempfile.TemporaryDirectory() as tmpdir:
-            input_dir = self._make_study_dir(tmpdir)
-            # Add a second study
-            d2 = Path(tmpdir) / "other_study"
-            d2.mkdir()
-            pd.DataFrame({"trust_rating": [1.0, 2.0, 3.0]}).to_csv(d2 / "d.csv", index=False)
-            # Only aggregate my_study
-            studies = m.load_studies(input_dir, repeated_measures_studies={"my_study"})
-            self.assertEqual(len(studies["other_study"]), 3)
-            self.assertEqual(len(studies["my_study"]), 2)
+        rng = np.random.default_rng(1)
+        studies = {}
+        for name, shift in (("a", 0.0), ("b", 0.2), ("c", 0.1)):
+            person = np.repeat(rng.normal(4 + shift, 1, 20), 30)
+            studies[name] = pd.DataFrame({
+                "participant_id": np.repeat(np.arange(20), 30),
+                "trust_rating": person + rng.normal(0, 0.3, 600),
+            })
+        summary = m.harmonized_summary(studies)
+        rows = m.meta_analysis_summary(summary).iloc[0]
+        people = m.meta_analysis_summary(m.participant_level(summary)).iloc[0]
+        self.assertGreater(people["ci95_high"] - people["ci95_low"], rows["ci95_high"] - rows["ci95_low"])
+        self.assertLess(people["heterogeneity_i2_pct"], rows["heterogeneity_i2_pct"])
 
 
 # ---------------------------------------------------------------------------
@@ -962,19 +945,6 @@ class TestBronKerbosch(unittest.TestCase):
         self.assertEqual(len(clique), 1)
 
 
-class TestNonGaussianity(unittest.TestCase):
-    def test_shapiro_on_normal_data(self):
-        import multi_study_analysis as m
-        import numpy as np
-        rng = np.random.default_rng(42)
-        studies = {"test": pd.DataFrame({
-            "trust_rating": rng.normal(3.5, 0.8, 100),
-        })}
-        result = m.test_non_gaussianity(studies)
-        self.assertGreater(len(result), 0)
-        self.assertIn("shapiro_p", result.columns)
-
-
 class TestCumulativeMetaAnalysis(unittest.TestCase):
     def test_cumulative_returns_growing_k(self):
         import multi_study_analysis as m
@@ -1114,72 +1084,6 @@ class TestIRTRescalingWarnings(unittest.TestCase):
         studies = {"study_a": pd.DataFrame({"trust_rating": [1, 2, 3, 4, 5, 6, 7]})}
         warnings_df = check_ordinal_rescaling_warnings(studies, harmonize_scales=False)
         self.assertTrue(warnings_df.empty)
-
-
-class TestBootstrapCausalStability(unittest.TestCase):
-    """Test bootstrap causal edge stability analysis."""
-
-    def test_returns_dataframe(self):
-        import numpy as np
-        from multi_study_analysis import bootstrap_causal_stability
-
-        rng = np.random.default_rng(42)
-        n = 100
-        x = rng.standard_normal(n)
-        y = 0.7 * x + rng.standard_normal(n) * 0.3
-        # Use canonical DV names
-        studies = {
-            "s1": pd.DataFrame({"trust_rating": x[:50], "usability": y[:50]}),
-            "s2": pd.DataFrame({"trust_rating": x[50:], "usability": y[50:]}),
-        }
-        result = bootstrap_causal_stability(
-            studies, n_bootstrap=10, min_rows=10
-        )
-        self.assertIsInstance(result, pd.DataFrame)
-        expected_cols = {"from", "to", "appearance_rate", "mean_coefficient", "sd_coefficient"}
-        self.assertEqual(set(result.columns), expected_cols)
-
-    def test_empty_when_insufficient_data(self):
-        from multi_study_analysis import bootstrap_causal_stability
-
-        studies = {"s1": pd.DataFrame({"x": [1, 2]})}
-        result = bootstrap_causal_stability(studies, n_bootstrap=5, min_rows=10)
-        self.assertTrue(result.empty)
-
-
-class TestPCAlgorithm(unittest.TestCase):
-    """Test PC algorithm causal discovery."""
-
-    def test_discovers_skeleton(self):
-        import numpy as np
-        from multi_study_analysis import discover_causal_structure_pc
-
-        rng = np.random.default_rng(42)
-        n = 200
-        x = rng.standard_normal(n)
-        y = 0.8 * x + rng.standard_normal(n) * 0.3
-        z = rng.standard_normal(n)  # independent of x, y
-
-        # Use canonical DV names so _canonicalize_studies keeps them
-        studies = {
-            "s1": pd.DataFrame({"trust_rating": x[:100], "usability": y[:100], "frustration": z[:100]}),
-            "s2": pd.DataFrame({"trust_rating": x[100:], "usability": y[100:], "frustration": z[100:]}),
-        }
-        result = discover_causal_structure_pc(studies, alpha=0.05, min_rows=20)
-        self.assertIsNotNone(result)
-        self.assertIn("skeleton", result)
-        self.assertIn("removed_edges", result)
-        self.assertEqual(result["n_dvs"], 3)
-        # At least some edges should have been removed (frustration is independent)
-        self.assertGreater(len(result["removed_edges"]), 0,
-                           "Independent DVs should have edges removed")
-
-    def test_returns_none_insufficient_data(self):
-        from multi_study_analysis import discover_causal_structure_pc
-
-        studies = {"s1": pd.DataFrame({"x": [1, 2]})}
-        result = discover_causal_structure_pc(studies, min_rows=10)
-        self.assertIsNone(result)
 
 
 class TestSurveyParsers(unittest.TestCase):

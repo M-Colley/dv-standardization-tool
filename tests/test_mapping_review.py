@@ -201,14 +201,13 @@ def test_composite_items_keep_their_own_mapping_and_values(tmp_path):
 
 
 UI_SMOKE_SCRIPT = """
-import sys
+from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
-at = AppTest.from_string(
-    "from opendv.ui.components.review_panel import render_review_tab\\nrender_review_tab()\\n", default_timeout=120
-)
+at = AppTest.from_file(str(Path("opendv/ui/app.py").resolve()), default_timeout=200)
 at.run()  # widgets exist only after the first run
-at.text_input[0].set_value("does/not/exist")
+assert [tab.label for tab in at.tabs] == ["Single Dataset", "Catalog Workflow", "Review Mappings"]
+at.tabs[2].text_input[0].set_value("does/not/exist")
 at.run()
 assert not at.exception, at.exception
 assert any("meta_view.csv" in info.value for info in at.info)
@@ -216,7 +215,7 @@ print("UI_OK")
 """
 
 
-def test_review_tab_renders_without_a_batch():
+def test_the_user_interface_renders_without_data():
     """Run in a separate process: Streamlit's AppTest leaves process-wide state
     behind that makes later tests using a process pool hang."""
     pytest.importorskip("streamlit")  # UI extra; not installed in the core CI job

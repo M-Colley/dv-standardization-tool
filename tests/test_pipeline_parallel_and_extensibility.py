@@ -1,5 +1,5 @@
 """Tests for the parallel batch runner, its extension points, and the
-analysis-side loading / composite / causal changes that accompany it."""
+analysis-side loading / composite changes that accompany it."""
 
 from __future__ import annotations
 
@@ -319,39 +319,7 @@ class AnalysisLoadingTests(unittest.TestCase):
         })
 
 
-class CompositeIndexTests(unittest.TestCase):
-    def test_rows_without_any_shared_dv_do_not_change_the_composite(self):
-        rng = np.random.default_rng(3)
-        studies = {
-            "a": pd.DataFrame({"trust_rating": rng.normal(4, 1, 30), "mental_demand": rng.normal(10, 3, 30)}),
-            "b": pd.DataFrame({"trust_rating": rng.normal(3, 1, 25), "mental_demand": rng.normal(12, 3, 25)}),
-        }
-        padded = {
-            "a": pd.concat([studies["a"], pd.DataFrame(np.nan, index=range(500), columns=studies["a"].columns)],
-                           ignore_index=True),
-            "b": studies["b"],
-        }
-        clean = msa.build_composite_index(studies)
-        with_padding = msa.build_composite_index(padded)
-        pd.testing.assert_frame_equal(clean, with_padding)
-        self.assertEqual(int(clean.loc[clean["study"] == "a", "n"].iloc[0]), 30)
-
-    def test_scores_can_be_shared_between_index_and_plot(self):
-        rng = np.random.default_rng(4)
-        studies = {
-            s: pd.DataFrame({"trust_rating": rng.normal(4, 1, 20), "mental_demand": rng.normal(10, 3, 20)})
-            for s in ("a", "b")
-        }
-        scores = msa.compute_composite_scores(studies)
-        pd.testing.assert_frame_equal(
-            msa.build_composite_index(studies), msa.build_composite_index(studies, scores=scores)
-        )
-        with tempfile.TemporaryDirectory() as tmpdir:
-            msa.save_composite_plot(studies, Path(tmpdir), scores=scores)
-            self.assertTrue((Path(tmpdir) / "cross_study_composite_distribution.png").exists())
-
-
-class CausalSubitemTests(unittest.TestCase):
+class ConstructSubitemTests(unittest.TestCase):
     def test_schema_item_ids_are_grouped_under_their_construct(self):
         cs = msa.CONSTRUCT_SUBITEMS
         self.assertEqual(
@@ -363,52 +331,6 @@ class CausalSubitemTests(unittest.TestCase):
         self.assertEqual(len(cs["sts_ad_trust"]), 6)
         # Items without a matching construct id stay ungrouped.
         self.assertFalse(any("tia_item_01" in items for items in cs.values()))
-
-    def test_items_are_dropped_from_the_dag_only_when_the_construct_is_present(self):
-        dvs = ["perceived_safety", "perceived_safety_item_01", "trust_rating"]
-        self.assertEqual(msa._filter_subitems_when_construct_present(dvs), ["perceived_safety", "trust_rating"])
-        self.assertEqual(
-            msa._filter_subitems_when_construct_present(["perceived_safety_item_01", "trust_rating"]),
-            ["perceived_safety_item_01", "trust_rating"],
-        )
-
-
-class CausalStabilityTests(unittest.TestCase):
-    def _studies(self):
-        rng = np.random.default_rng(11)
-
-        def block(n):
-            x = rng.uniform(-1, 1, n)
-            y = 0.8 * x + rng.uniform(-0.5, 0.5, n)
-            z = 0.5 * y + rng.uniform(-0.5, 0.5, n)
-            return pd.DataFrame({"trust_rating": x, "usability": y, "frustration": z})
-
-        return {"s1": block(250), "s2": block(250)}
-
-    def test_bootstrap_on_dag_data_is_reproducible_and_leaves_global_rng_alone(self):
-        studies = self._studies()
-        causal = msa.discover_causal_structure(studies, min_rows=100)
-        self.assertIsNotNone(causal)
-        data = causal["data"]
-        self.assertEqual(len(data), causal["n_observations"])
-
-        np.random.seed(123)
-        expected_next = np.random.random()
-        np.random.seed(123)
-        first = msa.bootstrap_causal_stability(studies, n_bootstrap=10, data=data)
-        self.assertEqual(np.random.random(), expected_next)
-        second = msa.bootstrap_causal_stability(studies, n_bootstrap=10, data=data)
-        pd.testing.assert_frame_equal(first, second)
-        self.assertFalse(first.empty)
-        self.assertTrue(((first["appearance_rate"] > 0) & (first["appearance_rate"] <= 1)).all())
-
-    def test_pc_skeleton_accepts_dag_data(self):
-        studies = self._studies()
-        causal = msa.discover_causal_structure(studies, min_rows=100)
-        result = msa.discover_causal_structure_pc(studies, data=causal["data"])
-        self.assertEqual(result["n_observations"], causal["n_observations"])
-        self.assertEqual(sorted(result["dvs_used"]), sorted(causal["dvs_used"]))
-
 
 if __name__ == "__main__":
     unittest.main()

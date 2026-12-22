@@ -266,16 +266,15 @@ class BatchStandardizationTests(unittest.TestCase):
             "task_completion_time": "task_completion_time",
         }
 
-        with tempfile.TemporaryDirectory() as tmpdir:
-            with mock.patch(
-                "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
-                return_value="task_completion_time",
-            ) as mocked:
-                augmented = _augment_mapping_with_llm_deductions(
-                    mapping,
-                    ["task_time", "NovelDuration"],
-                    Path(tmpdir),
-                )
+        with tempfile.TemporaryDirectory() as tmpdir, mock.patch(
+            "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
+            return_value="task_completion_time",
+        ) as mocked:
+            augmented = _augment_mapping_with_llm_deductions(
+                mapping,
+                ["task_time", "NovelDuration"],
+                Path(tmpdir),
+            )
 
         self.assertEqual(augmented["NovelDuration"], "task_completion_time")
         self.assertEqual(augmented["novelduration"], "task_completion_time")
@@ -289,39 +288,37 @@ class BatchStandardizationTests(unittest.TestCase):
         }
         inference_cache: dict[str, str | None] = {}
 
-        with tempfile.TemporaryDirectory() as tmpdir:
-            with mock.patch(
-                "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
-                return_value="task_completion_time",
-            ) as mocked:
-                _augment_mapping_with_llm_deductions(
-                    mapping,
-                    ["NovelDuration"],
-                    Path(tmpdir),
-                    inference_cache=inference_cache,
-                )
-                _augment_mapping_with_llm_deductions(
-                    mapping,
-                    ["NovelDuration"],
-                    Path(tmpdir),
-                    inference_cache=inference_cache,
-                )
+        with tempfile.TemporaryDirectory() as tmpdir, mock.patch(
+            "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
+            return_value="task_completion_time",
+        ) as mocked:
+            _augment_mapping_with_llm_deductions(
+                mapping,
+                ["NovelDuration"],
+                Path(tmpdir),
+                inference_cache=inference_cache,
+            )
+            _augment_mapping_with_llm_deductions(
+                mapping,
+                ["NovelDuration"],
+                Path(tmpdir),
+                inference_cache=inference_cache,
+            )
 
         self.assertEqual(mocked.call_count, 1)
 
     def test_augment_mapping_with_llm_deductions_skips_low_similarity_aliases(self):
         mapping = {"task_time": "task_completion_time", "trust": "trust_rating"}
 
-        with tempfile.TemporaryDirectory() as tmpdir:
-            with mock.patch(
-                "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
-                return_value="task_completion_time",
-            ) as mocked:
-                augmented = _augment_mapping_with_llm_deductions(
-                    mapping,
-                    ["TotallyNovelSensorBlob"],
-                    Path(tmpdir),
-                )
+        with tempfile.TemporaryDirectory() as tmpdir, mock.patch(
+            "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
+            return_value="task_completion_time",
+        ) as mocked:
+            augmented = _augment_mapping_with_llm_deductions(
+                mapping,
+                ["TotallyNovelSensorBlob"],
+                Path(tmpdir),
+            )
 
         mocked.assert_not_called()
         self.assertNotIn("TotallyNovelSensorBlob", augmented)
@@ -628,12 +625,12 @@ class BatchStandardizationTests(unittest.TestCase):
         )
         # 1269 ms x 0.001 is 1.2690000000000001 in floating point, so compare with a tolerance.
         self.assertEqual(len(tct), 2)
-        for seconds, expected in zip(tct["task_completion_time"], [1.269, 1.382]):
+        for seconds, expected in zip(tct["task_completion_time"], [1.269, 1.382], strict=False):
             self.assertAlmostEqual(seconds, expected, places=9)
         # 0.19 mm per px (the authors' pxToMm)
         for got, px in zip(offset["touch_offset"], [20.403875, 18.753054], strict=True):
             self.assertAlmostEqual(got, px * 0.19, places=9)
-        canonical = dict(zip(meta_view["original_alias"], meta_view["canonical_dv"]))
+        canonical = dict(zip(meta_view["original_alias"], meta_view["canonical_dv"], strict=False))
         self.assertEqual(canonical["TouchOffset"], "touch_offset")
         self.assertEqual(canonical["Count"], "touch_events_per_touch")
         self.assertEqual(canonical["IsBump"], "meta_condition_bump_ride")
@@ -726,12 +723,11 @@ class BatchStandardizationTests(unittest.TestCase):
             with mock.patch(
                 "scripts.run_batch_standardization.collect_repository_context",
                 return_value="[CONTEXT_SUMMARY]",
-            ) as mocked_context:
-                with mock.patch(
-                    "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
-                    return_value="task_completion_time",
-                ):
-                    run_batch(manifest_path, output_dir, SCHEMA_PATH)
+            ) as mocked_context, mock.patch(
+                "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
+                return_value="task_completion_time",
+            ):
+                run_batch(manifest_path, output_dir, SCHEMA_PATH)
 
             mocked_context.assert_called_once()
             self.assertEqual(
@@ -1110,14 +1106,13 @@ class BatchStandardizationTests(unittest.TestCase):
 
             output_dir = tmp / "output"
             with mock.patch(
-                "scripts.run_batch_standardization._select_llm_candidate_shortlist",
+                "scripts.llm_coordinator._select_llm_candidate_shortlist",
                 return_value=(["task_completion_time"], 90.0),
-            ):
-                with mock.patch(
-                    "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
-                    return_value="task_completion_time",
-                ) as mocked:
-                    summary = run_batch(manifest_path, output_dir, SCHEMA_PATH)
+            ), mock.patch(
+                "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
+                return_value="task_completion_time",
+            ) as mocked:
+                summary = run_batch(manifest_path, output_dir, SCHEMA_PATH)
 
             mocked.assert_called_once()
             standardized_path = output_dir / "standardized" / "study_source" / "study_csv-standardized.csv"
@@ -1867,9 +1862,8 @@ class BatchStandardizationTests(unittest.TestCase):
             with mock.patch(
                 "scripts.run_batch_standardization._read_url_response",
                 side_effect=_raise_challenge,
-            ):
-                with self.assertRaises(SourceAccessError) as ctx:
-                    discover_source_files(source, workdir)
+            ), self.assertRaises(SourceAccessError) as ctx:
+                discover_source_files(source, workdir)
 
         self.assertEqual(ctx.exception.status, "access_restricted")
         self.assertIn("dl.acm.org", str(ctx.exception))
@@ -1890,9 +1884,8 @@ class BatchStandardizationTests(unittest.TestCase):
             with mock.patch(
                 "scripts.run_batch_standardization._read_url_response",
                 return_value=(html.encode("utf-8"), page_headers, source["location"]),
-            ):
-                with self.assertRaises(SourceAccessError) as ctx:
-                    discover_source_files(source, workdir)
+            ), self.assertRaises(SourceAccessError) as ctx:
+                discover_source_files(source, workdir)
 
         self.assertEqual(ctx.exception.status, "login_required")
 
@@ -1935,16 +1928,14 @@ class BatchStandardizationTests(unittest.TestCase):
             with mock.patch(
                 "scripts.run_batch_standardization._iter_osf_node_ids",
                 return_value=["cwd6h"],
+            ), mock.patch(
+                "scripts.run_batch_standardization._iter_osf_file_entries",
+                return_value=file_entries,
+            ), mock.patch(
+                "scripts.run_batch_standardization._download_osf_file",
+                side_effect=_fake_download,
             ):
-                with mock.patch(
-                    "scripts.run_batch_standardization._iter_osf_file_entries",
-                    return_value=file_entries,
-                ):
-                    with mock.patch(
-                        "scripts.run_batch_standardization._download_osf_file",
-                        side_effect=_fake_download,
-                    ):
-                        base_dir, files, commit = discover_source_files(source, workdir)
+                base_dir, files, commit = discover_source_files(source, workdir)
 
             self.assertEqual(commit, "cwd6h")
             self.assertTrue(_paths_equal(base_dir, workdir / "osf_no_mapping"))
@@ -1979,16 +1970,14 @@ class BatchStandardizationTests(unittest.TestCase):
             with mock.patch(
                 "scripts.run_batch_standardization._iter_osf_node_ids",
                 return_value=["cwd6h"],
+            ), mock.patch(
+                "scripts.run_batch_standardization._iter_osf_file_entries",
+                return_value=file_entries,
+            ), mock.patch(
+                "scripts.run_batch_standardization._download_osf_file",
+                side_effect=_fake_download,
             ):
-                with mock.patch(
-                    "scripts.run_batch_standardization._iter_osf_file_entries",
-                    return_value=file_entries,
-                ):
-                    with mock.patch(
-                        "scripts.run_batch_standardization._download_osf_file",
-                        side_effect=_fake_download,
-                    ):
-                        base_dir, files, commit = discover_source_files(source, workdir)
+                base_dir, files, commit = discover_source_files(source, workdir)
 
             self.assertEqual(commit, "cwd6h")
             self.assertTrue(_paths_equal(base_dir, workdir / "osf_zip_source"))
@@ -2020,16 +2009,14 @@ class BatchStandardizationTests(unittest.TestCase):
             with mock.patch(
                 "scripts.run_batch_standardization._iter_osf_node_ids",
                 return_value=["cwd6h", "node123"],
+            ), mock.patch(
+                "scripts.run_batch_standardization._iter_osf_file_entries",
+                side_effect=[[], component_entries],
+            ), mock.patch(
+                "scripts.run_batch_standardization._download_osf_file",
+                side_effect=_fake_download,
             ):
-                with mock.patch(
-                    "scripts.run_batch_standardization._iter_osf_file_entries",
-                    side_effect=[[], component_entries],
-                ):
-                    with mock.patch(
-                        "scripts.run_batch_standardization._download_osf_file",
-                        side_effect=_fake_download,
-                    ):
-                        base_dir, files, commit = discover_source_files(source, workdir)
+                base_dir, files, commit = discover_source_files(source, workdir)
 
             self.assertEqual(commit, "cwd6h")
             self.assertTrue(_paths_equal(base_dir, workdir / "osf_component_source"))
@@ -2062,16 +2049,14 @@ class BatchStandardizationTests(unittest.TestCase):
             with mock.patch(
                 "scripts.run_batch_standardization._iter_osf_node_ids",
                 return_value=["cwd6h", "node123"],
+            ), mock.patch(
+                "scripts.run_batch_standardization._iter_osf_file_entries",
+                side_effect=[[], component_entries],
+            ), mock.patch(
+                "scripts.run_batch_standardization._download_osf_file",
+                side_effect=_fake_download,
             ):
-                with mock.patch(
-                    "scripts.run_batch_standardization._iter_osf_file_entries",
-                    side_effect=[[], component_entries],
-                ):
-                    with mock.patch(
-                        "scripts.run_batch_standardization._download_osf_file",
-                        side_effect=_fake_download,
-                    ):
-                        base_dir, files, commit = discover_source_files(source, workdir)
+                base_dir, files, commit = discover_source_files(source, workdir)
 
             self.assertEqual(commit, "cwd6h")
             self.assertTrue(_paths_equal(base_dir, workdir / "osf_component_zip_source"))
@@ -2153,12 +2138,11 @@ class BatchStandardizationTests(unittest.TestCase):
             with mock.patch(
                 "scripts.run_batch_standardization.discover_source_files",
                 return_value=(osf_cache, [study_file], "cwd6h"),
-            ):
-                with mock.patch(
-                    "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
-                    return_value="task_completion_time",
-                ) as mocked:
-                    run_batch(manifest_path, output_dir, SCHEMA_PATH)
+            ), mock.patch(
+                "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
+                return_value="task_completion_time",
+            ) as mocked:
+                run_batch(manifest_path, output_dir, SCHEMA_PATH)
 
             mocked.assert_called()
             standardized_path = output_dir / "standardized" / "osf_source" / "study_csv-standardized.csv"
@@ -2204,12 +2188,11 @@ class BatchStandardizationTests(unittest.TestCase):
             with mock.patch(
                 "scripts.run_batch_standardization.discover_source_files",
                 return_value=(osf_cache, [study_file], "cwd6h"),
-            ):
-                with mock.patch(
-                    "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
-                    return_value="task_completion_time",
-                ) as mocked:
-                    run_batch(manifest_path, output_dir, SCHEMA_PATH)
+            ), mock.patch(
+                "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
+                return_value="task_completion_time",
+            ) as mocked:
+                run_batch(manifest_path, output_dir, SCHEMA_PATH)
 
             mocked.assert_not_called()
             standardized_path = output_dir / "standardized" / "osf_source" / "study_csv-standardized.csv"
@@ -2255,12 +2238,11 @@ class BatchStandardizationTests(unittest.TestCase):
             with mock.patch(
                 "scripts.run_batch_standardization.discover_source_files",
                 return_value=(osf_cache, [study_file], "cwd6h"),
-            ):
-                with mock.patch(
-                    "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
-                    return_value="task_completion_time",
-                ) as mocked:
-                    run_batch(manifest_path, output_dir, SCHEMA_PATH)
+            ), mock.patch(
+                "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
+                return_value="task_completion_time",
+            ) as mocked:
+                run_batch(manifest_path, output_dir, SCHEMA_PATH)
 
             mocked.assert_called_once()
             standardized_path = output_dir / "standardized" / "osf_source" / "study_csv-standardized.csv"
@@ -2294,20 +2276,18 @@ class BatchStandardizationTests(unittest.TestCase):
             with mock.patch(
                 "scripts.run_batch_standardization._iter_osf_node_ids",
                 return_value=["cwd6h"],
-            ):
-                with mock.patch(
-                    "scripts.run_batch_standardization._iter_osf_file_entries",
-                    return_value=file_entries,
-                ):
-                    with mock.patch(
-                        "scripts.run_batch_standardization._download_osf_file",
-                        side_effect=_fake_download,
-                    ) as mocked_download:
-                        _, files_first, commit_first = discover_source_files(
-                            source,
-                            workdir,
-                            cache_root=cache_root,
-                        )
+            ), mock.patch(
+                "scripts.run_batch_standardization._iter_osf_file_entries",
+                return_value=file_entries,
+            ), mock.patch(
+                "scripts.run_batch_standardization._download_osf_file",
+                side_effect=_fake_download,
+            ) as mocked_download:
+                _, files_first, commit_first = discover_source_files(
+                    source,
+                    workdir,
+                    cache_root=cache_root,
+                )
 
             self.assertEqual(commit_first, "cwd6h")
             self.assertEqual(len(files_first), 1)
@@ -2316,20 +2296,18 @@ class BatchStandardizationTests(unittest.TestCase):
             with mock.patch(
                 "scripts.run_batch_standardization._iter_osf_node_ids",
                 side_effect=AssertionError("OSF node discovery should not run when cache exists"),
+            ), mock.patch(
+                "scripts.run_batch_standardization._iter_osf_file_entries",
+                side_effect=AssertionError("OSF listing should not run when cache exists"),
+            ), mock.patch(
+                "scripts.run_batch_standardization._download_osf_file",
+                side_effect=AssertionError("download should not run when cache exists"),
             ):
-                with mock.patch(
-                    "scripts.run_batch_standardization._iter_osf_file_entries",
-                    side_effect=AssertionError("OSF listing should not run when cache exists"),
-                ):
-                    with mock.patch(
-                        "scripts.run_batch_standardization._download_osf_file",
-                        side_effect=AssertionError("download should not run when cache exists"),
-                    ):
-                        _, files_second, commit_second = discover_source_files(
-                            source,
-                            workdir,
-                            cache_root=cache_root,
-                        )
+                _, files_second, commit_second = discover_source_files(
+                    source,
+                    workdir,
+                    cache_root=cache_root,
+                )
 
             self.assertEqual(commit_second, "cwd6h")
             self.assertEqual(len(files_second), 1)
@@ -2346,7 +2324,7 @@ class ArchiveExtractionTests(unittest.TestCase):
                 zf.writestr(name, content)
 
     def test_extract_zip_skips_zip_slip_paths(self):
-        from scripts.run_batch_standardization import _extract_zip_files_recursive
+        from scripts.archive_utils import _extract_zip_files_recursive
 
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
@@ -2372,7 +2350,7 @@ class ArchiveExtractionTests(unittest.TestCase):
             self.assertFalse(zip_path.parent.parent.joinpath("escape.csv").exists())
 
     def test_extract_zip_respects_max_depth_for_nested_archives(self):
-        from scripts.run_batch_standardization import _extract_zip_files_recursive
+        from scripts.archive_utils import _extract_zip_files_recursive
 
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
@@ -2405,7 +2383,7 @@ class ArchiveExtractionTests(unittest.TestCase):
             )
 
     def test_extract_zip_recurses_into_nested_archives_when_depth_allows(self):
-        from scripts.run_batch_standardization import _extract_zip_files_recursive
+        from scripts.archive_utils import _extract_zip_files_recursive
 
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
@@ -2431,7 +2409,7 @@ class ArchiveExtractionTests(unittest.TestCase):
             )
 
     def test_extract_zip_skips_macosx_metadata_and_hidden_files(self):
-        from scripts.run_batch_standardization import _extract_zip_files_recursive
+        from scripts.archive_utils import _extract_zip_files_recursive
 
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
@@ -2455,7 +2433,7 @@ class ArchiveExtractionTests(unittest.TestCase):
             self.assertFalse((extracted / "subdir" / "._junkfile.csv").exists())
 
     def test_extract_zip_ignores_unsupported_suffixes(self):
-        from scripts.run_batch_standardization import _extract_zip_files_recursive
+        from scripts.archive_utils import _extract_zip_files_recursive
 
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
@@ -2542,11 +2520,10 @@ class ReadUrlResponseTests(unittest.TestCase):
 
         with mock.patch(
             "scripts.http_utils._execute_http_request", side_effect=_fake_execute,
-        ):
-            with mock.patch("scripts.http_utils.tenacity.nap.time.sleep") as sleep_mock:
-                payload, headers, final_url = _read_url_response(
-                    "https://example.com", timeout=10, max_attempts=4,
-                )
+        ), mock.patch("scripts.http_utils.tenacity.nap.time.sleep") as sleep_mock:
+            payload, headers, final_url = _read_url_response(
+                "https://example.com", timeout=10, max_attempts=4,
+            )
 
         self.assertEqual(payload, b"ok")
         self.assertEqual(final_url, "https://example.com/final")
@@ -2560,10 +2537,8 @@ class ReadUrlResponseTests(unittest.TestCase):
         with mock.patch(
             "scripts.http_utils._execute_http_request",
             side_effect=httpx.ConnectTimeout("slow"),
-        ):
-            with mock.patch("scripts.http_utils.tenacity.nap.time.sleep"):
-                with self.assertRaises(httpx.ConnectTimeout):
-                    _read_url_response("https://example.com", timeout=1, max_attempts=2)
+        ), mock.patch("scripts.http_utils.tenacity.nap.time.sleep"), self.assertRaises(httpx.ConnectTimeout):
+            _read_url_response("https://example.com", timeout=1, max_attempts=2)
 
     def test_does_not_retry_on_permanent_404(self):
         from scripts.run_batch_standardization import _read_url_response
@@ -2572,10 +2547,9 @@ class ReadUrlResponseTests(unittest.TestCase):
         with mock.patch(
             "scripts.http_utils._execute_http_request",
             side_effect=permanent_error,
-        ) as execute_mock:
-            with mock.patch("scripts.http_utils.tenacity.nap.time.sleep") as sleep_mock:
-                with self.assertRaises(httpx.HTTPStatusError) as ctx:
-                    _read_url_response("https://example.com", timeout=1, max_attempts=4)
+        ) as execute_mock, mock.patch("scripts.http_utils.tenacity.nap.time.sleep") as sleep_mock:
+            with self.assertRaises(httpx.HTTPStatusError) as ctx:
+                _read_url_response("https://example.com", timeout=1, max_attempts=4)
 
         self.assertEqual(ctx.exception.response.status_code, 404)
         # No retry: 4xx responses (other than 429) are permanent errors.
@@ -2589,10 +2563,9 @@ class ReadUrlResponseTests(unittest.TestCase):
         with mock.patch(
             "scripts.http_utils._execute_http_request",
             side_effect=outcomes,
-        ) as execute_mock:
-            with mock.patch("scripts.http_utils.tenacity.nap.time.sleep"):
-                with self.assertRaises(httpx.HTTPStatusError) as ctx:
-                    _read_url_response("https://example.com", timeout=1, max_attempts=2)
+        ) as execute_mock, mock.patch("scripts.http_utils.tenacity.nap.time.sleep"):
+            with self.assertRaises(httpx.HTTPStatusError) as ctx:
+                _read_url_response("https://example.com", timeout=1, max_attempts=2)
 
         self.assertEqual(ctx.exception.response.status_code, 429)
         self.assertEqual(execute_mock.call_count, 2)
@@ -2612,10 +2585,9 @@ class ReadUrlResponseTests(unittest.TestCase):
             with mock.patch(
                 "scripts.http_utils._execute_http_request",
                 side_effect=httpx.ConnectTimeout("slow"),
-            ) as execute_mock:
-                with mock.patch("scripts.http_utils.tenacity.nap.time.sleep"):
-                    with self.assertRaises(httpx.ConnectTimeout):
-                        _read_url_response("https://example.com", timeout=1)
+            ) as execute_mock, mock.patch("scripts.http_utils.tenacity.nap.time.sleep"):
+                with self.assertRaises(httpx.ConnectTimeout):
+                    _read_url_response("https://example.com", timeout=1)
             self.assertEqual(execute_mock.call_count, 2)
         finally:
             NETWORK_TIMEOUTS["max_retry_attempts"] = original
@@ -2690,11 +2662,10 @@ class WebDatasetChallengeTests(unittest.TestCase):
             with mock.patch(
                 "scripts.run_batch_standardization._read_url_response",
                 side_effect=http_error,
-            ):
-                with self.assertRaises(SourceAccessError) as ctx:
-                    _materialize_web_dataset_source(
-                        "https://dl.acm.org/doi/10.1145/x", target,
-                    )
+            ), self.assertRaises(SourceAccessError) as ctx:
+                _materialize_web_dataset_source(
+                    "https://dl.acm.org/doi/10.1145/x", target,
+                )
 
         self.assertEqual(ctx.exception.status, "access_restricted")
 
@@ -2719,11 +2690,10 @@ class WebDatasetChallengeTests(unittest.TestCase):
             with mock.patch(
                 "scripts.run_batch_standardization._read_url_response",
                 return_value=(html, headers, "https://ieee-dataport.org/datasets/example/"),
-            ):
-                with self.assertRaises(SourceAccessError) as ctx:
-                    _materialize_web_dataset_source(
-                        "https://ieee-dataport.org/datasets/example/", target,
-                    )
+            ), self.assertRaises(SourceAccessError) as ctx:
+                _materialize_web_dataset_source(
+                    "https://ieee-dataport.org/datasets/example/", target,
+                )
 
         self.assertEqual(ctx.exception.status, "login_required")
 

@@ -9,7 +9,6 @@ detection, and instrument recognition to automatically classify DVs.
 import logging
 import re
 from functools import lru_cache
-from pathlib import Path
 
 import yaml
 
@@ -72,8 +71,6 @@ def load_inference_rules(
         Dictionary containing category_rules, unit_rules, and instrument_scales
     """
     if rules_path is None:
-        # Default to schemas/inference_rules.yaml relative to this file
-        current_dir = Path(__file__).parent
         rules_path = SCHEMAS_DIR / "inference_rules.yaml"
 
     return _load_inference_rules_cached(str(rules_path))
@@ -331,7 +328,6 @@ def get_measurement_from_schema(
         MeasurementMeta from schema or None if not found
     """
     if schema_path is None:
-        current_dir = Path(__file__).parent
         schema_path = SCHEMAS_DIR / "standard_dv_mapping.yaml"
 
     measurement = _load_schema_measurements(str(schema_path)).get(dv_id)

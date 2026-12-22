@@ -188,7 +188,7 @@ class QualtricsParser(SurveyParser):
     ) -> dict[str, str]:
         """Map Qualtrics variable names to readable column names."""
         col_map: dict[str, str] = {}
-        for var, desc in zip(variable_names, descriptions):
+        for var, desc in zip(variable_names, descriptions, strict=False):
             if not desc or desc == var:
                 # No useful description -- keep original variable name.
                 continue
@@ -658,7 +658,7 @@ class REDCapParser(SurveyParser):
         for base_field, members in checkbox_groups.items():
             members.sort(key=lambda t: t[1])
 
-            def _row_to_checked(row: pd.Series) -> str:
+            def _row_to_checked(row: pd.Series, members: list = members) -> str:
                 checked: list[str] = []
                 for col_name, code in members:
                     val = row.get(col_name)

@@ -99,17 +99,16 @@ class LLMUtilsTests(unittest.TestCase):
             with mock.patch(
                 "scripts.llm_utils._fetch_pdf_text_from_doi",
                 return_value="DOI manuscript text about trust.",
+            ), mock.patch(
+                "scripts.llm_utils._fetch_pdf_text_from_url",
+                return_value="Direct PDF appendix text about workload.",
             ):
-                with mock.patch(
-                    "scripts.llm_utils._fetch_pdf_text_from_url",
-                    return_value="Direct PDF appendix text about workload.",
-                ):
-                    context = collect_repository_context(
-                        root,
-                        explicit_dois=["10.1145/3706598.3713762"],
-                        explicit_pdf_urls=["https://example.com/paper.pdf"],
-                        extra_context=["Study context: trust and workload ratings."],
-                    )
+                context = collect_repository_context(
+                    root,
+                    explicit_dois=["10.1145/3706598.3713762"],
+                    explicit_pdf_urls=["https://example.com/paper.pdf"],
+                    extra_context=["Study context: trust and workload ratings."],
+                )
 
         self.assertIn("[CONTEXT_SUMMARY]", context)
         self.assertIn("Source notes: Study context: trust and workload ratings.", context)
@@ -128,12 +127,11 @@ class LLMUtilsTests(unittest.TestCase):
         with mock.patch(
             "scripts.llm_utils._http_get",
             side_effect=[(html, "text/html"), (pdf, "application/pdf")],
+        ), mock.patch(
+            "scripts.llm_utils._extract_text_from_pdf_bytes",
+            return_value="Recovered PDF text",
         ):
-            with mock.patch(
-                "scripts.llm_utils._extract_text_from_pdf_bytes",
-                return_value="Recovered PDF text",
-            ):
-                text = _fetch_pdf_text_from_doi("10.1145/3706598.3713762")
+            text = _fetch_pdf_text_from_doi("10.1145/3706598.3713762")
 
         self.assertIn("Recovered PDF text", text)
 
@@ -188,15 +186,14 @@ class LLMUtilsTests(unittest.TestCase):
         with mock.patch(
             "scripts.llm_utils.select_local_model_candidates",
             return_value=["fake/test-model"],
+        ), mock.patch(
+            "scripts.llm_utils._get_text_generation_pipeline",
+            return_value=_fake_pipeline,
         ):
-            with mock.patch(
-                "scripts.llm_utils._get_text_generation_pipeline",
-                return_value=_fake_pipeline,
-            ):
-                inferred = deduce_standard_name_with_local_llm(
-                    raw_column_name="Duration",
-                    canonical_candidates=["task_completion_time", "trust_rating"],
-                )
+            inferred = deduce_standard_name_with_local_llm(
+                raw_column_name="Duration",
+                canonical_candidates=["task_completion_time", "trust_rating"],
+            )
 
         self.assertEqual(inferred, "task_completion_time")
 
@@ -208,17 +205,15 @@ class LLMUtilsTests(unittest.TestCase):
         with mock.patch(
             "scripts.llm_utils.select_local_model_candidates",
             return_value=["fake/test-model"],
+        ), mock.patch("scripts.llm_utils.collect_repository_context") as mocked_context, mock.patch(
+            "scripts.llm_utils._get_text_generation_pipeline",
+            return_value=_fake_pipeline,
         ):
-            with mock.patch("scripts.llm_utils.collect_repository_context") as mocked_context:
-                with mock.patch(
-                    "scripts.llm_utils._get_text_generation_pipeline",
-                    return_value=_fake_pipeline,
-                ):
-                    inferred = deduce_standard_name_with_local_llm(
-                        raw_column_name="Duration",
-                        canonical_candidates=["task_completion_time", "trust_rating"],
-                        repository_context="cached context",
-                    )
+            inferred = deduce_standard_name_with_local_llm(
+                raw_column_name="Duration",
+                canonical_candidates=["task_completion_time", "trust_rating"],
+                repository_context="cached context",
+            )
 
         mocked_context.assert_not_called()
         self.assertEqual(inferred, "task_completion_time")
