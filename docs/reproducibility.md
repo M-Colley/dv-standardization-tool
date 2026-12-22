@@ -29,7 +29,7 @@ After a change of the dependencies in `pyproject.toml`, run `uv lock` and `uv ex
 
 ## R
 
-The measurement-invariance step calls `Rscript` with lavaan (`opendv/analysis/measurement_invariance.R`). `renv.lock` pins R 4.6.1, lavaan 0.7-3, jsonlite 2.0.0 and their dependencies:
+The measurement-invariance step calls `Rscript` with lavaan (`opendv/analysis/measurement_invariance.R`). `renv.lock` pins the versions of R, lavaan, jsonlite and their dependencies. The analysis logs a warning if another version of lavaan runs, because versions can give slightly different estimates:
 
 ```r
 install.packages("renv")
@@ -100,6 +100,6 @@ When a study's tables exist only as pickles, convert them once and pin the resul
 | Pre-registered tests | `bash analyses/heldout/run.sh`, `bash analyses/heldout_2/run.sh` |
 | Generative models | `bash analyses/model_comparison/run.sh`, `bash analyses/schema_stability/run.sh`, `bash analyses/schema_stability_followup/run.sh` |
 
-The number of batch workers does not change the results. A worker needs about 4 GB of memory. A worker that runs out of memory drops the file it was reading, and the run summary lists it.
+The number of batch workers does not change the results. A worker needs about 4 GB of memory. If a worker runs out of memory, the file that it was reading is missing. The batch then ends with exit code 1, and `run.sh` stops. Start it again with fewer workers, such as `WORKERS=2`.
 
 The output path does not change the results either. The batch shortens long file names with a hash, and the analyses identify a file by its path in the source.

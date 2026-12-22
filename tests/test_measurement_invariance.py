@@ -135,6 +135,19 @@ def test_a_study_with_a_constant_item_is_left_out_and_named(monkeypatch):
     assert table["warning"].str.contains("desk_task left out, no variance in physical_demand").all()
 
 
+def test_another_version_of_lavaan_than_the_locked_one_is_reported(monkeypatch, caplog):
+    items = ["mental_demand", "physical_demand", "temporal_demand", "performance", "effort", "frustration"]
+    rng = np.random.default_rng(0)
+    studies = {name: pd.DataFrame(rng.integers(0, 21, (60, 6)), columns=items) for name in "ab"}
+    locked = mi.locked_lavaan()
+    monkeypatch.setattr(mi, "lavaan_available", lambda: True)
+    for version, reported in ((locked, False), ("0.0.1", True)):
+        caplog.clear()
+        monkeypatch.setattr(mi, "fit_levels", lambda *_, v=version: {"lavaan": v, "levels": {}})
+        mi.run_invariance(studies)
+        assert (f"renv.lock names {locked}" in caplog.text) == reported
+
+
 def test_a_scale_of_two_items_is_not_tested():
     rng = np.random.default_rng(0)
     studies = {name: pd.DataFrame(rng.integers(1, 6, (60, 2)), columns=["tia_k09", "tia_k14"]) for name in "ab"}

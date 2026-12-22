@@ -59,8 +59,9 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from opendv import instruments as instruments_registry  # noqa: E402
-from opendv.analysis.contrast_meta_analysis import load_study_designs  # noqa: E402
+from opendv import instruments as instruments_registry
+from opendv._paths import REPO_ROOT
+from opendv.analysis.contrast_meta_analysis import load_study_designs
 
 logger = logging.getLogger(__name__)
 
@@ -105,6 +106,14 @@ def lavaan_available() -> bool:
         return subprocess.run([rscript, "-e", probe], capture_output=True, timeout=120).returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
+
+
+def locked_lavaan() -> str | None:
+    """The version of lavaan in the repository's ``renv.lock``, or None in an installed package."""
+    lock = REPO_ROOT / "renv.lock"
+    if not lock.is_file():
+        return None
+    return json.loads(lock.read_text(encoding="utf-8"))["Packages"]["lavaan"]["Version"].replace("-", ".")
 
 
 def fit_levels(frame: pd.DataFrame, scale: str, items: list[str]) -> dict[str, Any]:
@@ -269,6 +278,10 @@ def run_invariance(studies: Mapping[str, pd.DataFrame], output_dir: Path | None 
                 "studies": "; ".join(sorted(frame["group"].unique())), "n_obs": len(frame),
                 "n_clusters": int(frame["cluster"].nunique()), **row, "level_reached": reached,
             })
+    locked, used = locked_lavaan(), {str(result["lavaan"]) for result in raw if result.get("lavaan")}
+    if locked and used - {locked}:
+        logger.warning("lavaan %s fitted the models, and renv.lock names %s. Versions can give different estimates "
+                       "for a study whose model fits badly.", ", ".join(sorted(used)), locked)
     table = pd.DataFrame(rows, columns=INVARIANCE_COLUMNS)
     if output_dir is not None:
         output_dir.mkdir(parents=True, exist_ok=True)
