@@ -1,0 +1,171 @@
+id,label,definition,cluster,primary_unit,range_min,range_max,instruments
+task_completion_time,Task Completion Time,"Time a participant took to complete a task or trial, or to respond to a stimulus.",performance,seconds,,,
+task_success,Task Success Rate,"Whether a task was completed correctly, or the share of tasks completed correctly.",performance,proportion,0.0,1.0,
+error_rate,Error Rate,Number or share of errors a participant made in a task.,performance,percentage,0.0,100.0,
+efficiency,Efficiency,"Output per unit of time or effort, for example tasks per minute or targets per second.",performance,ratio,,,
+touch_offset,Touch Offset,Distance between the touch point and the target centre on a screen.,performance,millimeters,,,
+click_through_rate,Click-Through Rate,Share of shown links or items that were clicked.,behavioral_interaction,percentage,0.0,100.0,
+interaction_events,Interaction Events,"Count of interface actions such as clicks, taps, gestures or key presses.",behavioral_interaction,integer,,,
+retention_time,Retention / Dwell Time,"Time a user stays on a page, in an app or in a session.",behavioral_interaction,seconds,,,
+TLX_SCORE,NASA-TLX Composite Score,"NASA-TLX total workload: the mean of the six subscales, raw or weighted.",cognitive_load,weighted composite,0.0,100.0,NASA-TLX
+mental_demand,Mental Demand,"NASA-TLX mental demand: how much mental activity was required, such as thinking, deciding, remembering and searching.",cognitive_load,21-point (0-20),0.0,20.0,NASA-TLX (Global or Subscales)
+paas_mental_effort,Mental Effort (Paas scale),Paas scale: one 9-point rating of the mental effort invested in a task.,cognitive_load,9-point (1-9),1.0,9.0,Paas Scale
+rsme,Rating Scale Mental Effort (RSME),Rating Scale Mental Effort: one mark on a line from 0 to 150 for the effort a task took.,cognitive_load,0-150,0.0,150.0,RSME
+physical_demand,Physical Demand,"NASA-TLX physical demand: how much physical activity was required, such as pushing, pulling, turning and controlling.",cognitive_load,21-point (0–20),0.0,20.0,NASA-TLX
+temporal_demand,Temporal Demand,"NASA-TLX temporal demand: how much time pressure the participant felt, how hurried or rushed the pace was.",cognitive_load,21-point (0–20),0.0,20.0,NASA-TLX
+performance,Performance (TLX),"NASA-TLX performance: how successful the participant felt in accomplishing the task, and how satisfied with the result.",cognitive_load,21-point (0–20),0.0,20.0,NASA-TLX
+effort,Effort,NASA-TLX effort: how hard the participant had to work to accomplish their level of performance.,cognitive_load,21-point (0–20),0.0,20.0,NASA-TLX
+frustration,Frustration,"NASA-TLX frustration: how insecure, discouraged, irritated, stressed and annoyed the participant felt.",cognitive_load,21-point (0–20),0.0,20.0,NASA-TLX
+dali_total,DALI Total Score,"Driving Activity Load Index: workload while driving, the mean of the six DALI subscales.",cognitive_load,6-point (0–5),0.0,5.0,DALI
+dali_effort_of_attention,DALI — Effort of Attention,DALI effort of attention: how much attention the driving activity required.,cognitive_load,6-point (0–5),0.0,5.0,DALI
+dali_visual_demand,DALI — Visual Demand,DALI visual demand: how much looking the driving activity required.,cognitive_load,6-point (0–5),0.0,5.0,DALI
+dali_auditory_demand,DALI — Auditory Demand,DALI auditory demand: how much listening the driving activity required.,cognitive_load,6-point (0–5),0.0,5.0,DALI
+dali_temporal_demand,DALI — Temporal Demand,DALI temporal demand: time pressure during the driving activity.,cognitive_load,6-point (0–5),0.0,5.0,DALI
+dali_interference,DALI — Interference,"DALI interference: how much a second activity, such as a phone call, disturbed driving.",cognitive_load,6-point (0–5),0.0,5.0,DALI
+dali_situational_stress,DALI — Situational Stress,"DALI situational stress: stress, fatigue, insecurity and irritation while driving.",cognitive_load,6-point (0–5),0.0,5.0,DALI
+sart_total,sART Total Score,Situation Awareness Rating Technique total: understanding minus the difference between demand and supply.,cognitive_load,composite,,,SART
+sart_understanding,sART Understanding Subscale,SART understanding: how much good and familiar information the participant had about the situation.,cognitive_load,21-point (0–20),0.0,20.0,SART
+sart_demand,sART Demand Subscale,"SART demand: how unstable, complex and variable the situation was.",cognitive_load,21-point (0–20),0.0,20.0,SART
+sart_supply,sART Supply Subscale,"SART supply: the attention the participant had available, such as arousal, concentration and spare capacity.",cognitive_load,21-point (0–20),0.0,20.0,SART
+situational_awareness,Situational Awareness (generic),"Situation awareness from probe questions or one generic rating, such as correct SAGAT or SPAM answers.",cognitive_load,score,,,SAGAT; SPAM
+perceived_safety,Perceived Safety,"How safe the participant felt in a situation, from very unsafe to very safe.",safety_trust,7-point (-3–3),-3.0,3.0,
+perceived_risk,Perceived Risk,How risky or dangerous a situation felt to the participant.,safety_trust,VAS (1–100),1.0,100.0,
+trust_rating,Trust in Automation / eHMI,"One generic rating of how much the participant trusts a system, an automated vehicle or a display.",safety_trust,5-point (1–5),1.0,5.0,
+tia_reliability_competence,TiA — Reliability/Competence,"Trust in Automation questionnaire (Körber): the system works reliably, judges situations correctly and can take over complicated tasks.",safety_trust,5-point (1–5),1.0,5.0,Körber TiA
+tia_understanding_predictability,TiA — Understanding/Predictability,Trust in Automation questionnaire (Körber): the state of the system is clear and its reactions can be understood and predicted.,safety_trust,5-point (1–5),1.0,5.0,Körber TiA
+tia_familiarity,TiA — Familiarity,Trust in Automation questionnaire (Körber): the participant already knows or has used similar systems.,safety_trust,5-point (1–5),1.0,5.0,Körber TiA
+tia_intention_of_developers,TiA — Intention of Developers,Trust in Automation questionnaire (Körber): the developers are trustworthy and care about the user's well-being.,safety_trust,5-point (1–5),1.0,5.0,Körber TiA
+tia_propensity_to_trust,TiA — Propensity to Trust,Trust in Automation questionnaire (Körber): general tendency to trust an unknown automated system.,safety_trust,5-point (1–5),1.0,5.0,Körber TiA
+tia_trust_in_automation,TiA — Trust in Automation,"Trust in Automation questionnaire (Körber), trust subscale: the participant trusts the system and can rely on it.",safety_trust,5-point (1–5),1.0,5.0,Körber TiA
+jian_trust,Jian Trust Scale,Checklist for Trust between People and Automation (Jian): mean of 12 items on trust in and distrust of a system.,safety_trust,7-point (1–7),1.0,7.0,Jian et al. Trust Scale
+understanding_rating,Understanding / Comprehension (eHMI),"How well the participant understood a message or signal, for example of an external vehicle display (eHMI).",cognitive_load,5-point (1–5),1.0,5.0,
+aesthetics_rating,Aesthetic Evaluation,How beautiful or visually appealing the participant found a design.,ux_satisfaction,7-point (1–7),1.0,7.0,
+acceptance_rating,Acceptance (generic),One generic rating of how much the participant accepts a system.,ux_satisfaction,7-point (1–7),1.0,7.0,
+user_satisfaction,User Satisfaction,"How satisfied the participant was with a system, a product or an experience.",ux_satisfaction,7-point,1.0,7.0,UEQ; UMUX / UMUX-Lite; CSAT; NPS
+usability,Usability (SUS Total),"System Usability Scale total score from 0 to 100, computed from its ten items.",ux_satisfaction,SUS (0–100),0.0,100.0,SUS
+ueq_attractiveness,UEQ — Attractiveness,"User Experience Questionnaire, attractiveness: overall impression, whether users like or dislike the product.",ux_satisfaction,7-point (-3–3),-3.0,3.0,UEQ; UEQ+
+ueq_perspicuity,UEQ — Perspicuity,"User Experience Questionnaire, perspicuity: the product is clear, easy to learn and easy to get familiar with.",ux_satisfaction,7-point (-3–3),-3.0,3.0,UEQ; UEQ+
+ueq_efficiency,UEQ — Efficiency,"User Experience Questionnaire, efficiency: the product is fast, practical and organized, tasks need no unnecessary effort.",ux_satisfaction,7-point (-3–3),-3.0,3.0,UEQ; UEQ+
+ueq_dependability,UEQ — Dependability,"User Experience Questionnaire, dependability: the product is predictable, secure and supportive, the user feels in control.",ux_satisfaction,7-point (-3–3),-3.0,3.0,UEQ; UEQ+
+ueq_stimulation,UEQ — Stimulation,"User Experience Questionnaire, stimulation: the product is exciting, interesting, valuable and motivating.",ux_satisfaction,7-point (-3–3),-3.0,3.0,UEQ; UEQ+
+ueq_novelty,UEQ — Novelty,"User Experience Questionnaire, novelty: the product is creative, inventive, innovative and leading edge.",ux_satisfaction,7-point (-3–3),-3.0,3.0,UEQ; UEQ+
+ueq_pragmatic,UEQ — Pragmatic Quality (PQ),"User Experience Questionnaire, pragmatic quality: the product is supportive, easy, efficient and clear.",ux_satisfaction,7-point (-3–3),-3.0,3.0,UEQ-S; UEQ
+ueq_hedonic,UEQ — Hedonic Quality (HQ),"User Experience Questionnaire, hedonic quality: the product is exciting, interesting, inventive and leading edge.",ux_satisfaction,7-point (-3–3),-3.0,3.0,UEQ-S; UEQ
+attrakdiff_pq,AttrakDiff — Pragmatic Quality,"AttrakDiff pragmatic quality: how simple, practical, predictable and clearly structured the product is.",ux_satisfaction,7-point (-3–3),-3.0,3.0,AttrakDiff
+attrakdiff_hqs,AttrakDiff — Hedonic Quality (Stimulation),"AttrakDiff hedonic quality, stimulation: how inventive, creative, bold and captivating the product is.",ux_satisfaction,7-point (-3–3),-3.0,3.0,AttrakDiff
+attrakdiff_hqi,AttrakDiff — Hedonic Quality (Identity),"AttrakDiff hedonic quality, identity: how professional, stylish, premium and presentable the product is.",ux_satisfaction,7-point (-3–3),-3.0,3.0,AttrakDiff
+attrakdiff_att,AttrakDiff — Attractiveness,"AttrakDiff attractiveness: how pleasant, attractive, likeable and inviting the product is overall.",ux_satisfaction,7-point (-3–3),-3.0,3.0,AttrakDiff
+utaut_performance_expectancy,UTAUT — Performance Expectancy,UTAUT performance expectancy: belief that the system helps to get things done.,ux_satisfaction,7-point (1–7),1.0,7.0,UTAUT; UTAUT2
+utaut_effort_expectancy,UTAUT — Effort Expectancy,UTAUT effort expectancy: belief that the system is easy to learn and use.,ux_satisfaction,7-point (1–7),1.0,7.0,UTAUT; UTAUT2
+utaut_social_influence,UTAUT — Social Influence,UTAUT social influence: people important to the participant think they should use the system.,ux_satisfaction,7-point (1–7),1.0,7.0,UTAUT; UTAUT2
+utaut_facilitating_conditions,UTAUT — Facilitating Conditions,"UTAUT facilitating conditions: resources, knowledge and help to use the system are available.",ux_satisfaction,7-point (1–7),1.0,7.0,UTAUT; UTAUT2
+utaut_behavioral_intention,UTAUT — Behavioral Intention,UTAUT or TAM behavioral intention: the participant intends to use the system in the future.,ux_satisfaction,7-point (1–7),1.0,7.0,UTAUT; UTAUT2; TAM
+utaut_hedonic_motivation,UTAUT2 — Hedonic Motivation,"UTAUT2 hedonic motivation: using the system is fun, enjoyable and entertaining.",ux_satisfaction,7-point (1–7),1.0,7.0,UTAUT2
+tam_perceived_usefulness,TAM — Perceived Usefulness,"Technology Acceptance Model, perceived usefulness: the system improves performance and productivity.",ux_satisfaction,7-point (1–7),1.0,7.0,TAM; TAM2; TAM3
+tam_perceived_ease_of_use,TAM — Perceived Ease of Use,"Technology Acceptance Model, perceived ease of use: using the system is free of effort.",ux_satisfaction,7-point (1–7),1.0,7.0,TAM; TAM2; TAM3
+AOA_USEFULNESS,van der Laan Acceptance — Usefulness Subscale,"Van der Laan acceptance scale, usefulness: mean of the items useful, good, effective, assisting and raising alertness.",ux_satisfaction,5-point (-2 to +2),-2.0,2.0,van der Laan Acceptance Scale
+AOA_SATISFYING,van der Laan Acceptance — Satisfying Subscale,"Van der Laan acceptance scale, satisfying: mean of the items pleasant, nice, likeable and desirable.",ux_satisfaction,5-point (-2 to +2),-2.0,2.0,van der Laan Acceptance Scale
+ssq_total,SSQ Total Score,"Simulator Sickness Questionnaire total: weighted sum of 16 symptoms such as nausea, headache and dizziness.",physiological_biometric,SSQ weighted,0.0,235.62,SSQ (Kennedy et al. 1993)
+ssq_nausea,SSQ — Nausea,"Simulator Sickness Questionnaire, nausea: weighted symptoms such as nausea, sweating, salivation, stomach awareness and burping.",physiological_biometric,SSQ weighted,0.0,200.34,SSQ
+ssq_oculomotor,SSQ — Oculomotor,"Simulator Sickness Questionnaire, oculomotor: weighted symptoms such as eyestrain, headache, fatigue and difficulty focusing.",physiological_biometric,SSQ weighted,0.0,159.18,SSQ
+ssq_disorientation,SSQ — Disorientation,"Simulator Sickness Questionnaire, disorientation: weighted symptoms such as dizziness, vertigo, fullness of head and blurred vision.",physiological_biometric,SSQ weighted,0.0,292.32,SSQ
+vrsq_score,VRSQ Score,"Virtual Reality Sickness Questionnaire: nine symptoms such as eyestrain, headache and dizziness, in percent.",physiological_biometric,percentage (0–100),0.0,100.0,VRSQ (Kim et al. 2018)
+fms_score,Fast Motion Sickness Score,"Fast Motion Sickness scale: one rating of sickness from 0 (none) to 20 (severe), often every minute.",physiological_biometric,VAS (0–20),0.0,20.0,FMS (Keshavarz & Hecht 2011)
+ipq_general_presence,IPQ — General Presence,"Igroup Presence Questionnaire, general presence: the sense of being there in the virtual world.",ux_satisfaction,7-point (0–6),0.0,6.0,IPQ
+ipq_spatial_presence,IPQ — Spatial Presence,"Igroup Presence Questionnaire, spatial presence: the feeling of being and acting in the virtual space.",ux_satisfaction,7-point (0–6),0.0,6.0,IPQ
+ipq_involvement,IPQ — Involvement,"Igroup Presence Questionnaire, involvement: attention on the virtual world and unawareness of the real surroundings.",ux_satisfaction,7-point (0–6),0.0,6.0,IPQ
+ipq_experienced_realism,IPQ — Experienced Realism,"Igroup Presence Questionnaire, experienced realism: how real the virtual world seemed.",ux_satisfaction,7-point (0–6),0.0,6.0,IPQ
+godspeed_anthropomorphism,Godspeed — Anthropomorphism,"Godspeed anthropomorphism: how humanlike, natural and conscious a robot or agent appears.",ux_satisfaction,5-point (1–5),1.0,5.0,Godspeed (Bartneck et al. 2009)
+godspeed_animacy,Godspeed — Animacy,"Godspeed animacy: how alive, lively and responsive a robot or agent appears.",ux_satisfaction,5-point (1–5),1.0,5.0,Godspeed
+godspeed_likeability,Godspeed — Likeability,"Godspeed likeability: how friendly, kind, pleasant and nice a robot or agent appears.",ux_satisfaction,5-point (1–5),1.0,5.0,Godspeed
+godspeed_perceived_intelligence,Godspeed — Perceived Intelligence,"Godspeed perceived intelligence: how competent, knowledgeable, responsible and sensible a robot or agent appears.",ux_satisfaction,5-point (1–5),1.0,5.0,Godspeed
+godspeed_perceived_safety,Godspeed — Perceived Safety,"Godspeed perceived safety: how relaxed or anxious, calm or agitated the participant felt near a robot.",safety_trust,5-point (1–5),1.0,5.0,Godspeed
+valence,Valence,"How pleasant or unpleasant the participant felt, for example on the Self-Assessment Manikin.",affective_emotion,9-point (SAM),1.0,9.0,SAM (valence); PANAS
+arousal,Arousal,"How excited or calm the participant felt, for example on the Self-Assessment Manikin.",affective_emotion,9-point (SAM),1.0,9.0,SAM (arousal)
+dominance,Dominance,"How much in control or controlled the participant felt, for example on the Self-Assessment Manikin.",affective_emotion,9-point (SAM),1.0,9.0,SAM (dominance)
+panas_positive,PANAS — Positive Affect,"PANAS positive affect: mean of ten items such as interested, excited, alert and determined.",affective_emotion,5-point (1–5),1.0,5.0,PANAS
+panas_negative,PANAS — Negative Affect,"PANAS negative affect: mean of ten items such as distressed, upset, nervous and afraid.",affective_emotion,5-point (1–5),1.0,5.0,PANAS
+engagement_level,Engagement,"How engaged or involved the participant was, as one rating or the User Engagement Scale total.",affective_emotion,5-point (1–5),1.0,5.0,UES; SAM (arousal)
+stress,Stress,How stressed or strained the participant felt.,affective_emotion,5-point (1–5),1.0,5.0,PSS
+usability_problems,Usability Problems,Number of usability problems observed or reported.,ux_satisfaction,integer,,,
+sdlp,Standard Deviation of Lateral Position,Standard deviation of lateral position: how much a vehicle weaves within its lane.,performance,meters,,,
+ttc,Time to Collision,"Time to collision with a vehicle or obstacle ahead at the current speed, usually the minimum.",safety_trust,seconds,,,
+brake_reaction_time,Brake Reaction Time,Time from an event to the driver pressing the brake.,performance,seconds,,,
+takeover_time,Takeover Time,Time from the takeover request of an automated vehicle to the driver's first input.,performance,seconds,,,
+headway,Time Headway,Time gap to the vehicle ahead.,safety_trust,seconds,,,
+gaze_on_road,Gaze on Road Percentage,Share of time the driver looks at the road ahead.,behavioral_interaction,percentage,0.0,100.0,
+max_lateral_acceleration,Maximum Lateral Acceleration,Highest sideways acceleration of the vehicle in a trial or curve.,performance,m/s²,,,
+eda_gsr,Electrodermal Activity (EDA/GSR),"Electrodermal activity: skin conductance, which rises with arousal.",physiological_biometric,microsiemens,,,Shimmer GSR; Empatica E4
+hr_bpm,Heart Rate,Heart rate in beats per minute.,physiological_biometric,bpm,,,Polar H10; Empatica E4
+hrv_rmssd,Heart Rate Variability (RMSSD),"Heart rate variability: variation of the time between heartbeats, as RMSSD or SDNN.",physiological_biometric,milliseconds,,,Polar H10; Empatica E4
+emg,Electromyography,Electromyography: electrical activity of a muscle.,physiological_biometric,microvolts,,,
+pupil_dilation,Pupil Dilation,"Pupil size, or its change from a baseline.",physiological_biometric,millimeters,,,Tobii Pro; Pupil Labs
+fixation_duration,Fixation Duration,"Duration of eye fixations, usually the mean of a trial.",physiological_biometric,milliseconds,,,Tobii Pro; EyeLink
+fixation_count,Fixation Count,Number of eye fixations in a trial or on an area.,physiological_biometric,integer,,,Tobii Pro; EyeLink
+saccade_rate,Saccade Rate,"Number of saccades, the rapid eye movements between fixations, per second.",physiological_biometric,saccades/s,,,Tobii Pro; EyeLink
+dwell_time,Dwell Time (AOI),Total time the gaze stayed on an area of interest.,physiological_biometric,milliseconds,,,Tobii Pro; EyeLink
+scanpath_length,Scanpath Length,Total length of the path the gaze travelled.,physiological_biometric,pixels,,,Tobii Pro
+eye_tracking,Eye-Tracking Metrics (generic),"Generic eye-tracking measure of old mappings, replaced by the specific gaze measures.",physiological_biometric,milliseconds,,,Tobii Pro; EyeLink
+social_presence,Social Presence,How strongly the participant felt the presence and attention of another person or agent (Networked Minds).,social_collaboration,7-point (1–7),1.0,7.0,Networked Minds Social Presence
+collaboration_quality,Collaboration Quality,How well a pair or team worked together and coordinated.,social_collaboration,7-point (1–7),1.0,7.0,
+accessibility_outcome,Accessibility Outcome,"Whether people with disabilities could use a system, or the number of barriers they met.",accessibility_inclusion,success_failure,0.0,1.0,
+pedestrian_crossing_time,Pedestrian Crossing Time,"Time a pedestrian needs to cross, from stepping onto the road to leaving it.",behavioral_interaction,seconds,,,
+crossing_initiation_time,Crossing Initiation Time,Time until a pedestrian starts to cross the road.,behavioral_interaction,seconds,,,
+time_after_crossing,Time After Crossing,Time from the end of a pedestrian's crossing to the end of the trial.,behavioral_interaction,seconds,,,
+number_of_collisions,Number of Collisions,Number of collisions between the participant and a vehicle in a trial.,safety_trust,count,,,
+tia_item_01,TiA trust item 1,Item 1 of a study's set of six Trust in Automation (Körber) items.,safety_trust,5-point (1-5),1.0,5.0,
+tia_item_02,TiA trust item 2,Item 2 of a study's set of six Trust in Automation (Körber) items.,safety_trust,5-point (1-5),1.0,5.0,
+tia_item_03,TiA trust item 3,Item 3 of a study's set of six Trust in Automation (Körber) items.,safety_trust,5-point (1-5),1.0,5.0,
+tia_item_04,TiA trust item 4,Item 4 of a study's set of six Trust in Automation (Körber) items.,safety_trust,5-point (1-5),1.0,5.0,
+tia_item_05,TiA trust item 5,Item 5 of a study's set of six Trust in Automation (Körber) items.,safety_trust,5-point (1-5),1.0,5.0,
+tia_item_06,TiA trust item 6,Item 6 of a study's set of six Trust in Automation (Körber) items.,safety_trust,5-point (1-5),1.0,5.0,
+perceived_conflict,Perceived User–Vehicle Conflict,How much the participant felt in conflict or disagreement with the decision of an automated vehicle.,safety_trust,5-point (1–5),1.0,5.0,
+sts_ad_trust,STS-AD Situational Trust (composite),"Situational Trust Scale for Automated Driving: trust in the automation in one driving situation, mean of six items.",safety_trust,7-point (1–7),1.0,7.0,"STS-AD (Holthausen, Wintersberger & Walker 2020)"
+task_feasibility,Perceived Task Feasibility,How feasible the participant judged a requested task to be.,ux_satisfaction,5-point (1–5),1.0,5.0,
+perceived_vehicle_influence,Perceived Vehicle Influence on Decision,How strongly the behaviour of a vehicle influenced the participant's decision.,behavioral_interaction,5-point (1–5),1.0,5.0,
+psychological_reactance,Psychological Reactance,How much the participant resists a message or intervention that threatens their freedom to choose.,affective_emotion,5-point (1–5),1.0,5.0,Hong Psychological Reactance Scale
+intervention_responsiveness,Intervention Responsiveness (latency),Time until the participant responded to a prompt or intervention during use.,behavioral_interaction,seconds,,,
+sleepiness,Sleepiness (KSS),Karolinska Sleepiness Scale: one rating from extremely alert to very sleepy.,affective_emotion,9-point (1–9),1.0,9.0,KSS (Karolinska Sleepiness Scale)
+umux_score,UMUX (Usability Metric for User Experience),"Usability Metric for User Experience: four items on requirements met, frustration, ease of use and time spent on corrections, scored 0 to 100.",ux_satisfaction,0–100,0.0,100.0,UMUX (Finstad 2010)
+umux_lite_score,UMUX-Lite,"UMUX-Lite: two items, the system meets the requirements and is easy to use, scored 0 to 100.",ux_satisfaction,0–100,0.0,100.0,"UMUX-Lite (Lewis, Utesch & Maher 2013)"
+seq_rating,Single Ease Question (SEQ),"Single Ease Question: how easy or difficult a task was, asked right after the task.",ux_satisfaction,7-point (1–7),1.0,7.0,SEQ (Sauro & Dumas 2009)
+ues_focused_attention,UES-SF – Focused Attention,"User Engagement Scale, focused attention: absorbed in the experience and losing track of time.",ux_satisfaction,5-point (1–5),1.0,5.0,"UES-SF (O'Brien, Cairns & Hall 2018)"
+ues_perceived_usability,UES-SF – Perceived Usability,"User Engagement Scale, perceived usability: frustrating, confusing or taxing to use, reverse-scored.",ux_satisfaction,5-point (1–5),1.0,5.0,"UES-SF (O'Brien, Cairns & Hall 2018)"
+ues_aesthetic_appeal,UES-SF – Aesthetic Appeal,"User Engagement Scale, aesthetic appeal: the product is attractive and appeals to the senses.",ux_satisfaction,5-point (1–5),1.0,5.0,"UES-SF (O'Brien, Cairns & Hall 2018)"
+ues_reward,UES-SF – Reward,"User Engagement Scale, reward: the experience was worthwhile, rewarding and interesting.",ux_satisfaction,5-point (1–5),1.0,5.0,"UES-SF (O'Brien, Cairns & Hall 2018)"
+csi_score,Creativity Support Index (CSI),"Creativity Support Index: how well a tool supports creative work, scored 0 to 100.",ux_satisfaction,0–100,0.0,100.0,CSI (Cherry & Latulipe 2014)
+pxi_ease_of_control,PXI – Ease of Control,"Player Experience Inventory, ease of control: the actions to control the game are clear and easy.",ux_satisfaction,7-point (−3–3),-3.0,3.0,PXI (Vanden Abeele et al. 2020)
+pxi_progress_feedback,PXI – Progress Feedback,"Player Experience Inventory, progress feedback: the game informs the player about their progress.",ux_satisfaction,7-point (−3–3),-3.0,3.0,PXI (Vanden Abeele et al. 2020)
+pxi_audiovisual_appeal,PXI – Audiovisual Appeal,"Player Experience Inventory, audiovisual appeal: the player liked the look and sound of the game.",ux_satisfaction,7-point (−3–3),-3.0,3.0,PXI (Vanden Abeele et al. 2020)
+pxi_clarity_of_goals,PXI – Goals and Rules,"Player Experience Inventory, goals and rules: the goals and rules of the game are clear.",ux_satisfaction,7-point (−3–3),-3.0,3.0,PXI (Vanden Abeele et al. 2020)
+pxi_challenge,PXI – Challenge,"Player Experience Inventory, challenge: the game was neither too easy nor too hard for the player.",ux_satisfaction,7-point (−3–3),-3.0,3.0,PXI (Vanden Abeele et al. 2020)
+pxi_mastery,PXI – Mastery,"Player Experience Inventory, mastery: the player felt capable and skilled while playing.",ux_satisfaction,7-point (−3–3),-3.0,3.0,PXI (Vanden Abeele et al. 2020)
+pxi_curiosity,PXI – Curiosity,"Player Experience Inventory, curiosity: the player wanted to explore how the game evolves.",ux_satisfaction,7-point (−3–3),-3.0,3.0,PXI (Vanden Abeele et al. 2020)
+pxi_immersion,PXI – Immersion,"Player Experience Inventory, immersion: the player was absorbed and no longer aware of the surroundings.",ux_satisfaction,7-point (−3–3),-3.0,3.0,PXI (Vanden Abeele et al. 2020)
+pxi_autonomy,PXI – Autonomy,"Player Experience Inventory, autonomy: the player felt free to play the game their own way.",ux_satisfaction,7-point (−3–3),-3.0,3.0,PXI (Vanden Abeele et al. 2020)
+pxi_meaning,PXI – Meaning,"Player Experience Inventory, meaning: playing was meaningful and relevant to the player.",ux_satisfaction,7-point (−3–3),-3.0,3.0,PXI (Vanden Abeele et al. 2020)
+pxi_enjoyment,PXI – Enjoyment,"Player Experience Inventory, enjoyment: the player had a good time playing.",ux_satisfaction,7-point (−3–3),-3.0,3.0,PXI (Vanden Abeele et al. 2020)
+geq_competence,GEQ – Competence,"Game Experience Questionnaire, competence: the player felt skilful and successful.",ux_satisfaction,5-point (0–4),0.0,4.0,"GEQ core module (IJsselsteijn, de Kort & Poels 2013)"
+geq_immersion,GEQ – Sensory and Imaginative Immersion,"Game Experience Questionnaire, sensory and imaginative immersion: the game was impressive, imaginative and rich, with an interesting story.",ux_satisfaction,5-point (0–4),0.0,4.0,"GEQ core module (IJsselsteijn, de Kort & Poels 2013)"
+geq_flow,GEQ – Flow,"Game Experience Questionnaire, flow: fully occupied with the game, losing track of time and of the outside world.",ux_satisfaction,5-point (0–4),0.0,4.0,"GEQ core module (IJsselsteijn, de Kort & Poels 2013)"
+geq_challenge,GEQ – Challenge,"Game Experience Questionnaire, challenge: the game was hard, put pressure on the player and needed much effort.",ux_satisfaction,5-point (0–4),0.0,4.0,"GEQ core module (IJsselsteijn, de Kort & Poels 2013)"
+geq_tension,GEQ – Tension/Annoyance,"Game Experience Questionnaire, tension/annoyance: the player felt annoyed, irritable and frustrated.",affective_emotion,5-point (0–4),0.0,4.0,"GEQ core module (IJsselsteijn, de Kort & Poels 2013)"
+geq_negative_affect,GEQ – Negative Affect,"Game Experience Questionnaire, negative affect: the game was tiresome or boring and put the player in a bad mood.",affective_emotion,5-point (0–4),0.0,4.0,"GEQ core module (IJsselsteijn, de Kort & Poels 2013)"
+geq_positive_affect,GEQ – Positive Affect,"Game Experience Questionnaire, positive affect: the player felt content and happy and enjoyed the game.",affective_emotion,5-point (0–4),0.0,4.0,"GEQ core module (IJsselsteijn, de Kort & Poels 2013)"
+imi_interest_enjoyment,IMI – Interest/Enjoyment,"Intrinsic Motivation Inventory, interest/enjoyment: the activity was fun and interesting to do.",ux_satisfaction,7-point (1–7),1.0,7.0,"IMI (Ryan 1982; McAuley, Duncan & Tammen 1989)"
+imi_perceived_competence,IMI – Perceived Competence,"Intrinsic Motivation Inventory, perceived competence: the participant felt skilled at the activity.",ux_satisfaction,7-point (1–7),1.0,7.0,"IMI (Ryan 1982; McAuley, Duncan & Tammen 1989)"
+imi_effort_importance,IMI – Effort/Importance,"Intrinsic Motivation Inventory, effort/importance: the participant tried hard and found it important to do well.",ux_satisfaction,7-point (1–7),1.0,7.0,"IMI (Ryan 1982; McAuley, Duncan & Tammen 1989)"
+imi_pressure_tension,IMI – Pressure/Tension,"Intrinsic Motivation Inventory, pressure/tension: the participant felt tense, nervous or pressured during the activity.",affective_emotion,7-point (1–7),1.0,7.0,"IMI (Ryan 1982; McAuley, Duncan & Tammen 1989)"
+imi_perceived_choice,IMI – Perceived Choice,"Intrinsic Motivation Inventory, perceived choice: the participant did the activity by their own choice.",ux_satisfaction,7-point (1–7),1.0,7.0,"IMI (Ryan 1982; McAuley, Duncan & Tammen 1989)"
+imi_value_usefulness,IMI – Value/Usefulness,"Intrinsic Motivation Inventory, value/usefulness: the activity has value and is useful for the participant.",ux_satisfaction,7-point (1–7),1.0,7.0,"IMI (Ryan 1982; McAuley, Duncan & Tammen 1989)"
+misc_rating,Misery Scale (MISC) motion-sickness rating,Misery Scale: one rating of motion sickness from 0 (no problems) to 10 (vomiting).,physiological_biometric,11-point (0–10),0.0,10.0,"MISC (Bos, MacKinnon & Patterson 2005)"
+slater_usoh_steed_presence,Presence (Slater–Usoh–Steed questionnaire),Slater-Usoh-Steed questionnaire: the sense of being in the virtual place as if it were a real place visited.,ux_satisfaction,7-point (1–7),1.0,7.0,"SUS presence questionnaire (Slater, Usoh & Steed 1994; Usoh et al. 2000)"
+flow_fks_total,Flow Short Scale (FKS) – Flow,Flow Short Scale total: mean of ten items on fluency of performance and absorption by the activity.,ux_satisfaction,7-point (1–7),1.0,7.0,"FKS (Rheinberg, Vollmeyer & Engeser 2003)"
+flow_fks_fluency,Flow Short Scale – Fluency of Performance,"Flow Short Scale, fluency: thoughts and actions run smoothly and the participant knows what to do.",ux_satisfaction,7-point (1–7),1.0,7.0,"FKS (Rheinberg, Vollmeyer & Engeser 2003)"
+flow_fks_absorption,Flow Short Scale – Absorption by Activity,"Flow Short Scale, absorption: the participant is absorbed in the activity and does not notice time passing.",ux_satisfaction,7-point (1–7),1.0,7.0,"FKS (Rheinberg, Vollmeyer & Engeser 2003)"
+embodiment_score,Avatar Embodiment,Avatar Embodiment Questionnaire: the virtual body felt like the participant's own body and under their control.,ux_satisfaction,7-point (1–7),1.0,7.0,Avatar Embodiment Questionnaire (Peck & Gonzalez-Franco 2021)
+words_per_minute,Text Entry Rate (WPM),"Text entry speed in words per minute, with five characters counted as one word.",performance,words per minute,,,
+kspc,Keystrokes per Character (KSPC),Keystrokes per character: key presses divided by the length of the entered text.,performance,keystrokes per character,,,
+msd_error_rate,Uncorrected Error Rate (MSD),"Uncorrected text entry errors: minimum string distance between the presented and the transcribed text, in percent.",performance,percent,0.0,100.0,
+total_error_rate,Total Error Rate (TER),"Text entry errors, corrected and uncorrected, in percent.",performance,percent,0.0,100.0,
+fitts_throughput,"Throughput (Fitts' law, bits/s)",Pointing throughput in bits per second: effective index of difficulty divided by movement time.,performance,bits/s,,,

@@ -1103,7 +1103,8 @@ Paired differences [95% CI], two-sided p (Holm over the 12 tests).
 
 Turn the E1/E2 harness into a released benchmark: gold (column → DV | none)
 labels from curated mappings across all catalog datasets, plus a human-labeled
-set of currently unmapped columns (two raters, Cohen's κ). Report
+set of currently unmapped columns (two raters, Cohen's κ; the sheet for
+the mapped columns is in [`analyses/mapping_agreement`](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/mapping_agreement)). Report
 retrieval@k, accuracy, abstention and precision at fixed coverage for
 string matching, embeddings, small and large LLMs, and LLM + plausibility.
 **Deliverable:** benchmark + leaderboard; this alone is a strong

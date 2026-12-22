@@ -79,7 +79,7 @@ Language models rename columns, write analysis code and simulate participants. T
 
 ## What is missing
 
-1. **Independent mapping.** A second group should map a sample of the studies, so that agreement can be measured.
+1. **Independent mapping.** A second person should map a sample of the columns, so that the agreement can be measured. [A sheet with 189 columns](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/mapping_agreement) and the script for the comparison are ready.
 2. **Checked definitions.** Claude drafted the 206 definitions of the measures. A person has to review them.
 3. **An archived copy of the data.** The analysis downloads files from the original repositories, and some links will break. Studies with a permissive licence should be archived under one DOI.
 4. **More fields.** Games, accessibility and visualization are rare in the corpus.

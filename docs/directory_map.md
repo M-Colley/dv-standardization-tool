@@ -19,6 +19,7 @@ analyses/                → Committed results, each folder with its README and 
     heldout/, heldout_2/ → The two pre-registered tests (frozen)
     decision_mapping/, free_naming/, simulated_participants/
                          → Experiments with local language models
+    mapping_agreement/   → Sheet and script to measure the agreement with a second person
     human_reference/     → Validation of the human reference values
     figures_chi/         → Figures
     output_*/            → Benchmark of the generative models and relations of the 39 development studies

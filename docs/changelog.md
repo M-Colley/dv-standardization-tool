@@ -33,6 +33,7 @@ This version corrects errors in the analysis, checks the data of the corpus, and
 - `opendv reference` describes what human studies found, plans a sample and compares a data set with the human studies ([validation](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/human_reference)).
 - `opendv mcp` serves the schema, the checks and the reference values to agents.
 - Two experiments: free names against the shared vocabulary ([`analyses/free_naming`](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/free_naming)) and simulated against human participants ([`analyses/simulated_participants`](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/simulated_participants)).
+- A sheet with 189 columns for a second person, and a script that measures the agreement with the curated mappings ([`analyses/mapping_agreement`](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/mapping_agreement)).
 - `analyses/opendv_corpus/run.sh` repeats the whole corpus analysis in about ten minutes. `report.py` writes the tables of the documentation from the result files, and a test compares the two.
 
 **Changed**
