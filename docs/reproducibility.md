@@ -92,10 +92,10 @@ When a study's tables exist only as pickles, convert them once and pin the resul
 
 | Result | Commands |
 |---|---|
-| 88-study corpus and figures | [`analyses/opendv_corpus/README.md`](../analyses/opendv_corpus/README.md) |
+| 88-study corpus and figures | [`analyses/opendv_corpus/README.md`](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/opendv_corpus) |
 | Decision models | `bash analyses/decision_mapping/run.sh development`, `bash analyses/decision_mapping/run.sh heldout` |
 | Free naming | `bash analyses/free_naming/run.sh` |
-| Simulated participants | the commands in [`analyses/simulated_participants/README.md`](../analyses/simulated_participants/README.md) |
+| Simulated participants | the commands in [`analyses/simulated_participants/README.md`](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/simulated_participants) |
 | Validation of the reference values | `python -m analyses.human_reference.validate` |
 | Pre-registered tests | `bash analyses/heldout/run.sh`, `bash analyses/heldout_2/run.sh` |
 | Generative models | `bash analyses/model_comparison/run.sh`, `bash analyses/schema_stability/run.sh`, `bash analyses/schema_stability_followup/run.sh` |
