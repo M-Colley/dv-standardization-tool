@@ -36,7 +36,7 @@ opendv suggest answers.csv --yaml > my_study_mapping.yaml
 opendv check-mapping my_study_mapping.yaml
 ```
 
-`opendv suggest` runs on your computer, and no data leaves it. For each column it does four things:
+`opendv suggest` runs on your computer, and no data leaves it. Names that the schema lists are taken over. For every other column it does four things:
 
 1. It skips identifiers, conditions, demographics and text (`schemas/llm_plausibility_rules.yaml`).
 2. It retrieves the 15 measures whose definitions are closest to the column name.

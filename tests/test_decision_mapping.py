@@ -92,6 +92,15 @@ def test_a_table_is_mapped_and_drafted_as_a_mapping():
     assert "# zzz: undecided" in text
 
 
+def test_a_draft_takes_over_the_names_of_the_schema():
+    df = pd.DataFrame({"SUS_total": [70, 82.5, 65], "mental demand of the task": [1, 5, 9]})
+    mapper = dm.DecisionMapper("m", asker=_asker({"mental demand of the task": "mental_demand"}), weights=dm.Weights())
+    decisions = dm.suggest(df, mapper)
+    assert [(d.column, d.dv) for d in decisions] == [("SUS_total", "usability"),
+                                                     ("mental demand of the task", "mental_demand")]
+    assert "SUS_total: usability  # name in the schema" in dm.draft_mapping(decisions)
+
+
 def test_the_plausibility_rules_apply_and_are_named():
     df = pd.DataFrame({"participant_id": [1, 2, 3], "remarks": ["a", "b", "c"], "effort (ms)": [900, 1200, 4000]})
     asked = []
@@ -111,10 +120,10 @@ def test_the_plausibility_rules_apply_and_are_named():
 
 def test_the_command_works_without_a_server(tmp_path, capsys):
     path = tmp_path / "answers.csv"
-    pd.DataFrame({"mental_demand": [1, 2, 3], "zzz": [1, 2, 3]}).to_csv(path, index=False)
+    pd.DataFrame({"Mental demand (0-20)": [1, 2, 3], "zzz": [1, 2, 3]}).to_csv(path, index=False)
     assert dm.main([str(path), "--model", "none", "--json"]) == 0
     decisions = {d["column"]: d for d in json.loads(capsys.readouterr().out)}
-    assert decisions["mental_demand"]["best"] == "mental_demand"
+    assert decisions["Mental demand (0-20)"]["best"] == "mental_demand"
     assert decisions["zzz"]["dv"] is None
 
 
@@ -124,7 +133,7 @@ def test_a_missing_server_is_named(tmp_path, capsys, monkeypatch):
 
     monkeypatch.setattr(dm, "ollama_asker", lambda: refuse)
     path = tmp_path / "answers.csv"
-    pd.DataFrame({"effort": [1, 2]}).to_csv(path, index=False)
+    pd.DataFrame({"Effort (0-20)": [1, 2]}).to_csv(path, index=False)
     assert dm.main([str(path)]) == 1
     assert "--model none" in capsys.readouterr().err
 

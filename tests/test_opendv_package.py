@@ -19,7 +19,9 @@ REPO = Path(__file__).resolve().parents[1]
 # ── Public API ───────────────────────────────────────────────────────────────
 
 def test_standardize_maps_schema_aliases_and_keeps_unknown_columns():
-    out = opendv.standardize(pd.DataFrame({"TLX1": [5], "participant": ["P1"], "whatever": [1]}))
+    raw = pd.DataFrame({"TLX1": [5], "participant": ["P1"], "whatever": [1]})
+    out = opendv.standardize(raw)
+    assert list(raw.columns) == ["TLX1", "participant", "whatever"]  # the input stays as it was
     assert list(out.columns) == ["mental_demand", "participant", "whatever"]
 
 

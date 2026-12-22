@@ -47,7 +47,10 @@ def standardize(
     from opendv.convert_dv import load_schema, standardize_columns
     from opendv.data_loaders import load_input_file
 
-    frame = load_input_file(str(data), allow_pickle=allow_pickle) if isinstance(data, (str, Path)) else data
+    if isinstance(data, (str, Path)):
+        frame = load_input_file(str(data), allow_pickle=allow_pickle)
+    else:
+        frame = data.copy(deep=False)  # the caller's table keeps its names
     if mapping is None:
         schema = schema_path or SCHEMAS_DIR / "standard_dv_mapping.yaml"
         mapping = load_schema(str(schema))["mapping"]

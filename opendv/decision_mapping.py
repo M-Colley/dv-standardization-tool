@@ -324,6 +324,17 @@ class DecisionMapper:
         return decisions
 
 
+def suggest(df: pd.DataFrame, mapper: DecisionMapper, file: str = "") -> list[Decision]:
+    """One decision per column of a table without a mapping. Names that the schema lists are taken
+    over, as in the batch, and *mapper* decides about the others."""
+    from opendv.convert_dv import load_schema as load_names
+
+    known = load_names(str(SCHEMAS_DIR / "standard_dv_mapping.yaml"))["mapping"]
+    listed = {c: known.get(c) or known.get(c.lower()) for c in map(str, df.columns)}
+    asked = {d.column: d for d in mapper.map_table(df, [c for c, dv in listed.items() if not dv], file)}
+    return [asked.get(c) or Decision(c, dv, 1.0, dv, {dv: 1.0}, "name in the schema") for c, dv in listed.items()]
+
+
 def draft_mapping(decisions: Iterable[Decision], shown: int = 3) -> str:
     """A study mapping (YAML) with the accepted DVs. The other columns are comments that name
     their likeliest measures, for a person to decide."""
@@ -331,7 +342,7 @@ def draft_mapping(decisions: Iterable[Decision], shown: int = 3) -> str:
     for d in decisions:
         if d.dv:
             entry = yaml.safe_dump({d.column: d.dv}, allow_unicode=True, width=float("inf")).strip()
-            lines.append(f"{entry}  # {d.probability:.2f}")
+            lines.append(f"{entry}  # {d.note or format(d.probability, '.2f')}")
             continue
         ranked = sorted(((p, dv) for dv, p in d.probabilities.items() if dv != NONE_OPTION), reverse=True)[:shown]
         guesses = ", ".join(f"{dv} {p:.2f}" for p, dv in ranked)
@@ -357,7 +368,7 @@ def main(argv: list[str] | None = None) -> int:
     mapper = DecisionMapper(None if args.model == NAMES_ONLY else args.model,
                             DecisionSettings(threshold=args.threshold))
     try:
-        decisions = mapper.map_table(load_input_file(args.table), file=args.table.name)
+        decisions = suggest(load_input_file(args.table), mapper, args.table.name)
     except DecisionBackendError as exc:
         print(f"{exc} Or use --model none.", file=sys.stderr)
         return 1

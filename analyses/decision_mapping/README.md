@@ -1,6 +1,6 @@
 # Mapping dataset columns with a local decision model
 
-The committed benchmark of the generative models ([`docs/llm_model_evaluation.md`](../../docs/llm_model_evaluation.md)) shows two errors of the pipeline's LLM step. The model has to name one of eight candidate DVs, so it also names one for a condition, an age or a log entry. In the 39 development studies, 1,395 of 1,942 columns received a DV and 181 of these answers were right. Nothing in the output tells the right answers from the wrong ones.
+The committed benchmark of the generative models ([research agenda](../../docs/research_agenda.md), sections 2.2 to 2.7) shows two errors of the pipeline's LLM step. The model has to name one of eight candidate DVs, so it also names one for a condition, an age or a log entry. In the 39 development studies, 1,395 of 1,942 columns received a DV and 181 of these answers were right. Nothing in the output tells the right answers from the wrong ones.
 
 This folder tests a different step ([`opendv/decision_mapping.py`](../../opendv/decision_mapping.py)). It can answer "none of these", and it states a probability.
 
