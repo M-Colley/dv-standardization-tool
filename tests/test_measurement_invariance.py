@@ -119,3 +119,23 @@ def test_invariance_by_dv_takes_the_scale_level_for_its_items():
     assert mi.invariance_by_dv(table) == {
         "usability": "metric (a; b)", "SUS1": "metric (a; b)", "SUS2": "none (a; c)", "other": "none (a; c)",
     }
+
+
+def test_a_study_with_a_constant_item_is_left_out_and_named(monkeypatch):
+    items = ["mental_demand", "physical_demand", "temporal_demand", "performance", "effort", "frustration"]
+    rng = np.random.default_rng(0)
+    studies = {name: pd.DataFrame(rng.integers(0, 21, (60, 6)), columns=items) for name in ("a", "b", "desk_task")}
+    studies["desk_task"]["physical_demand"] = 0
+    fit = {"cfi.robust": 0.8, "rmsea.robust": 0.2, "srmr": 0.1, "chisq.scaled": 9.0, "df.scaled": 9.0}
+    monkeypatch.setattr(mi, "lavaan_available", lambda: True)
+    monkeypatch.setattr(mi, "fit_levels", lambda frame, scale, names: {"levels": {"configural": fit}})
+
+    table = mi.run_invariance(studies)
+    assert set(table["studies"]) == {"a; b"}
+    assert table["warning"].str.contains("desk_task left out, no variance in physical_demand").all()
+
+
+def test_a_scale_of_two_items_is_not_tested():
+    rng = np.random.default_rng(0)
+    studies = {name: pd.DataFrame(rng.integers(1, 6, (60, 2)), columns=["tia_k09", "tia_k14"]) for name in "ab"}
+    assert mi.scale_frames(studies) == []
