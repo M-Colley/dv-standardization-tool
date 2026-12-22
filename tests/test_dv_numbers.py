@@ -12,6 +12,27 @@ def _numbers(values, dv="trust_rating"):
     return msa._canonical_numeric_frame(pd.DataFrame({dv: values}))
 
 
+def test_an_average_of_answers_keeps_the_scale_of_the_answers():
+    # The averages reach 5.5, which fits the 1-5 scale of trust_rating within its tolerance.
+    answers = pd.DataFrame({"trust_rating": [1, 7, 4, 3], "trust_rating__dup_2": [2, 4, 4, 3]})
+    summary = msa.harmonized_summary({"s": answers}, harmonize_scales=True).iloc[0]
+    assert summary["scale_note"] == "rescaled 1.0-7.0 -> 1.0-5.0"
+    assert summary["mean"] == pytest.approx(1 + (3.5 - 1) * 4 / 6)
+    items = pd.DataFrame({"trust_rating": [1.5, 5.5], "trust_rating__item_1": [1, 7], "trust_rating__item_2": [2, 4]})
+    assert msa.harmonized_summary({"s": items}, harmonize_scales=True).iloc[0]["scale_note"].startswith("rescaled 1.0-7")
+
+
+def test_a_nine_point_scale_starts_at_one():
+    assert msa._detect_scale_range(pd.Series([1, 9]), (1.0, 7.0)) == (1.0, 9.0)
+    assert msa._detect_scale_range(pd.Series([0, 9]), (1.0, 5.0)) == (0.0, 9.0)
+
+
+def test_counts_and_shares_are_not_pooled():
+    summary = msa.harmonized_summary({"s": pd.DataFrame({"error_rate": [0.0, 3.0, 1.0]})}, harmonize_scales=True)
+    assert summary.iloc[0]["n"] == 0
+    assert summary.iloc[0]["scale_note"].startswith("not pooled")
+
+
 def test_single_text_cells_become_missing():
     out = _numbers(["How much do you trust the system?", *[1, 5, 3] * 9])
     assert out["trust_rating"].notna().sum() == 27

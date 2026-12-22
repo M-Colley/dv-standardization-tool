@@ -71,7 +71,8 @@ def _answers(df: pd.DataFrame, participant: pd.Series, design: StudyDesign | Non
     """``{measure: participant, value}`` with one row per participant and condition.
 
     Rows of one participant in the same condition (trials) are averaged. Without a declared
-    design every row counts as one answer."""
+    design every row counts as one answer. ``attrs["recorded"]`` holds the lowest and highest
+    answer before averaging."""
     condition = pd.Series("", index=df.index)
     for factor in design.factors if design else ():
         condition = condition + "|" + factor.level_series(df).astype(str)
@@ -79,15 +80,22 @@ def _answers(df: pd.DataFrame, participant: pd.Series, design: StudyDesign | Non
         if column in df.columns:
             condition = condition + "|" + df[column].astype(str)
     parts: dict[str, list[pd.DataFrame]] = {}
+    ranges: dict[str, list[tuple[float, float]]] = {}
     for number, table in enumerate(_repetitions(df)):
-        canonical = msa._canonical_numeric_frame(table)
+        recorded: dict[str, tuple[float, float]] = {}
+        canonical = msa._canonical_numeric_frame(table, recorded=recorded)
         for dv in relations.construct_level_dvs(canonical.columns, "curated"):
             part = pd.DataFrame({"participant": participant, "condition": condition + f"|{number}",
                                  "value": canonical[dv]}).dropna()
             if design and design.factors:
                 part = part.groupby(["participant", "condition"], as_index=False)["value"].mean()
             parts.setdefault(dv, []).append(part)
-    return {dv: pd.concat(frames, ignore_index=True) for dv, frames in parts.items()}
+            ranges.setdefault(dv, []).append(recorded[dv])
+    tables = {dv: pd.concat(frames, ignore_index=True) for dv, frames in parts.items()}
+    for dv, table in tables.items():
+        lowest, highest = zip(*ranges[dv], strict=True)
+        table.attrs["recorded"] = min(lowest), max(highest)
+    return tables
 
 
 def variance_components(answers: pd.DataFrame) -> tuple[float, float, float]:
@@ -116,7 +124,7 @@ def variance_components(answers: pd.DataFrame) -> tuple[float, float, float]:
 def _scales() -> dict[str, tuple[float, float]]:
     """Measures with a fixed answer scale. Times and counts depend on the task and are left out."""
     return {dv: info["canonical_range"] for dv, info in msa._load_dv_measurement_metadata().items()
-            if info.get("canonical_range") is not None}
+            if info.get("canonical_range") is not None and not info["mixed_units"]}
 
 
 def study_measures(study: str, df: pd.DataFrame, participant: pd.Series,
@@ -127,7 +135,7 @@ def study_measures(study: str, df: pd.DataFrame, participant: pd.Series,
         scale = _scales().get(dv)
         if scale is None or answers["participant"].nunique() < MIN_PARTICIPANTS:
             continue
-        detected = msa._detect_scale_range(answers["value"], scale)
+        detected = msa._detect_scale_range(answers["value"], scale, answers.attrs.get("recorded"))
         if detected is None:
             continue
         note = ""

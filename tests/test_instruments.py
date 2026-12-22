@@ -113,6 +113,26 @@ def test_ambiguous_coding_is_reported(caplog):
     assert "fits codings" in caplog.text
 
 
+def test_conditions_side_by_side_are_averaged():
+    """Two conditions in one row. The batch had averaged only the first item (``__item_N``)."""
+    first = {f"SUS{i}": [5.0 if i % 2 else 1.0] for i in range(1, 11)}
+    second = {f"SUS{i}__dup_2": [3.0] for i in range(1, 11)}
+    assert _score({**first, **second})["sus_score"].iloc[0] == pytest.approx((100 + 50) / 2)
+    mixed = {**first, **second, "SUS1": [4.0], "SUS1__item_1": [5.0], "SUS1__item_2": [3.0]}
+    del mixed["SUS1__dup_2"]
+    assert _score(mixed)["sus_score"].iloc[0] == pytest.approx((100 + 50) / 2)
+    columns = instruments.score_item_columns(pd.DataFrame(mixed), REGISTRY.values())["sus_score"]
+    assert len(columns) == 19 and "SUS2__dup_2" in columns
+
+
+def test_the_coding_is_read_from_the_recorded_answers():
+    """Answers from 0 to 100, averaged over two conditions, never leave the 0-20 range here."""
+    items = ["mental_demand", "physical_demand", "temporal_demand", "performance", "effort", "frustration"]
+    frame = pd.DataFrame({item: [18.0] for item in items})
+    frame["effort"], frame["effort__item_1"], frame["effort__item_2"] = 15.0, 0.0, 30.0
+    assert instruments.observed_coding(frame, REGISTRY["nasa_tlx_raw"]) == (0.0, 100.0)
+
+
 def test_out_of_range_answers_are_not_scored():
     cols = {f"SUS{i}": [7.0] for i in range(1, 11)}
     out, records = instruments.score_frame(pd.DataFrame(cols), [REGISTRY["sus"]])

@@ -9,6 +9,9 @@
 - **mixed scales**: files or columns of one study hold the same measure on different scales. The
   analysis detects one scale per study and measure, so the others end up too small. Remedy:
   ``scale_conversions``, with ``files`` when the column names are the same.
+- **short scales**: every answer stays below the end of a shorter common scale, such as 1 to 5 for a
+  measure from 1 to 7. The analysis then pools the answers as if the study had used the longer scale.
+  Remedy: ``scale_conversions``, when the study's documentation confirms the shorter scale.
 - **text cells**: a column of a measure holds text. The analysis reads the column as numbers when at
   least 90% of its cells are numbers, and leaves the measure out otherwise. The usual causes are a row of
   question texts (``exclude_rows``), answers stored as labels (``value_labels``) and damaged numbers.
@@ -37,16 +40,41 @@ import pandas as pd
 from opendv.analysis import multi_study_analysis as msa
 
 FINDING_COLUMNS = ["study", "check", "where", "finding"]
+#: Upper ends of common rating scales.
+SCALE_ENDS = (5, 7, 9, 10)
 
 
-def mixed_scales(meta_view: pd.DataFrame) -> list[dict[str, str]]:
-    """Measures that the files or columns of one study hold on different scales."""
+def _rated(meta_view: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, tuple[float, float]]]:
+    """The columns of measures with a fixed scale (5 values or more), and the scale of every measure."""
     ranges = {dv: info["canonical_range"] for dv, info in msa._load_dv_measurement_metadata().items()
               if info.get("canonical_range")}
     table = meta_view.assign(dv=meta_view["canonical_dv"].astype(str).str.replace(r"__dup_\d+$", "", regex=True))
     for column in ("n", "min", "max"):
         table[column] = pd.to_numeric(table[column], errors="coerce")
-    table = table[table["dv"].isin(list(ranges)) & (table["n"] >= 5)].dropna(subset=["min", "max"])
+    return table[table["dv"].isin(list(ranges)) & (table["n"] >= 5)].dropna(subset=["min", "max"]), ranges
+
+
+def ends_short(lowest: float, highest: float, scale: tuple[float, float]) -> bool:
+    """The highest answer is the end of a common rating scale, and *scale* goes on."""
+    return scale[0] >= 0 and lowest >= 0 and highest in SCALE_ENDS and highest < scale[1]
+
+
+def short_scales(meta_view: pd.DataFrame, min_answers: int = 10) -> list[dict[str, str]]:
+    """Measures whose answers end where a shorter common scale ends."""
+    table, ranges = _rated(meta_view)
+    found: dict[tuple, list[str]] = {}
+    for (study, dv), group in table.groupby(["source_id", "dv"]):
+        highest = group["max"].max()
+        if ends_short(group["min"].min(), highest, ranges[dv]) and group["n"].sum() >= min_answers:
+            found.setdefault((study, highest, *ranges[dv]), []).append(dv)
+    return [{"study": study, "check": "short scales", "where": ", ".join(dvs), "finding": (
+        f"no answer above {highest:g} on a scale from {low:g} to {high:g}; declare the scale if the study used "
+        f"a shorter one")} for (study, highest, low, high), dvs in found.items()]
+
+
+def mixed_scales(meta_view: pd.DataFrame) -> list[dict[str, str]]:
+    """Measures that the files or columns of one study hold on different scales."""
+    table, ranges = _rated(meta_view)
     found = []
     for (study, dv), group in table.groupby(["source_id", "dv"]):
         whole = _scale(group["min"].min(), group["max"].max(), ranges[dv])
@@ -71,15 +99,18 @@ def text_cells(meta_view: pd.DataFrame) -> list[dict[str, str]]:
         return []
     table = meta_view.assign(dv=meta_view["canonical_dv"].astype(str).str.replace(r"__dup_\d+$", "", regex=True))
     table = table[table["dv"].isin(list(msa._load_dv_measurement_metadata())) & (table["n_text"] > 0)]
-    found = []
+    found: dict[tuple, dict] = {}
     for (study, dv), group in table.groupby(["source_id", "dv"]):
         text, cells = int(group["n_text"].sum()), int((group["n"] + group["n_text"]).sum())
-        used = (group["n"] >= msa.MIN_NUMERIC_SHARE * (group["n"] + group["n_text"])).all()
+        used = bool((group["n"] >= msa.MIN_NUMERIC_SHARE * (group["n"] + group["n_text"])).all())
         example = group.loc[group["n_text"].idxmax()]
-        found.append({"study": study, "check": "text cells", "where": dv, "finding": (
-            f"{text} of {cells} cells are text, e.g. in '{example['original_alias']}' of {example['dataset_id']}; "
-            + ("they count as missing" if used else "the measure can be missing from the analysis"))})
-    return found
+        hit = found.setdefault((study, text, cells, used), {"dvs": [], "example": example})  # one row of texts
+        hit["dvs"].append(dv)
+    return [{"study": study, "check": "text cells", "where": ", ".join(hit["dvs"]), "finding": (
+        f"{text} of {cells} cells are text, e.g. in '{hit['example']['original_alias']}' of "
+        f"{hit['example']['dataset_id']}; "
+        + ("they count as missing" if used else "the measure can be missing from the analysis"))}
+        for (study, text, cells, used), hit in found.items()]
 
 
 def _scale(lowest: float, highest: float, canonical: tuple[float, float]) -> tuple[float, float] | None:
@@ -125,7 +156,8 @@ def unusual_values(batch_dir: Path, studies: list[str] | None = None) -> list[di
 def check_batch(batch_dir: Path, studies: list[str] | None = None) -> pd.DataFrame:
     """All findings of a batch, one row each."""
     meta_view = pd.read_csv(batch_dir / "meta_view.csv", low_memory=False)
-    found = recorded_warnings(batch_dir) + mixed_scales(meta_view) + text_cells(meta_view)
+    found = (recorded_warnings(batch_dir) + mixed_scales(meta_view) + short_scales(meta_view)
+             + text_cells(meta_view))
     table = pd.DataFrame(found, columns=FINDING_COLUMNS)
     if studies:
         table = table[table["study"].isin(studies)]

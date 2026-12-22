@@ -99,7 +99,8 @@ def test_compare_flags_answers_that_vary_too_little():
     assert not spread(_table(rng))["flag"]
     assert spread(_table(rng, sd_scale=0.2))["flag"]
     constant = _table(rng).assign(mental_demand=10.0, mental_demand__dup_2=10.0)
-    assert spread(constant)["p"] == 0
+    assert spread(constant)["flag"]
+    assert spread(constant)["p"] == pytest.approx(1 / 13)  # none of the 12 human studies has constant answers
 
 
 def test_compare_reads_raw_names_and_scores_questionnaires():

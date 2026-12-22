@@ -1,7 +1,7 @@
 # CORPUS COPY of analyses/heldout/mappings/ehmi_infrastructure_2024_mapping.yaml (frozen with its pre-registered test; not revised).
 # Written by python -m analyses.opendv_corpus.corrections; the corrections found by the corpus audits
 # of 2026-11-15 and 2026-12-22 are marked 'corpus correction'. Used only by analyses/opendv_corpus/.
-# Corrections: Mental demand (1 to 10) ...: [1, 10] -> [0, 20]; Total workload (1 to 10): [1, 10] -> [0, 100]
+# Corrections: Mental demand (1 to 10) ...: [1, 10] -> [0, 20]; Total workload (1 to 10): [1, 10] -> [0, 100]; Trust in the interacting vehicle, from 1 (no trust) to 10 (extremely): [1, 10] -> [1, 5]; Perceived criticality of the interaction, from 1 (harmless) to 10 (uncontrollable): [0, 10] -> [1, 100]
 #
 # Held-out mapping for ehmi_infrastructure_2024 (docs/preregistration_heldout_relations.md).
 # Paper: "eHMI on the vehicle or on the infrastructure? A driving simulator study", EJTIR 2024,
@@ -61,3 +61,21 @@ scale_conversions:
   - 0
   - 100
   reason: NASA-TLX total on 1-10 (column header); TLX_SCORE is 0-100
+- columns:
+  - Trust in the interacting vehicle, from 1 (no trust) to 10 (extremely)
+  from:
+  - 1
+  - 10
+  to:
+  - 1
+  - 5
+  reason: trust on 1-10 (column header); trust_rating is 1-5
+- columns:
+  - Perceived criticality of the interaction, from 1 (harmless) to 10 (uncontrollable)
+  from:
+  - 0
+  - 10
+  to:
+  - 1
+  - 100
+  reason: criticality up to 10 (column header, which starts at 1; six answers are 0); perceived_risk is 1-100

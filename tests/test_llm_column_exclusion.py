@@ -330,3 +330,25 @@ def test_tsv_tables_are_loaded_with_their_column_provenance(tmp_path):
     expected = {("raw/trials.tsv", "task_completion_time__dup_2"), ("raw/trials.tsv", "trust_rating")}
     for name in ("all", "clean"):
         assert {(row["dataset_id"], row["column"]) for row in loaded[name].set_aside} == expected
+
+
+def test_columns_the_mapping_left_unlabelled_are_not_read_by_name(tmp_path):
+    """A 27-item sickness questionnaire was scored as the 16-item one, because its columns are named SSQ1 to SSQ27."""
+    rng = np.random.default_rng(3)
+    df = _tlx_frame(rng, 12)
+    df["Acceptance1"] = rng.integers(1, 8, 12)  # matches acceptance_1, an alias of AOA1
+    for item in range(1, 28):
+        df[f"SSQ{item}"] = rng.integers(0, 4, 12)
+    raw = {name: "" for name in df.columns if name.startswith(("Acceptance", "SSQ"))}
+    meta_rows: list[dict] = []
+    _write_table(tmp_path / "standardized" / "s", "a", "raw/a.csv", df, raw, meta_rows, "s")
+    pd.DataFrame(meta_rows).to_csv(tmp_path / "meta_view.csv", index=False)
+
+    provenance = msa.load_column_provenance(tmp_path / "meta_view.csv")
+    studies = msa.load_studies(tmp_path / "standardized", column_provenance=provenance)
+    assert set(msa._canonicalize_studies(studies)["s"].columns) == {*TLX, "TLX_SCORE"}
+    # The other raw columns stay, for example as conditions of a study design.
+    assert "SSQ27" in studies["s"].columns
+    # Without the record of the batch, names are all there is.
+    names_only = msa._canonicalize_studies(msa.load_studies(tmp_path / "standardized"))["s"].columns
+    assert {"AOA1", "ssq_total"} <= set(names_only)

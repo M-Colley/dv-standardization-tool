@@ -67,3 +67,11 @@ NichtErkennen_Piktogramm_Dim1: meta_communication_clarity_sum
 
 # --- Participants ---------------------------------------------------------------
 Proband: meta_participant_id
+
+# --- Scale ----------------------------------------------------------------------
+scale_conversions:
+  - columns: [VFA_E1D_Eindeutigkeit, VFA_E1P_Eindeutigkeit, VFA_E1K_Eindeutigkeit, VFA_E1L_Eindeutigkeit,
+              VFA_NE1D_Eindeutigkeit, VFA_NE1P_Eindeutigkeit, VFA_NE1K_Eindeutigkeit, VFA_NE1L_Eindeutigkeit]
+    from: [1, 6]
+    to: [1, 5]
+    reason: six-point agreement scale (codebook); understanding_rating is 1-5 (added 2026-12-22)

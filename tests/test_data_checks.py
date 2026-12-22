@@ -58,6 +58,19 @@ def test_files_on_different_scales_are_found():
     assert dc.mixed_scales(_meta([("exp1.csv", 0, 20), ("exp2.csv", 1, 14)])) == []
 
 
+def test_answers_that_end_at_a_shorter_scale_are_found():
+    def rating(dv, highest, n=40):
+        return {"source_id": "s", "dataset_id": "a.csv", "canonical_dv": dv, "original_alias": dv, "n": n, "min": 1,
+                "max": highest}
+
+    found = dc.short_scales(pd.DataFrame([rating("aesthetics_rating", 5), rating("acceptance_rating", 5)]))
+    assert [(hit["where"], hit["study"]) for hit in found] == [("acceptance_rating, aesthetics_rating", "s")]
+    assert "no answer above 5 on a scale from 1 to 7" in found[0]["finding"]
+    # 6 is no end of a common scale, 7 is the end of this one, and four answers say nothing.
+    for highest, n in ((6, 40), (7, 40), (5, 4)):
+        assert dc.short_scales(pd.DataFrame([rating("aesthetics_rating", highest, n)])) == []
+
+
 def test_check_batch_collects_the_findings_of_every_check(tmp_path, monkeypatch):
     folder = tmp_path / "standardized" / "s"
     folder.mkdir(parents=True)

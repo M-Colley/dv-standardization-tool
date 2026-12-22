@@ -12,7 +12,7 @@ import json
 import logging
 import os
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from functools import lru_cache
@@ -299,6 +299,18 @@ def _analysis_dv_key(column: Any, derived_items: frozenset[str]) -> str | None:
     return normalized if normalized in derived_items else None
 
 
+def _unlabelled_measures(categories: Mapping[str, str], derived_items: frozenset[str]) -> list[str]:
+    """Columns that the batch left without a label although an analysis would read them by name.
+
+    Names match more loosely here than in the batch (``Acceptance1`` and ``acceptance_1``, an alias
+    of ``AOA1``), and questionnaires list their items by number (``SSQ1`` to ``SSQ16``, but another
+    version of the questionnaire has 27 items). The batch or the study's mapping decided that these
+    columns hold no known measure, so no analysis may bring them back.
+    """
+    return [name for name, category in categories.items()
+            if category in {"unknown", "blocked"} and _analysis_dv_key(name, derived_items) is not None]
+
+
 def _llm_columns_to_drop(
     tables: list[dict[str, str]], mode: str, derived_items: frozenset[str]
 ) -> list[set[str]]:
@@ -373,11 +385,13 @@ class StudyFrames(dict):
 class CanonicalFrames(dict):
     """``{study: canonical frame}`` with ``mapping_sources[(study, dv)]``, the
     category of the column(s) that stand for each DV, for studies whose
-    column provenance is known."""
+    column provenance is known, and ``recorded_ranges[(study, dv)]``, the
+    lowest and highest answer before columns were averaged."""
 
     def __init__(self, *args: Any, **kwargs: Any):
         super().__init__(*args, **kwargs)
         self.mapping_sources: dict[tuple, str] = {}
+        self.recorded_ranges: dict[tuple, tuple[float, float]] = {}
 
 
 def _study_column_provenance(studies: Any, study: str) -> dict[str, str] | None:
@@ -473,7 +487,8 @@ def _load_dv_measurement_metadata(
     """Return measurement metadata per canonical DV id.
 
     Each value dict has keys: primary_unit, scale_type, direction, cluster,
-    and optionally canonical_range (parsed from primary_unit).
+    mixed_units (a DV that holds counts or shares), and optionally
+    canonical_range (parsed from primary_unit).
     """
     path = Path(schema_path)
     if not path.is_file():
@@ -504,6 +519,8 @@ def _load_dv_measurement_metadata(
             info["canonical_range"] = (float(cr[0]), float(cr[1]))
         elif rng := _parse_scale_range(primary_unit):
             info["canonical_range"] = rng
+        # Shares have a fixed range and counts have none, so their means cannot be pooled.
+        info["mixed_units"] = "canonical_range" in info and "count" in (meas.get("allowed_units") or [])
         meta[dv_id] = info
 
     return meta
@@ -575,8 +592,12 @@ def _canonicalize_dv_name(name: str) -> str | None:
 
 # ── Scale harmonization ─────────────────────────────────────────────────────
 
-def _detect_scale_range(series: pd.Series, canonical_range: tuple[float, float]) -> tuple[float, float] | None:
+def _detect_scale_range(series: pd.Series, canonical_range: tuple[float, float],
+                        recorded: tuple[float, float] | None = None) -> tuple[float, float] | None:
     """Heuristically detect the actual scale range of a data series.
+
+    *recorded* is the lowest and highest answer before columns were averaged. An average of
+    several 1-7 answers rarely reaches 7 and would look like a shorter scale.
 
     If the observed data clearly exceeds the canonical range, infer the
     narrowest common scale that holds every value (e.g. 1-7 for 1-7 answers
@@ -587,6 +608,8 @@ def _detect_scale_range(series: pd.Series, canonical_range: tuple[float, float])
     its own range, e.g. weighted NASA-TLX sums of 193-1493 read as 0-100.)
     """
     smin, smax = float(series.min()), float(series.max())
+    if recorded is not None:
+        smin, smax = min(smin, recorded[0]), max(smax, recorded[1])
     cmin, cmax = canonical_range
     cspan = cmax - cmin
     if cspan <= 0:
@@ -606,7 +629,7 @@ def _detect_scale_range(series: pd.Series, canonical_range: tuple[float, float])
             (0, 20), (1, 20),   # 21-point scales (common in psychology)
             (0, 21), (1, 21),   # explicit 21-point
             (0, 10), (1, 10),   # 11-point
-            (0, 9), (1, 9),     # 9-point (SAM)
+            (1, 9), (0, 9),     # 9-point (SAM, Paas)
             (1, 7), (0, 7),     # 7-point
             (1, 5), (0, 5),     # 5-point
             (0, 100), (1, 100), # VAS / percentage
@@ -927,6 +950,12 @@ def load_study_variants(
                 if column_provenance is not None
                 else {}
             )
+            unlabelled = _unlabelled_measures(categories, derived_items)
+            if unlabelled:
+                df = df.drop(columns=[col for col in df.columns if str(col) in unlabelled])
+                categories = {col: category for col, category in categories.items() if col not in unlabelled}
+                print(f"  [{project_key}] left out {len(unlabelled)} column(s) that the mapping left unlabelled: "
+                      f"{', '.join(unlabelled[:5])}{' ...' if len(unlabelled) > 5 else ''}")
             # concat, because inserting into a wide table that a parser built column by column warns
             df = pd.concat([df, pd.Series(dataset_id, index=df.index, name=SOURCE_FILE_COLUMN)], axis=1)
             tables.append((dataset_id, df, categories))
@@ -1111,6 +1140,7 @@ def _canonical_numeric_frame(
     df: pd.DataFrame,
     column_provenance: dict[str, str] | None = None,
     sources: dict[str, str] | None = None,
+    recorded: dict[str, tuple[float, float]] | None = None,
 ) -> pd.DataFrame:
     """One numeric column per canonical DV.
 
@@ -1127,7 +1157,9 @@ def _canonical_numeric_frame(
     column that is not LLM-mapped is kept before any LLM-mapped one, whatever
     their counts: until 2026-11-14 an LLM column with more rows displaced a
     curated column or a score derived from curated items. ``sources``, when
-    given, receives the category of the column(s) kept for each DV.
+    given, receives the category of the column(s) kept for each DV, and
+    ``recorded`` the lowest and highest answer in these columns and in the
+    items that the batch averaged into them.
     """
     selected: dict[str, pd.Series] = {}
     priorities: dict[str, tuple[int, int, int, int]] = {}
@@ -1135,6 +1167,7 @@ def _canonical_numeric_frame(
 
     numbers: dict[str, pd.Series] = {}
     families: dict[str, list[str]] = {}
+    items: dict[str, list[pd.Series]] = {}
     for col in df.columns:
         lowered = col.lower()
         if lowered in ID_LIKE_COLUMNS or col == SOURCE_FILE_COLUMN:
@@ -1142,11 +1175,14 @@ def _canonical_numeric_frame(
         # ``<dv>__item_N`` columns are the inputs of a composite whose score is
         # the bare ``<dv>`` column; N is their column order, not the scale's
         # item number, so they must not be read as ``<dv>_item_0N``.
-        if is_item_suffixed(col):
-            continue
-        name = _strip_dup_suffix(col)
+        item = is_item_suffixed(col)
+        name = _strip_dup_suffix(strip_item_suffix(col) if item else col)
         canonical = _canonicalize_dv_name(name)
         values = _dv_numbers(df[col], canonical) if canonical else None
+        if item:
+            if values is not None:
+                items.setdefault(name, []).append(values)
+            continue
         if values is not None:
             numbers[col] = values
             families.setdefault(name, []).append(col)
@@ -1168,6 +1204,9 @@ def _canonical_numeric_frame(
             selected[canonical] = series
             priorities[canonical] = priority
             chosen_category[canonical] = category
+            if recorded is not None:
+                answers = [numbers[member] for member in members] + items.get(col, [])
+                recorded[canonical] = (min(float(a.min()) for a in answers), max(float(a.max()) for a in answers))
 
     if sources is not None:
         sources.update(chosen_category)
@@ -1186,7 +1225,9 @@ def _canonicalize_studies(studies: dict[str, pd.DataFrame]) -> CanonicalFrames:
     for name, df in studies.items():
         provenance = _study_column_provenance(studies, name)
         sources: dict[str, str] = {}
-        out[name] = _canonical_numeric_frame(df, provenance, sources)
+        recorded: dict[str, tuple[float, float]] = {}
+        out[name] = _canonical_numeric_frame(df, provenance, sources, recorded)
+        out.recorded_ranges.update({(name, dv): found for dv, found in recorded.items()})
         if provenance is not None:
             out.mapping_sources.update({(name, dv): category for dv, category in sources.items()})
     return out
@@ -1299,6 +1340,7 @@ def harmonized_summary(
     rows = []
     canonical_frames = _resolve_canonical(studies, canonical_studies)
     pooled_sources = getattr(canonical_frames, "mapping_sources", None) or {}
+    recorded = getattr(canonical_frames, "recorded_ranges", None) or {}
     for study, df in canonical_frames.items():
         raw = studies.get(study)
         ids = _participant_ids(study, raw) if raw is not None and not raw.empty else None
@@ -1311,8 +1353,11 @@ def harmonized_summary(
             if harmonize_scales and dv in metadata:
                 info = metadata[dv]
                 canonical_range = info.get("canonical_range")
-                if canonical_range is not None and len(s) > 0:
-                    detected = _detect_scale_range(s, canonical_range)
+                if info.get("mixed_units") and len(s) > 0:
+                    scale_note = "not pooled: the measure can hold counts or shares, which have no common unit"
+                    s = s.iloc[0:0]
+                elif canonical_range is not None and len(s) > 0:
+                    detected = _detect_scale_range(s, canonical_range, recorded.get((study, dv)))
                     if detected is None:
                         scale_note = (f"not pooled: values {float(s.min()):g}-{float(s.max()):g} fit no known "
                                       f"scale of {canonical_range[0]}-{canonical_range[1]}")
@@ -2690,6 +2735,7 @@ def check_ordinal_rescaling_warnings(
 
     metadata = _load_dv_measurement_metadata()
     canonical_studies = _resolve_canonical(studies, canonical_studies)
+    recorded = getattr(canonical_studies, "recorded_ranges", None) or {}
     warnings_rows: list[dict] = []
     _logger = logging.getLogger(__name__)
 
@@ -2707,7 +2753,7 @@ def check_ordinal_rescaling_warnings(
             if len(s) == 0:
                 continue
 
-            detected = _detect_scale_range(s, canonical_range)
+            detected = _detect_scale_range(s, canonical_range, recorded.get((study_name, dv)))
             if detected is None or detected == canonical_range:
                 continue
 

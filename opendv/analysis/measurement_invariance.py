@@ -145,12 +145,10 @@ def scale_frames(
             items = list(dict.fromkeys(score.items))
             blocks = []
             for study, df in sorted(studies.items()):
-                resolved = instruments_registry._resolve_items(df, inst)
+                resolved = instruments_registry.resolve_items(df, inst)
                 if not all(i in resolved for i in items):
                     continue
-                coding = instruments_registry.choose_coding(
-                    [resolved[i] for i in items], inst.codings, label=f"{inst.id}/{study}"
-                )
+                coding = instruments_registry.observed_coding(df, inst, items, label=f"{inst.id}/{study}")
                 if coding is None:
                     continue
                 lo, hi = coding

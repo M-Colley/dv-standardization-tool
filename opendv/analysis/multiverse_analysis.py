@@ -24,7 +24,7 @@ Example::
 
     python analyses/multiverse_analysis.py \\
         --input-dir data/processed/catalog_meta_analysis/standardized \\
-        --output-dir analyses/output_multiverse
+        --output-dir multiverse
 """
 
 from __future__ import annotations
@@ -183,7 +183,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--input-dir", required=True, help="standardized/ directory of a batch run.")
     parser.add_argument("--meta-view", default=None, help="Defaults to <input-dir>/../meta_view.csv.")
-    parser.add_argument("--output-dir", default="analyses/output_multiverse")
+    parser.add_argument("--output-dir", default="multiverse")
+    parser.add_argument("--no-plots", action="store_true", help="write only the tables")
     args = parser.parse_args()
     input_dir = Path(args.input_dir)
     meta_view = Path(args.meta_view) if args.meta_view else input_dir.parent / "meta_view.csv"
@@ -194,7 +195,7 @@ def main() -> None:
     specs.to_csv(output_dir / "multiverse_specifications.csv", index=False)
     summary = summarize(specs)
     summary.to_csv(output_dir / "multiverse_summary.csv", index=False)
-    for dv in summary.loc[summary["k_max"] >= 3, "dv"]:
+    for dv in [] if args.no_plots else summary.loc[summary["k_max"] >= 3, "dv"]:
         plot_curve(specs, dv, output_dir)
     (output_dir / "multiverse_choices.json").write_text(json.dumps(CHOICES, indent=2), encoding="utf-8")
     with pd.option_context("display.width", 200, "display.max_columns", 20):

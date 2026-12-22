@@ -846,8 +846,9 @@ sources:
   license: CC-BY-4.0
   include_globs:
   - Usability of ChatGPT(1-20).xlsx
-  mapping_path: analyses/heldout_2/mappings/chatgpt_roleplay_2025_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/chatgpt_roleplay_2025_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout_2/mappings/chatgpt_roleplay_2025_mapping.yaml
 - study_set: heldout_2
   source_id: citizen_science_tutorial_2021
   source_type: local_path
@@ -1257,8 +1258,9 @@ sources:
           - v_70
           - v_155
           - v_113
-  mapping_path: analyses/heldout_2/mappings/navigable_wim_2026_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/navigable_wim_2026_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout_2/mappings/navigable_wim_2026_mapping.yaml
 - study_set: heldout_2
   source_id: p300_attention_bci_2024
   source_type: local_path
@@ -1329,8 +1331,9 @@ sources:
           satisfaction:
           - 27、Overall, how satisfied were you with the subtitle experience?总体而言，您对字幕体验的满意度如何？
           - 44、Overall, how satisfied were you with the subtitle experience?总体而言，您对字幕体验的满意度如何？
-  mapping_path: analyses/heldout_2/mappings/simulst_subtitles_2026_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/simulst_subtitles_2026_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout_2/mappings/simulst_subtitles_2026_mapping.yaml
 - study_set: heldout_2
   source_id: spot_voice_gesture_2025
   source_type: local_path

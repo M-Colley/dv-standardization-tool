@@ -37,6 +37,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from opendv.data_checks import ends_short
+
 REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 SCHEMA = "schemas/standard_dv_mapping.yaml"
@@ -242,9 +244,10 @@ def scale_audit(dv: pd.DataFrame, analysis_dir: Path) -> pd.DataFrame:
     - ``in_range``: the values lie in the DV's range;
     - ``rescaled``: they lie on a common scale outside it, and the analysis rescaled them;
     - ``not_pooled``: they fit no common scale and are left out (scale_note);
-    - ``review_narrower_scale``: they stay in the bottom half of the range (n >= 10, a range of at
-      least 4 points). The analysis cannot tell a narrower recording scale (1-10 inside 0-20) from
-      low values, so such pairs need a look at the study's documentation.
+    - ``review_narrower_scale``: they stay in the bottom half of the range, or no answer exceeds the
+      end of a shorter common scale such as 5 of 7 (n >= 10, a range of at least 4 points). The
+      analysis cannot tell a narrower recording scale (1-10 inside 0-20) from low values, so such
+      pairs need a look at the study's documentation.
     """
     schema = yaml.safe_load((REPO / SCHEMA).read_text(encoding="utf-8"))
     ranges = {d["id"]: tuple(d["measurement"]["canonical_range"]) for d in schema["dvs"]
@@ -261,8 +264,10 @@ def scale_audit(dv: pd.DataFrame, analysis_dir: Path) -> pd.DataFrame:
         notes = {(r.study, r.dv): r.scale_note for r in harm.itertuples() if isinstance(r.scale_note, str)}
     g["scale_note"] = [notes.get((sid, d), "") for sid, d in zip(g["source_id"], g["opendv"], strict=False)]
     span = g["range_hi"] - g["range_lo"]
-    narrow = ((g["max"] <= g["range_lo"] + 0.5 * span) & (g["min"] >= g["range_lo"] - 0.15 * span)
-              & (g["n"] >= 10) & (span >= 4))
+    low_half = (g["max"] <= g["range_lo"] + 0.5 * span) & (g["min"] >= g["range_lo"] - 0.15 * span)
+    short = [ends_short(lo, hi, (a, b)) for lo, hi, a, b in
+             g[["min", "max", "range_lo", "range_hi"]].itertuples(index=False)]
+    narrow = (low_half | short) & (g["n"] >= 10) & (span >= 4)
     g["status"] = np.select(
         [g["scale_note"].str.startswith("not pooled"), g["scale_note"].str.startswith("rescaled"), narrow],
         ["not_pooled", "rescaled", "review_narrower_scale"], default="in_range")

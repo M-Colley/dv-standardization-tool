@@ -19,7 +19,7 @@ for step in corrections build_manifest studies; do "$PYTHON" -m analyses.opendv_
 "$PYTHON" -m opendv.analysis.construct_relations --input-dir "$RUN/standardized" --output-dir $OUT/relations \
   > "$RUN/relations.log" 2>&1 & relations=$!
 "$PYTHON" -m opendv.analysis.multiverse_analysis --input-dir "$RUN/standardized" --output-dir $OUT/multiverse \
-  > "$RUN/multiverse.log" 2>&1 & multiverse=$!
+  --no-plots > "$RUN/multiverse.log" 2>&1 & multiverse=$!
 wait $analysis; wait $relations; wait $multiverse
 
 "$PYTHON" -m analyses.opendv_corpus.value --batch-dir "$RUN"

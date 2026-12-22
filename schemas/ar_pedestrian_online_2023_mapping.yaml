@@ -260,3 +260,10 @@ Q47: meta_preference_text_vs_graphics
 Q50: meta_preference_head_locked_vs_fixed
 Q51: meta_preference_customisation
 Q52: meta_rating_intention_to_use_ar_interfaces  # single ad-hoc item, not the UTAUT scale
+
+# --- Scale ----------------------------------------------------------------------------
+scale_conversions:
+  - columns: [Q39_4, Q92_4, Q103_4, Q114_4, Q125_4, Q136_4, Q147_4, Q158_4, Q169_4]
+    from: [1, 5]
+    to: [1, 7]
+    reason: attractiveness rated 1-5 (see the notes above); aesthetics_rating is 1-7 (added 2026-12-22)

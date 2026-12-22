@@ -10,8 +10,9 @@ the corpus's NASA-TLX means down.
 A second audit (2026-12-22) compared every study with the reference values of the others and looked for
 summary rows and mixed scales (``opendv check-data``). It found five more: a shared alias took a
 NASA-TLX item in two studies, one study recorded the NASA-TLX on two scales, the NASA-TLX performance
-item ran against the schema's direction in two studies, and one table holds the column means and
-standard deviations below its participants.
+item ran against the schema's direction in two studies, and two tables hold column means below their
+participants. It also found undeclared scales that the first audit had missed: ratings from 1 to 5 fill
+the upper half of a scale from 1 to 7, and ratings from 1 to 9 or 1 to 10 were read as starting at 0.
 
 This script writes ``mappings/<source_id>_mapping.yaml``: the frozen file, unchanged, plus the
 corrections below, each with its reason. ``build_manifest.py`` points the corpus manifest at these
@@ -58,6 +59,16 @@ CORRECTIONS: dict[str, dict] = {
         ],
     },
     "build_pc_mar_2026": {"frozen": "analyses/heldout_2/mappings/build_pc_mar_2026_mapping.yaml", **_TLX_PE},
+    "chatgpt_roleplay_2025": {
+        "frozen": "analyses/heldout_2/mappings/chatgpt_roleplay_2025_mapping.yaml",
+        "scale_conversions": [
+            {"columns": ["I am satisfied with it", "I would recommend it to a friend", "It is fun to use",
+                         "It works the way I want it to work", "It is wonderful", "I feel I need to have it",
+                         "It is pleasant to use"],
+             "from": [1, 5], "to": [1, 7],
+             "reason": "satisfaction items on 1-5 (README, mapping notes); user_satisfaction is 1-7"},
+        ],
+    },
     "ehmi_infrastructure_2024": {
         "frozen": "analyses/heldout/mappings/ehmi_infrastructure_2024_mapping.yaml",
         "scale_conversions": [
@@ -67,6 +78,12 @@ CORRECTIONS: dict[str, dict] = {
              "reason": "NASA-TLX subscales on 1-10 (mapping notes, column headers)"},
             {"columns": ["Total workload (1 to 10)"], "from": [1, 10], "to": [0, 100],
              "reason": "NASA-TLX total on 1-10 (column header); TLX_SCORE is 0-100"},
+            {"columns": ["Trust in the interacting vehicle, from 1 (no trust) to 10 (extremely)"],
+             "from": [1, 10], "to": [1, 5], "reason": "trust on 1-10 (column header); trust_rating is 1-5"},
+            {"columns": ["Perceived criticality of the interaction, from 1 (harmless) to 10 (uncontrollable)"],
+             "from": [0, 10], "to": [1, 100],
+             "reason": "criticality up to 10 (column header, which starts at 1; six answers are 0); "
+                       "perceived_risk is 1-100"},
         ],
     },
     "human_swarm_pfm_2025": {
@@ -81,6 +98,8 @@ CORRECTIONS: dict[str, dict] = {
         "scale_conversions": [
             {"columns": ["mentaldemand", "physicaldemand", "effort"], "from": [1, 9], "to": [0, 20],
              "reason": "NASA-TLX subscales on 1-9 (paper, mapping notes)"},
+            {"columns": ["copresence", "planeusage"], "from": [1, 9], "to": [1, 7],
+             "reason": "all items on 1-9 (paper, mapping notes); both DVs are 1-7"},
         ],
         # left unlabelled in the frozen mapping, but the shared alias tlxscore -> TLX_SCORE matched it
         "relock": {"tlxscore": "meta_derived_partial_tlx"},
@@ -89,10 +108,29 @@ CORRECTIONS: dict[str, dict] = {
     },
     "music_intensity_driving_2021": {
         "frozen": "analyses/heldout/mappings/music_intensity_driving_2021_mapping.yaml",
-        "relock": {f"{drive}NASAScore": "meta_derived_tlx_total_unstated"
-                   for drive in ("ConTalk", "ConUrb", "LyrLou", "LyrSof", "NonLyrLou", "NonLyrSof")},
-        "relock_reason": ("total of 40-1720 whose formula the data do not state (mapping notes); the analysis "
-                          "computes TLX_SCORE from the six 0-20 subscales instead"),
+        "relock": {**{f"{drive}NASAScore": "meta_derived_tlx_total_unstated"
+                      for drive in ("ConTalk", "ConUrb", "LyrLou", "LyrSof", "NonLyrLou", "NonLyrSof")},
+                   "SSQTotalScore": "meta_derived_ssq_plain_sum"},
+        "relock_reason": {
+            "": ("total of 40-1720 whose formula the data do not state (mapping notes); the analysis "
+                 "computes TLX_SCORE from the six 0-20 subscales instead"),
+            "SSQTotalScore": "plain sum of the items SSQ1 to SSQ27 (verified); an SSQ total is a weighted score",
+        },
+    },
+    "navigable_wim_2026": {
+        "frozen": "analyses/heldout_2/mappings/navigable_wim_2026_mapping.yaml",
+        "scale_conversions": [
+            {"columns": ["ipq03", "ipq06", "ipq07", "ipq08", "ipq09", "ipq10", "ipq11", "ipq13", "ipq14"],
+             "from": [1, 7], "to": [0, 6],
+             "reason": "IPQ items coded 1-7 (codebook, mapping notes); the IPQ scales are 0-6"},
+        ],
+    },
+    "simulst_subtitles_2026": {
+        "frozen": "analyses/heldout_2/mappings/simulst_subtitles_2026_mapping.yaml",
+        "scale_conversions": [
+            {"columns": ["satisfaction"], "from": [1, 5], "to": [1, 7],
+             "reason": "overall satisfaction on 1-5 (questionnaire, mapping notes); user_satisfaction is 1-7"},
+        ],
     },
     "dev_creativity_eyetracking_2026": {
         "frozen": "analyses/heldout/mappings/dev_creativity_eyetracking_2026_mapping.yaml",
@@ -148,6 +186,8 @@ def corrected_text(source_id: str) -> str:
     notes = []
     for alias, target in (spec.get("relock") or {}).items():
         reason = spec["relock_reason"]
+        if isinstance(reason, dict):
+            reason = reason.get(alias, reason[""])
         for i, line in enumerate(lines):
             if line.split(":", 1)[0].strip() == alias and not line.lstrip().startswith("#"):
                 lines[i] = f"{alias}: {target}   # corpus correction (was {original.get(alias)}): {reason}"
