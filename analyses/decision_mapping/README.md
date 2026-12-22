@@ -108,11 +108,44 @@ The mapper, the weights and the rules above were fixed in commit `e39d7a6`. All 
 | B, right minus wrong mappings, `model` against `baseline` | .388 [.277, .486] | .0006 |
 | C, log probability, `model` against `names` | .324 [.152, .544] | .0006 |
 
-**Decision 1.** 86% of the accepted mappings of both mappers are right, so automatic mapping stays the default. The lower ends of the intervals are 67% and 74%. A person should therefore still check the accepted mappings. **Decision 2.** Test C favours `model`, so it is the recommended mapper.
+**Decision 1.** 86% of the accepted mappings of both mappers are right, so automatic mapping stays the default. The lower ends of the intervals are 67% and 74%. A person should therefore still check the accepted mappings. **Decision 2.** Test C favours `model`, so it is the recommended mapper. The batch uses `names` unless the user selects the model, because `names` needs no download and is right equally often.
 
 Both mappers accept few columns. `model` maps 25% of the DV columns correctly without help, and the right DV is among its first three for 69%.
 
-**Deviation from the design.** The first run covered 903 of the 934 columns (commit `7d2c3bd`). Git writes line breaks in CSV headers as CRLF on Windows, and the preparation did not find 31 headers in the tables. The same mapper then answered the missing columns. The first run led to the same decisions (85% and 86% right, corrected p = .0006 in every test).
+### Secondary results
+
+**The second held-out set is harder.** Its files use shorter and more unusual column names. There, 77% of the accepted mappings are right for both mappers. This share is below the 80% of the first decision rule, which applies to all 49 studies together. Test C alone is not significant in this set.
+
+| | First set, 19 studies | Second set, 30 studies | All, with the two excluded columns |
+|---|---|---|---|
+| Likeliest DV is right, `model` / `names` | .588 / .475 | .402 / .399 | .491 / .436 |
+| Right DV among the first three, `model` / `names` | .836 / .819 | .561 / .546 | .691 / .675 |
+| Accepted mappings that are right, `model` | .947 [.857, .989] | .770 [.488, .984] | .859 [.674, .974] |
+| Accepted mappings that are right, `names` | .903 [.756, .968] | .767 [.591, .897] | .859 [.738, .930] |
+| Test A, corrected p | .0068 | .0064 | .0006 |
+| Test B, corrected p | .0024 | .0006 | .0006 |
+| Test C, corrected p | .0006 | .1328 | .0006 |
+
+**Both mappers are too cautious.** A stated probability of .5 to .7 is right in 77% to 83% of the cases for `model`, and the pattern is the same for `names` ([`calibration.csv`](heldout/calibration.csv)).
+
+| Mean probability of `model` | .09 | .30 | .50 | .70 | .86 |
+|---|---|---|---|---|---|
+| Share right | .14 | .40 | .77 | .83 | .95 |
+
+| Mean probability of `names` | .07 | .29 | .49 | .70 | .88 |
+|---|---|---|---|---|---|
+| Share right | .19 | .42 | .63 | .76 | 1.00 |
+
+**`model` finds more columns at the same precision, except at the highest one.** The table shows the share of the DV columns found if the threshold is set for 70%, 80% or 90% right answers.
+
+| | 70% | 80% | 90% |
+|---|---|---|---|
+| `model` | .375 | .324 | .130 |
+| `names` | .214 | .179 | .136 |
+
+**`model` is better than `names` in the remaining comparisons as well.** Its first choice is right more often, by .055 [.010, .104], and it maps more DV columns correctly, by .096 [.042, .165]. Both send 1% of the other columns to a DV.
+
+**Deviation from the design.** The first run covered 903 of the 934 columns (commit `7d2c3bd`). Git writes line breaks in CSV headers as CRLF on Windows, and the preparation did not find 31 headers in the tables. The same mapper then answered the missing columns. The first run led to the same decisions (85% and 86% right, corrected p = .0006 in every test). The answers used the DV definitions of commit `e39d7a6`. A later commit changed the definition of `headway` and removed one of its names.
 
 ## Reproduce
 

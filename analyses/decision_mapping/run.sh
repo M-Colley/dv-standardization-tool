@@ -38,6 +38,15 @@ if [ "$1" = development ]; then
     --cross-validate --output "$OUT/$1"
   bench fit --answers "$ANSWERS" --model "$MODEL"
 else
+  EXCLUDE=(--exclude analyses/decision_mapping/excluded_items.csv)
+  result() { # name, arguments of evaluate: keeps the measures and tests of a secondary result
+    local name=$1; shift
+    bench evaluate "$@" --answers "$ANSWERS" --model "$MODEL" --baseline "${ITEMS[@]}" --output "$WORK/$name" > /dev/null
+    cp "$WORK/$name/results.json" "$OUT/heldout/results_$name.json"
+  }
   bench evaluate --evidence "${EVIDENCE[@]}" --answers "$ANSWERS" --model "$MODEL" --baseline "${ITEMS[@]}" \
-    --exclude analyses/decision_mapping/excluded_items.csv --output "$OUT/$1"
+    "${EXCLUDE[@]}" --output "$OUT/$1"
+  result set_1 --evidence "${EVIDENCE[0]}" "${EXCLUDE[@]}"
+  result set_2 --evidence "${EVIDENCE[1]}" "${EXCLUDE[@]}"
+  result all_columns --evidence "${EVIDENCE[@]}"
 fi
