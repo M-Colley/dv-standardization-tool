@@ -617,8 +617,9 @@ sources:
   license: CC-BY-4.0
   include_globs:
   - '*/Table.xlsx'
-  mapping_path: analyses/heldout/mappings/driving_style_takeover_2024_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/driving_style_takeover_2024_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout/mappings/driving_style_takeover_2024_mapping.yaml
 - study_set: heldout_1
   source_id: ehmi_infrastructure_2024
   source_type: local_path
@@ -1519,8 +1520,9 @@ sources:
         - Scene
         columns: Question
         values: Answer
-  mapping_path: analyses/heldout_2/mappings/vr_classroom_asa_2022_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/vr_classroom_asa_2022_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout_2/mappings/vr_classroom_asa_2022_mapping.yaml
 - study_set: heldout_2
   source_id: vr_classroom_noise_2025
   source_type: local_path

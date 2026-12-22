@@ -93,7 +93,7 @@ reverse_items:
     scale_range: [1, 10]
     reason: '"How successful were you" (1 low - 10 high); the TLX performance subscale is high = failure'
 
-# --- corpus correction: declared recording scales ---------------------------------
+# --- corpus correction: recording scales ---
 scale_conversions:
 - columns:
   - md

@@ -89,7 +89,7 @@ exclude_rows:
     values: [P12]
     reason: excluded by the authors for technical problems during data collection (README.txt)
 
-# --- corpus correction: declared recording scales ---------------------------------
+# --- corpus correction: recording scales ---
 scale_conversions:
 - columns:
   - ipq03

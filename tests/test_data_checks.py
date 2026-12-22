@@ -47,7 +47,7 @@ def test_ordinary_tables_have_no_summary_rows(table):
 
 def _meta(rows):
     return pd.DataFrame([{"source_id": "s", "dataset_id": f, "canonical_dv": "effort", "original_alias": "effort",
-                          "n": 30, "min": lo, "max": hi} for f, lo, hi in rows])
+                          "n": 30, "min": lo, "max": hi, "mean": (lo + hi) / 2, "sd": (hi - lo) / 4} for f, lo, hi in rows])
 
 
 def test_files_on_different_scales_are_found():
@@ -90,3 +90,49 @@ def test_check_batch_collects_the_findings_of_every_check(tmp_path, monkeypatch)
     assert set(table["check"]) == {"summary rows", "item direction", "mixed scales", "unusual values"}
     assert dc.check_batch(tmp_path, ["another"]).empty
     assert dc.main([str(tmp_path)]) == 1
+
+
+# ── units ────────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize(("header", "unit"), [
+    ("min_THW (s)", "s"), ("VisitDuration_ms", "ms"), ("DurationMS", "ms"), ("SelectionTimeSeconds", "s"),
+    ("M1. Headway (m)", "m"), ("time [min]", "min"), ("Error in mm", "mm"),
+    ("tasks", None), ("Durations", None), ("programs", None), ("time", None), ("FORMS", None),
+])
+def test_the_unit_at_the_end_of_a_header_is_read(header, unit):
+    assert dc.header_unit(header) == unit
+
+
+def _timed(dv, header, highest, study="s"):
+    return {"source_id": study, "dataset_id": "a.csv", "canonical_dv": dv, "original_alias": header, "n": 30,
+            "min": 1, "max": highest, "mean": highest / 2, "sd": 1.0}
+
+
+def test_a_header_that_names_another_unit_is_found_unless_the_mapping_converts_it():
+    table = pd.DataFrame([_timed("task_completion_time", "Duration (ms)", 900),
+                          _timed("task_completion_time__dup_2", "Duration (s)", 900)])
+    found = dc.units(table, {})
+    assert [(hit["where"], hit["finding"]) for hit in found] == [
+        ("task_completion_time", "the header names ms, the measure is in s: 'Duration (ms)'")]
+    assert dc.units(table, {"s": {"Duration (ms)"}}) == []
+
+
+def test_a_time_of_more_than_four_hours_is_found():
+    found = dc.units(pd.DataFrame([_timed("brake_reaction_time", "RT", 30_357), _timed("brake_reaction_time", "RT2", 3)]), {})
+    assert [hit["finding"] for hit in found] == ["values up to 30357 s, which is more than four hours: 'RT'"]
+
+
+def test_standardized_values_are_found():
+    rows = [_timed("brake_reaction_time", "RT z", 2.5) | {"mean": 0.0001, "sd": 1.0004},
+            _timed("brake_reaction_time", "RT", 2.5, study="t")]
+    found = dc.standardized_values(pd.DataFrame(rows))
+    assert [(hit["study"], hit["where"]) for hit in found] == [("s", "brake_reaction_time")]
+
+
+def test_converted_columns_are_read_from_the_quality_reports(tmp_path):
+    folder = tmp_path / "standardized" / "s"
+    folder.mkdir(parents=True)
+    (folder / "a_csv-quality.json").write_text(json.dumps({
+        "unit_conversions": {"RT": {"factor": 0.001}}, "scale_conversions": {"trust": {"from": [1, 5]}}}))
+    (folder / "b_csv-quality.json").write_text(json.dumps({"unit_conversions": None}))
+    assert dc.converted_units(tmp_path) == {"s": {"RT", "trust"}}

@@ -12,6 +12,10 @@
 - **short scales**: every answer stays below the end of a shorter common scale, such as 1 to 5 for a
   measure from 1 to 7. The analysis then pools the answers as if the study had used the longer scale.
   Remedy: ``scale_conversions``, when the study's documentation confirms the shorter scale.
+- **units**: the header of a column names another unit than the measure has, or a time in seconds lasts
+  for hours. Remedy: ``unit_conversions``, or no label when the column holds something else.
+- **standardized values**: a column of a measure has a mean of 0 and an SD of 1. Such z-scores have no unit.
+  The analysis uses them for correlations and leaves them out of pooled means.
 - **text cells**: a column of a measure holds text. The analysis reads the column as numbers when at
   least 90% of its cells are numbers, and leaves the measure out otherwise. The usual causes are a row of
   question texts (``exclude_rows``), answers stored as labels (``value_labels``) and damaged numbers.
@@ -32,7 +36,9 @@ from __future__ import annotations
 import argparse
 import contextlib
 import json
+import re
 import sys
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 import pandas as pd
@@ -44,13 +50,20 @@ FINDING_COLUMNS = ["study", "check", "where", "finding"]
 SCALE_ENDS = (5, 7, 9, 10)
 
 
+def _measure_columns(meta_view: pd.DataFrame) -> pd.DataFrame:
+    """The columns that hold a measure of the schema, as ``dv``, with their statistics as numbers."""
+    table = meta_view.assign(dv=meta_view["canonical_dv"].astype(str).str.replace(r"__dup_\d+$", "", regex=True))
+    for column in ("n", "mean", "sd", "min", "max"):
+        if column in table:
+            table[column] = pd.to_numeric(table[column], errors="coerce")
+    return table[table["dv"].isin(list(msa._load_dv_measurement_metadata()))]
+
+
 def _rated(meta_view: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, tuple[float, float]]]:
     """The columns of measures with a fixed scale (5 values or more), and the scale of every measure."""
     ranges = {dv: info["canonical_range"] for dv, info in msa._load_dv_measurement_metadata().items()
               if info.get("canonical_range")}
-    table = meta_view.assign(dv=meta_view["canonical_dv"].astype(str).str.replace(r"__dup_\d+$", "", regex=True))
-    for column in ("n", "min", "max"):
-        table[column] = pd.to_numeric(table[column], errors="coerce")
+    table = _measure_columns(meta_view)
     return table[table["dv"].isin(list(ranges)) & (table["n"] >= 5)].dropna(subset=["min", "max"]), ranges
 
 
@@ -93,12 +106,69 @@ def mixed_scales(meta_view: pd.DataFrame) -> list[dict[str, str]]:
     return found
 
 
+#: Units at the end of a header: "min_THW (s)", "VisitDuration_ms", "DurationMS", "SelectionTimeSeconds".
+_HEADER_UNIT = re.compile(
+    r"(?:[(\[_ ](?P<short>(?i:ms|msec|s|sec|secs|min|mins|mm|cm|m|px))|(?<=[a-z])(?P<camel>MS|MM)"
+    r"|(?P<long>(?i:milliseconds|seconds|minutes|millimeters|pixels)))[)\]]?\W*$")
+_UNITS = {"msec": "ms", "milliseconds": "ms", "sec": "s", "secs": "s", "seconds": "s", "mins": "min",
+          "minutes": "min", "millimeters": "mm", "meters": "m", "pixels": "px"}
+#: Longest plausible time of one trial or task, in the unit of the measure.
+LONGEST_TIME = {"s": 4 * 3600, "ms": 4 * 3600 * 1000}
+
+
+def header_unit(name: str) -> str | None:
+    """The unit that a column name ends with, or None."""
+    hit = _HEADER_UNIT.search(str(name))
+    if not hit:
+        return None
+    unit = (hit["short"] or hit["camel"] or hit["long"]).lower()
+    return _UNITS.get(unit, unit)
+
+
+def units(meta_view: pd.DataFrame, converted: Mapping[str, set[str]]) -> list[dict[str, str]]:
+    """Measures whose header names another unit, and times that last for hours.
+
+    *converted* holds the columns per study whose unit the mapping converts."""
+    unit_of = {dv: _UNITS.get(info["primary_unit"], info["primary_unit"])
+               for dv, info in msa._load_dv_measurement_metadata().items() if not info.get("canonical_range")}
+    table = _measure_columns(meta_view)
+    table = table[table["dv"].isin([dv for dv, unit in unit_of.items() if unit in {"s", "ms", "mm", "m"}])
+                  & (table["n"] > 0)]
+    found: dict[tuple, list[str]] = {}
+    for row in table.itertuples(index=False):
+        name, unit = str(row.original_alias), unit_of[row.dv]
+        named = header_unit(name)
+        if named and named != unit and name not in converted.get(row.source_id, set()):
+            text = f"the header names {named}, the measure is in {unit}"
+        elif row.max > LONGEST_TIME.get(unit, float("inf")):
+            text = f"values up to {row.max:g} {unit}, which is more than four hours"
+        else:
+            continue
+        found.setdefault((row.source_id, row.dv, text), []).append(name)
+    return [{"study": study, "check": "units", "where": dv, "finding": f"{text}: {_some(names)}"}
+            for (study, dv, text), names in found.items()]
+
+
+def standardized_values(meta_view: pd.DataFrame, tolerance: float = 0.002) -> list[dict[str, str]]:
+    """Measures that a study reports as z-scores."""
+    table = _measure_columns(meta_view)
+    hits = table[(table["n"] >= 10) & (table["mean"].abs() <= tolerance) & ((table["sd"] - 1).abs() <= tolerance)]
+    return [{"study": study, "check": "standardized values", "where": dv,
+             "finding": f"mean 0 and SD 1, so the values have no unit: {_some(group['original_alias'])}"}
+            for (study, dv), group in hits.groupby(["source_id", "dv"])]
+
+
+def _some(names: Iterable[str], shown: int = 3) -> str:
+    names = [f"'{name}'" for name in dict.fromkeys(str(name) for name in names)]
+    return ", ".join(names[:shown]) + (f" and {len(names) - shown} more" if len(names) > shown else "")
+
+
 def text_cells(meta_view: pd.DataFrame) -> list[dict[str, str]]:
     """Measures whose columns hold text among the numbers."""
     if "n_text" not in meta_view:  # batches before version 4.0
         return []
-    table = meta_view.assign(dv=meta_view["canonical_dv"].astype(str).str.replace(r"__dup_\d+$", "", regex=True))
-    table = table[table["dv"].isin(list(msa._load_dv_measurement_metadata())) & (table["n_text"] > 0)]
+    table = _measure_columns(meta_view)
+    table = table[table["n_text"] > 0]
     found: dict[tuple, dict] = {}
     for (study, dv), group in table.groupby(["source_id", "dv"]):
         text, cells = int(group["n_text"].sum()), int((group["n"] + group["n_text"]).sum())
@@ -115,6 +185,17 @@ def text_cells(meta_view: pd.DataFrame) -> list[dict[str, str]]:
 
 def _scale(lowest: float, highest: float, canonical: tuple[float, float]) -> tuple[float, float] | None:
     return msa._detect_scale_range(pd.Series([lowest, highest], dtype=float), canonical)
+
+
+def converted_units(batch_dir: Path) -> dict[str, set[str]]:
+    """The raw columns per study whose unit or scale the study's mapping converts."""
+    out: dict[str, set[str]] = {}
+    for path in (batch_dir / "standardized").glob("*/*-quality.json"):
+        quality = json.loads(path.read_text(encoding="utf-8"))
+        for key in ("unit_conversions", "scale_conversions"):
+            if isinstance(quality.get(key), dict):
+                out.setdefault(path.parent.name, set()).update(quality[key])
+    return out
 
 
 def recorded_warnings(batch_dir: Path) -> list[dict[str, str]]:
@@ -157,7 +238,7 @@ def check_batch(batch_dir: Path, studies: list[str] | None = None) -> pd.DataFra
     """All findings of a batch, one row each."""
     meta_view = pd.read_csv(batch_dir / "meta_view.csv", low_memory=False)
     found = (recorded_warnings(batch_dir) + mixed_scales(meta_view) + short_scales(meta_view)
-             + text_cells(meta_view))
+             + units(meta_view, converted_units(batch_dir)) + standardized_values(meta_view) + text_cells(meta_view))
     table = pd.DataFrame(found, columns=FINDING_COLUMNS)
     if studies:
         table = table[table["study"].isin(studies)]

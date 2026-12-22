@@ -49,7 +49,7 @@ combined_efficiency: efficiency
 # LENGTH, Error_FE, Error_PS, Error_AC, combined_error (final position errors per degree of
 # freedom), FE, PS, AC (target configurations).
 
-# --- corpus correction: declared recording scales ---------------------------------
+# --- corpus correction: recording scales ---
 scale_conversions:
 - columns:
   - NASA_TLX_RAW_C_1

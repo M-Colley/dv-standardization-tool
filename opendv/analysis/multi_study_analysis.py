@@ -70,6 +70,7 @@ META_ANALYSIS_COLUMNS = [
     "dv",
     "k_studies",
     "study_coverage_pct",
+    "fixed_scale",
     "pooling_method",
     "random_effects_mean",
     "random_effects_se",
@@ -487,8 +488,10 @@ def _load_dv_measurement_metadata(
     """Return measurement metadata per canonical DV id.
 
     Each value dict has keys: primary_unit, scale_type, direction, cluster,
-    mixed_units (a DV that holds counts or shares), and optionally
-    canonical_range (parsed from primary_unit).
+    mixed_units (a DV that holds counts or shares), fixed_scale (a rating scale
+    or a share: the means of studies are comparable, while times, counts and
+    rates depend on the task), and optionally canonical_range (parsed from
+    primary_unit).
     """
     path = Path(schema_path)
     if not path.is_file():
@@ -521,6 +524,7 @@ def _load_dv_measurement_metadata(
             info["canonical_range"] = rng
         # Shares have a fixed range and counts have none, so their means cannot be pooled.
         info["mixed_units"] = "canonical_range" in info and "count" in (meas.get("allowed_units") or [])
+        info["fixed_scale"] = "canonical_range" in info and not info["mixed_units"]
         meta[dv_id] = info
 
     return meta
@@ -642,6 +646,14 @@ def _detect_scale_range(series: pd.Series, canonical_range: tuple[float, float],
         return (float(alt_lo), float(alt_hi))
 
     return None
+
+
+def is_standardized(values: pd.Series, tolerance: float = 0.002) -> bool:
+    """z-scores: a mean of 0 and an SD of 1. They have no unit, so their mean cannot be pooled."""
+    n = int(values.count())
+    if n < 3 or abs(float(values.mean())) > tolerance:
+        return False
+    return any(abs(float(values.std(ddof=ddof)) - 1) <= tolerance for ddof in (0, 1))
 
 
 def _rescale_to_canonical(
@@ -1353,7 +1365,10 @@ def harmonized_summary(
             if harmonize_scales and dv in metadata:
                 info = metadata[dv]
                 canonical_range = info.get("canonical_range")
-                if info.get("mixed_units") and len(s) > 0:
+                if is_standardized(s):
+                    scale_note = "not pooled: standardized values (mean 0, SD 1) have no unit"
+                    s = s.iloc[0:0]
+                elif info.get("mixed_units") and len(s) > 0:
                     scale_note = "not pooled: the measure can hold counts or shares, which have no common unit"
                     s = s.iloc[0:0]
                 elif canonical_range is not None and len(s) > 0:
@@ -1576,6 +1591,7 @@ def _run_meta_for_dv(
             if total_studies and total_studies > 0
             else np.nan
         ),
+        "fixed_scale": bool((_load_dv_measurement_metadata().get(dv) or {}).get("fixed_scale")),
         **pooled,
         "estimator": estimator,
         "mapping_source_categories": categories_joined,

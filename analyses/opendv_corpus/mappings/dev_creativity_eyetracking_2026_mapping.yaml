@@ -1,7 +1,7 @@
 # CORPUS COPY of analyses/heldout/mappings/dev_creativity_eyetracking_2026_mapping.yaml (frozen with its pre-registered test; not revised).
 # Written by python -m analyses.opendv_corpus.corrections; the corrections found by the corpus audits
 # of 2026-11-15 and 2026-12-22 are marked 'corpus correction'. Used only by analyses/opendv_corpus/.
-# Corrections: reversed: success from 0 = Very Low to 100 = Very High (question text); the schema has 0 = perfect
+# Corrections: avg_fixation_duration_s -> meta_ide_fixation_duration; n_fixations -> meta_ide_fixation_count; items in the opposite direction: success from 0 = Very Low to 100 = Very High (question text); the schema has 0 = perfect
 #
 # Held-out mapping for dev_creativity_eyetracking_2026 (docs/preregistration_heldout_relations.md).
 # Paper: "Creative Minds at the Keyboard: Eye-Tracking Insights into Developers' Creativity"
@@ -68,11 +68,11 @@ rat_duration: meta_trait_rat_duration
 TTCY: meta_trait_ttct_score
 TTCT-group: meta_group_ttct
 total_time_s: task_completion_time
-avg_fixation_duration_s: fixation_duration
+avg_fixation_duration_s: meta_ide_fixation_duration   # corpus correction (was fixation_duration): the IDE plug-in's averages reach 158 s, and 8 of 78 recordings of two minutes or more have fewer than 20 fixations; the eye tracker's own export holds both measures
 Average_duration_of_fixations: fixation_duration
 Average_pupil_diameter: pupil_dilation
 Number_of_fixations: fixation_count
-n_fixations: fixation_count
+n_fixations: meta_ide_fixation_count   # corpus correction (was fixation_count): the IDE plug-in's averages reach 158 s, and 8 of 78 recordings of two minutes or more have fewer than 20 fixations; the eye tracker's own export holds both measures
 AOI: meta_aoi
 AOI_NO: meta_aoi_number
 
@@ -80,7 +80,7 @@ AOI_NO: meta_aoi_number
 # total_fixation_time_s, attention, navigation, ide_interaction (factor scores), and the other
 # eye-tracking columns of task1-final.csv / task2-final.csv.
 
-# --- corpus correction: items in the opposite direction -----------
+# --- corpus correction: items in the opposite direction ---
 reverse_items:
 - columns:
   - "18. Performance Demand : How successful do you think you were in accomplishing the goals of the mission? How\

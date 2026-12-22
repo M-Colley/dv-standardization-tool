@@ -124,7 +124,7 @@ def variance_components(answers: pd.DataFrame) -> tuple[float, float, float]:
 def _scales() -> dict[str, tuple[float, float]]:
     """Measures with a fixed answer scale. Times and counts depend on the task and are left out."""
     return {dv: info["canonical_range"] for dv, info in msa._load_dv_measurement_metadata().items()
-            if info.get("canonical_range") is not None and not info["mixed_units"]}
+            if info["fixed_scale"]}
 
 
 def study_measures(study: str, df: pd.DataFrame, participant: pd.Series,
@@ -134,6 +134,8 @@ def study_measures(study: str, df: pd.DataFrame, participant: pd.Series,
     for dv, answers in _answers(df, participant, design).items():
         scale = _scales().get(dv)
         if scale is None or answers["participant"].nunique() < MIN_PARTICIPANTS:
+            continue
+        if msa.is_standardized(answers["value"]):
             continue
         detected = msa._detect_scale_range(answers["value"], scale, answers.attrs.get("recorded"))
         if detected is None:

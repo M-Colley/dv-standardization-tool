@@ -36,7 +36,7 @@ Frustration (1 to 10): frustration
 
 # Left unlabelled: the ranking of the scenario experiences (1-3; no schema DV).
 
-# --- corpus correction: declared recording scales ---------------------------------
+# --- corpus correction: recording scales ---
 scale_conversions:
 - columns:
   - Mental demand (1 to 10)

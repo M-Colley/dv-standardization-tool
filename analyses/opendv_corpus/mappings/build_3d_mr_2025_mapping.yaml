@@ -1,7 +1,7 @@
 # CORPUS COPY of analyses/heldout_2/mappings/build_3d_mr_2025_mapping.yaml (frozen with its pre-registered test; not revised).
 # Written by python -m analyses.opendv_corpus.corrections; the corrections found by the corpus audits
 # of 2026-11-15 and 2026-12-22 are marked 'corpus correction'. Used only by analyses/opendv_corpus/.
-# Corrections: PE -> meta_tlx_performance_direction_unknown; rows left out: column means and counts below the 60 participants (no participant number)
+# Corrections: PE -> meta_tlx_performance_direction_unknown; rows that are not participants: column means and counts below the 60 participants (no participant number)
 #
 # Second held-out test mapping for build_3d_mr_2025 (docs/preregistration_heldout_relations_2.md).
 # Paper: "Using mixed reality (MR) as an emerging technology for improving higher education: Analysis of
@@ -42,7 +42,7 @@ TD-EF: meta_tlx_pairwise_td_ef
 # Left unlabelled: PE (direction not documented), the weighted score and the workload category.
 PE: meta_tlx_performance_direction_unknown   # corpus correction (was unmapped): the NASA-TLX performance rating (1-20) whose direction is not documented (mapping notes); the shared alias PE -> utaut_performance_expectancy matched it
 
-# --- corpus correction: rows that are not participants ------------
+# --- corpus correction: rows that are not participants ---
 exclude_rows:
 - column: 'Unnamed: 0'
   values:

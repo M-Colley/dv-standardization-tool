@@ -46,7 +46,7 @@ collisions_per_run: number_of_collisions
 # coverage_rectangular_pct, coverage_sinusoidal_pct, bottles_placed, cylinders_placed,
 # n_goals_reached.
 
-# --- corpus correction: declared recording scales ---------------------------------
+# --- corpus correction: recording scales ---
 scale_conversions:
 - columns:
   - mental_demand

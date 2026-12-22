@@ -45,4 +45,5 @@ v3.5:
   changes:
   - Every DV has a one-sentence `definition` (what is measured, on which scale or in which unit). Until 3.4, 138 of 206 entries had only a label such as "SUS Item 1", which told neither a person nor a language model what the measure is. The definitions paraphrase the published instruments and were drafted with Claude; corrections are welcome
   - '`PE` is no longer an alias of utaut_performance_expectancy. The abbreviation is also used for the performance item of the NASA-TLX, and both corpus studies with a PE column meant that item. Map it in the study mapping'
+  - headway is the time gap to the vehicle ahead, in seconds, as its unit already said. The definition also allowed a distance, and one corpus study had a column in meters mapped to it. following_distance is no longer an alias
   - No id, range or direction changed

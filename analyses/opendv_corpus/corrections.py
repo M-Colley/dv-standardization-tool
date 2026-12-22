@@ -13,6 +13,8 @@ NASA-TLX item in two studies, one study recorded the NASA-TLX on two scales, the
 item ran against the schema's direction in two studies, and two tables hold column means below their
 participants. It also found undeclared scales that the first audit had missed: ratings from 1 to 5 fill
 the upper half of a scale from 1 to 7, and ratings from 1 to 9 or 1 to 10 were read as starting at 0.
+A comparison of the units named in the column headers with the units of the DVs found three studies with
+milliseconds or meters where the DV is in seconds, or seconds where it is in milliseconds.
 
 This script writes ``mappings/<source_id>_mapping.yaml``: the frozen file, unchanged, plus the
 corrections below, each with its reason. ``build_manifest.py`` points the corpus manifest at these
@@ -68,6 +70,11 @@ CORRECTIONS: dict[str, dict] = {
              "from": [1, 5], "to": [1, 7],
              "reason": "satisfaction items on 1-5 (README, mapping notes); user_satisfaction is 1-7"},
         ],
+    },
+    "driving_style_takeover_2024": {
+        "frozen": "analyses/heldout/mappings/driving_style_takeover_2024_mapping.yaml",
+        "relock": {"M1. Headway (m)": "meta_headway_distance", "M2. Headway (m)": "meta_headway_distance"},
+        "relock_reason": "a distance in meters (header); headway is a time gap in seconds",
     },
     "ehmi_infrastructure_2024": {
         "frozen": "analyses/heldout/mappings/ehmi_infrastructure_2024_mapping.yaml",
@@ -138,6 +145,9 @@ CORRECTIONS: dict[str, dict] = {
             {"columns": [_DEV_CREATIVITY_PERFORMANCE], "scale_range": [0, 100],
              "reason": "success from 0 = Very Low to 100 = Very High (question text); the schema has 0 = perfect"},
         ],
+        "relock": {"avg_fixation_duration_s": "meta_ide_fixation_duration", "n_fixations": "meta_ide_fixation_count"},
+        "relock_reason": ("the IDE plug-in's averages reach 158 s, and 8 of 78 recordings of two minutes or more have "
+                          "fewer than 20 fixations; the eye tracker's own export holds both measures"),
     },
     "physio_hrc_2025": {
         "frozen": "analyses/heldout/mappings/physio_hrc_2025_mapping.yaml",
@@ -165,6 +175,13 @@ CORRECTIONS: dict[str, dict] = {
         "relock_reason": ("the weighted total on 0-1 (mapping notes); the analysis computes the raw TLX_SCORE "
                           "from the converted subscales, as for every other study"),
     },
+    "vr_classroom_asa_2022": {
+        "frozen": "analyses/heldout_2/mappings/vr_classroom_asa_2022_mapping.yaml",
+        "unit_conversions": [
+            {"columns": ["RT"], "from": "ms", "to": "s",
+             "reason": "reaction times in milliseconds (mapping notes); the schema has seconds"},
+        ],
+    },
     "vr_classroom_noise_2025": {
         "frozen": "analyses/heldout_2/mappings/vr_classroom_noise_2025_mapping.yaml",
         "scale_conversions": [
@@ -175,13 +192,20 @@ CORRECTIONS: dict[str, dict] = {
 }
 
 
+#: Declarations that a correction can add to a mapping, with their title in the copy.
+BLOCKS = {
+    "exclude_rows": "rows that are not participants",
+    "reverse_items": "items in the opposite direction",
+    "unit_conversions": "units",
+    "scale_conversions": "recording scales",
+}
+
+
 def corrected_text(source_id: str) -> str:
     spec = CORRECTIONS[source_id]
     frozen_path = REPO / spec["frozen"]
     text = frozen_path.read_text(encoding="utf-8")
     original = yaml.safe_load(text) or {}
-    if "scale_conversions" in original and spec.get("scale_conversions"):
-        raise SystemExit(f"{source_id}: the frozen mapping has scale_conversions; merge them by hand")
     lines = text.splitlines()
     notes = []
     for alias, target in (spec.get("relock") or {}).items():
@@ -196,24 +220,19 @@ def corrected_text(source_id: str) -> str:
             lines.append(f"{alias}: {target}   # corpus correction (was unmapped): {reason}")
         notes.append(f"{alias} -> {target}")
     body = "\n".join(lines).rstrip() + "\n"
-    if spec.get("exclude_rows"):
-        if "exclude_rows" in original:
-            raise SystemExit(f"{source_id}: the frozen mapping has exclude_rows; merge them by hand")
-        body += "\n# --- corpus correction: rows that are not participants ------------\n" + yaml.safe_dump(
-            {"exclude_rows": spec["exclude_rows"]}, sort_keys=False, allow_unicode=True, width=110)
-        notes += [f"rows left out: {block['reason']}" for block in spec["exclude_rows"]]
-    if spec.get("reverse_items"):
-        if "reverse_items" in original:
-            raise SystemExit(f"{source_id}: the frozen mapping has reverse_items; merge them by hand")
-        body += "\n# --- corpus correction: items in the opposite direction -----------\n" + yaml.safe_dump(
-            {"reverse_items": spec["reverse_items"]}, sort_keys=False, allow_unicode=True, width=110)
-        notes += [f"reversed: {block['reason']}" for block in spec["reverse_items"]]
-    if spec.get("scale_conversions"):
-        block = yaml.safe_dump({"scale_conversions": spec["scale_conversions"]}, sort_keys=False,
-                               allow_unicode=True, width=110)
-        body += "\n# --- corpus correction: declared recording scales ---------------------------------\n" + block
-        notes += [f"{c['columns'][0]}{' ...' if len(c['columns']) > 1 else ''}: {c['from']} -> {c['to']}"
-                  for c in spec["scale_conversions"]]
+    for key, title in BLOCKS.items():
+        if not spec.get(key):
+            continue
+        if key in original:
+            raise SystemExit(f"{source_id}: the frozen mapping has {key}; merge them by hand")
+        body += f"\n# --- corpus correction: {title} ---\n" + yaml.safe_dump(
+            {key: spec[key]}, sort_keys=False, allow_unicode=True, width=110)
+        for block in spec[key]:
+            if "from" in block:
+                first = f"{block['columns'][0]}{' ...' if len(block['columns']) > 1 else ''}"
+                notes.append(f"{first}: {block['from']} -> {block['to']}")
+            else:
+                notes.append(f"{title}: {block['reason']}")
     header = (
         f"# CORPUS COPY of {spec['frozen']} (frozen with its pre-registered test; not revised).\n"
         "# Written by python -m analyses.opendv_corpus.corrections; the corrections found by the corpus audits\n"

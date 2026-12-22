@@ -80,7 +80,7 @@ Map a column to the **id**. *Range* is the canonical range the batch checks valu
 | `jian_trust` | Jian Trust Scale | Checklist for Trust between People and Automation (Jian): mean of 12 items on trust in and distrust of a system. | 1 to 7 | 7-point (1–7) | higher_is_better | Jian et al. Trust Scale |  |
 | `godspeed_perceived_safety` | Godspeed — Perceived Safety | Godspeed perceived safety: how relaxed or anxious, calm or agitated the participant felt near a robot. | 1 to 5 | 5-point (1–5) | higher_is_better | Godspeed |  |
 | `ttc` | Time to Collision | Time to collision with a vehicle or obstacle ahead at the current speed, usually the minimum. |  | seconds | higher_is_better |  |  |
-| `headway` | Headway / Following Distance | Time or distance to the vehicle ahead. |  | seconds | higher_is_better |  |  |
+| `headway` | Time Headway | Time gap to the vehicle ahead. |  | seconds | higher_is_better |  |  |
 | `number_of_collisions` | Number of Collisions | Number of collisions between the participant and a vehicle in a trial. |  | count | lower_is_better |  |  |
 | `perceived_safety_item_01` | Perceived Safety (item 1) | Item 1 of 4 on how safe the participant felt in a situation. | -3 to 3 | 7-point (-3-3) | higher_is_better |  |  |
 | `perceived_safety_item_02` | Perceived Safety (item 2) | Item 2 of 4 on how safe the participant felt in a situation. | -3 to 3 | 7-point (-3-3) | higher_is_better |  |  |

@@ -30,7 +30,7 @@ planeusage: acceptance_rating
 # visualdiscomfort (no schema DV).
 tlxscore: meta_derived_partial_tlx   # corpus correction (was unmapped): a partial TLX of three subscales on 1-9 (mapping notes), not the NASA-TLX total
 
-# --- corpus correction: declared recording scales ---------------------------------
+# --- corpus correction: recording scales ---
 scale_conversions:
 - columns:
   - mentaldemand

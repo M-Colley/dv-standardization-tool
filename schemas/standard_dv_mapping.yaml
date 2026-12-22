@@ -1750,8 +1750,8 @@ dvs:
     notes: "Time from TOR (takeover request) to first driver input."
 
   - id: headway
-    label: "Headway / Following Distance"
-    definition: "Time or distance to the vehicle ahead."
+    label: "Time Headway"
+    definition: "Time gap to the vehicle ahead."
     cluster: safety_trust
     measurement:
       category: Continuous
@@ -1759,7 +1759,7 @@ dvs:
       allowed_units: ["seconds"]
       scale_type: ratio
       direction: higher_is_better
-    aliases: [THW, time_headway, following_distance, headway_time]
+    aliases: [THW, time_headway, headway_time]
     instruments: []
 
   - id: gaze_on_road

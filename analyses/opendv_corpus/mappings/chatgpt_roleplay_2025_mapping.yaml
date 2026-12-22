@@ -46,7 +46,7 @@ I needed to learn a lot of things before I could get going with this platform: S
 # Left unlabelled: the USE Usefulness, Ease of Use and Ease of Learning items; the custom items
 # about the chatbot's behaviour and perceived learning (yes/no or 1-5); comments.
 
-# --- corpus correction: declared recording scales ---------------------------------
+# --- corpus correction: recording scales ---
 scale_conversions:
 - columns:
   - I am satisfied with it

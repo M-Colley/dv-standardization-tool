@@ -38,7 +38,7 @@ reverse_items:
   - 7
   reason: performance rated 1 very low - 7 very high; the schema's performance is high = failure
 
-# --- corpus correction: declared recording scales ---------------------------------
+# --- corpus correction: recording scales ---
 scale_conversions:
 - columns:
   - q1

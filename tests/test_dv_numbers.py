@@ -33,6 +33,26 @@ def test_counts_and_shares_are_not_pooled():
     assert summary.iloc[0]["scale_note"].startswith("not pooled")
 
 
+def test_standardized_values_are_not_pooled():
+    seconds = pd.Series([2.1, 3.4, 5.9, 4.2, 2.8])
+    z_scores = (seconds - seconds.mean()) / seconds.std()
+    assert msa.is_standardized(z_scores)
+    assert msa.is_standardized((seconds - seconds.mean()) / seconds.std(ddof=0))
+    assert not msa.is_standardized(seconds)
+    assert not msa.is_standardized(pd.Series([-1.0, 1.0]))  # two values say nothing
+    studies = {"z": pd.DataFrame({"takeover_time": z_scores}), "s": pd.DataFrame({"takeover_time": seconds})}
+    summary = msa.harmonized_summary(studies, harmonize_scales=True).set_index("study")
+    assert summary["n"].to_dict() == {"z": 0, "s": 5}
+    assert summary.loc["z", "scale_note"].startswith("not pooled: standardized values")
+
+
+def test_the_pooled_table_says_whether_the_studies_share_a_scale():
+    rows = [{"study": study, "dv": dv, "n": 20, "mean": mean, "sd": 1.0, "scale_note": ""}
+            for dv in ("trust_rating", "task_completion_time") for study, mean in (("a", 3.0), ("b", 4.0))]
+    pooled = msa.meta_analysis_summary(pd.DataFrame(rows)).set_index("dv")
+    assert pooled["fixed_scale"].to_dict() == {"trust_rating": True, "task_completion_time": False}
+
+
 def test_single_text_cells_become_missing():
     out = _numbers(["How much do you trust the system?", *[1, 5, 3] * 9])
     assert out["trust_rating"].notna().sum() == 27

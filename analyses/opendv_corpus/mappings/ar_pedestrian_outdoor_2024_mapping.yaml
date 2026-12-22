@@ -1,7 +1,7 @@
 # CORPUS COPY of analyses/heldout/mappings/ar_pedestrian_outdoor_2024_mapping.yaml (frozen with its pre-registered test; not revised).
 # Written by python -m analyses.opendv_corpus.corrections; the corrections found by the corpus audits
 # of 2026-11-15 and 2026-12-22 are marked 'corpus correction'. Used only by analyses/opendv_corpus/.
-# Corrections: rows left out: question texts above, and column means and standard deviations below the 28 participants
+# Corrections: rows that are not participants: question texts above, and column means and standard deviations below the 28 participants
 #
 # Held-out mapping for ar_pedestrian_outdoor_2024 (docs/preregistration_heldout_relations.md).
 # Paper: Aleva, Tabone, Dodou & De Winter, "Augmented reality for supporting the interaction
@@ -90,7 +90,7 @@ Q54_9: AOA9
 # intuitiveness and persuasion items Q*_1-Q*_4, timing and size (Q12.2, Q12.3 and their
 # counterparts), the general AR items Q60_*, and the free-text answers.
 
-# --- corpus correction: rows that are not participants ------------
+# --- corpus correction: rows that are not participants ---
 exclude_rows:
 - column: ResponseId
   values:
