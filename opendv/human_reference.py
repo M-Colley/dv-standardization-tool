@@ -351,17 +351,21 @@ def compare_tables(measures: pd.DataFrame, pairs: pd.DataFrame,
             found = _predict_quantity(human, kind, min_studies) if len(human) else None
             check(kind, row["dv"], float(value.iloc[0]), float(variance.iloc[0]), found)
         if not row["sd_answer"] > 0 and len(human) >= min_studies:
-            # Every answer is the same: no human study of the corpus does that.
+            # Every answer is the same. The logarithm has no value then, so the p-value is the share
+            # of human studies in which that happens, with this study counted among them.
+            constant = int((human["sd_answer"] == 0).sum())
             rows.append({"check": CHECKS["log_sd"], "measure": row["dv"], "value": 0.0,
                          "typical": float(human["sd_answer"].median()), "low": float(human["sd_answer"].min()),
-                         "high": float(human["sd_answer"].max()), "studies": len(human), "p": 0.0})
+                         "high": float(human["sd_answer"].max()), "studies": len(human),
+                         "p": (constant + 1) / (len(human) + 1)})
     for _, row in pairs.iterrows():
         human = ref_pairs[(ref_pairs["dv_x"] == row["dv_x"]) & (ref_pairs["dv_y"] == row["dv_y"])]
         found = predict(np.arctanh(human["r"].clip(-0.999, 0.999)), 1 / (human["participants"] - 3), min_studies)
         check("relation", f"{row['dv_x']} × {row['dv_y']}", float(np.arctanh(np.clip(row["r"], -0.999, 0.999))),
               1 / (row["participants"] - 3), found)
     table = pd.DataFrame(rows, columns=["check", "measure", "value", "typical", "low", "high", "studies", "p"])
-    table["flag"] = stats.false_discovery_control(table["p"]) < 0.05 if len(table) else []
+    same = (table["check"] == CHECKS["log_sd"]) & (table["value"] == 0)  # always worth a look
+    table["flag"] = same | (stats.false_discovery_control(table["p"]) < 0.05) if len(table) else []
     return table.sort_values("p", ignore_index=True)
 
 
