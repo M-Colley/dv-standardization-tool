@@ -35,7 +35,8 @@ Read the HKSJ interval first. With few studies the Wald interval is too narrow. 
 ## Which columns enter
 
 - **Mapped columns only.** The analysis uses the measures that the batch assigned. It does not read a column by its name.
-- **Numbers on a known scale.** Ratings that leave the range of their measure are rescaled if they fit a common scale of the instrument. A measure on no known scale is not pooled, and `scale_note` gives the reason.
+- **Numbers on a known scale.** Ratings that leave the range of their measure are rescaled if they fit a common scale of the instrument. The items of one questionnaire are read on the same scale. A measure on no known scale is not pooled, and `scale_note` gives the reason.
+- **Totals from the items.** If a table holds the items of a questionnaire and the study's own total, the total computed from the items is used. The own total can be weighted. It is kept if it covers more rows.
 - **No z-scores in means.** Values with a mean of 0 and a standard deviation of 1 have no unit. They enter correlations and stay out of pooled means.
 - **No mixture of counts and shares.** Error rates come as counts, shares and percentages, so they are not pooled.
 

@@ -22,6 +22,25 @@ def test_an_average_of_answers_keeps_the_scale_of_the_answers():
     assert msa.harmonized_summary({"s": items}, harmonize_scales=True).iloc[0]["scale_note"].startswith("rescaled 1.0-7")
 
 
+def test_items_of_a_questionnaire_share_their_scale():
+    answers = pd.DataFrame({"mental_demand": [10.0, 80, 55], "physical_demand": [0.0, 20, 10]})
+    summary = msa.harmonized_summary({"s": answers}, harmonize_scales=True).set_index("dv")
+    assert summary.loc["physical_demand", "mean"] == pytest.approx(2.0)  # 10 of 100, on the scale to 20
+    alone = msa.harmonized_summary({"s": answers[["physical_demand"]]}, harmonize_scales=True)
+    assert alone.iloc[0]["mean"] == pytest.approx(10.0)
+
+
+def test_a_total_computed_from_the_items_stands_before_a_weighted_one():
+    items = ["mental_demand", "physical_demand", "temporal_demand", "performance", "effort", "frustration"]
+    answers = pd.DataFrame(np.arange(24.0).reshape(4, 6) * 4, columns=items)
+    raw = answers.mean(axis=1)
+    scored = msa.add_derived_scale_scores(answers.assign(TLX_SCORE=raw + 9))
+    assert msa._canonical_numeric_frame(scored)["TLX_SCORE"].tolist() == pytest.approx(raw.tolist())
+    # A study's own total with more values is kept, because the items lack some participants.
+    scored.loc[0, ["mental_demand", "nasa_tlx_score"]] = np.nan
+    assert msa._canonical_numeric_frame(scored)["TLX_SCORE"].tolist() == pytest.approx((raw + 9).tolist())
+
+
 def test_a_nine_point_scale_starts_at_one():
     assert msa._detect_scale_range(pd.Series([1, 9]), (1.0, 7.0)) == (1.0, 9.0)
     assert msa._detect_scale_range(pd.Series([0, 9]), (1.0, 5.0)) == (0.0, 9.0)

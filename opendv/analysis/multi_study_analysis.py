@@ -1118,11 +1118,20 @@ def _participant_estimate(values: pd.Series, ids: pd.Series | None) -> tuple[int
 
 # ── Canonical DV extraction ──────────────────────────────────────────────────
 
-def _canonical_series_priority(series: pd.Series, raw_name: str, canonical_name: str) -> tuple[int, int, int]:
+@lru_cache(maxsize=1)
+def _computed_scores() -> frozenset[str]:
+    """Columns that hold a score computed from the items of a questionnaire."""
+    return frozenset(score.column for instrument in instruments_registry.load_instruments(INSTRUMENTS_PATH)
+                     for score in instrument.scores if score.column != score.dv)
+
+
+def _canonical_series_priority(series: pd.Series, raw_name: str, canonical_name: str) -> tuple[int, int, int, int]:
+    """The most values first, then a score computed from the items: it has one formula in all studies, while a
+    study's own total can be weighted."""
     non_null = int(series.notna().sum())
     unique = int(series.nunique(dropna=True))
     exact_match = int(_normalize_colname(raw_name) == _normalize_colname(canonical_name))
-    return (non_null, exact_match, unique)
+    return (non_null, int(raw_name in _computed_scores()), exact_match, unique)
 
 
 #: A DV column with a smaller share of numbers among its cells is text and is not analysed.
@@ -1165,16 +1174,19 @@ def _canonical_numeric_frame(
 
     When several columns stand for one DV (a derived score and a mapped
     column, e.g. ``nasa_tlx_score`` and ``TLX_SCORE``), the one with the most
-    values is kept. With ``column_provenance`` (column -> mapping category) a
+    values is kept, and the derived score if both have the same number. With
+    ``column_provenance`` (column -> mapping category) a
     column that is not LLM-mapped is kept before any LLM-mapped one, whatever
     their counts: until 2026-11-14 an LLM column with more rows displaced a
     curated column or a score derived from curated items. ``sources``, when
     given, receives the category of the column(s) kept for each DV, and
     ``recorded`` the lowest and highest answer in these columns and in the
-    items that the batch averaged into them.
+    items that the batch averaged into them. The items of one questionnaire
+    share this range, because they share their scale: physical demand from 0 to
+    20 is on a scale from 0 to 100 if mental demand reaches 80.
     """
     selected: dict[str, pd.Series] = {}
-    priorities: dict[str, tuple[int, int, int, int]] = {}
+    priorities: dict[str, tuple[int, int, int, int, int]] = {}
     chosen_category: dict[str, str] = {}
 
     numbers: dict[str, pd.Series] = {}
@@ -1222,6 +1234,11 @@ def _canonical_numeric_frame(
 
     if sources is not None:
         sources.update(chosen_category)
+    if recorded is not None:
+        for instrument in instruments_registry.load_instruments(INSTRUMENTS_PATH):
+            if found := [recorded[dv] for dv in instrument.items if dv in recorded]:
+                shared = min(low for low, _ in found), max(high for _, high in found)
+                recorded.update({dv: shared for dv in instrument.items if dv in recorded})
     if not selected:
         return pd.DataFrame(index=df.index)
 
