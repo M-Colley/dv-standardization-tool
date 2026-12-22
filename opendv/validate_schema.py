@@ -29,6 +29,10 @@ except ImportError:
     from schema_utils import validate_measurement_metadata
 
 
+def _is_text_list(value: object) -> bool:
+    return isinstance(value, list) and bool(value) and all(isinstance(v, str) for v in value)
+
+
 def load_schema(path: str) -> dict:
     """Load schema from YAML file."""
     with open(path, encoding="utf-8") as f:
@@ -121,6 +125,10 @@ def validate_new_format(schema: dict) -> list[str]:
 
         if "aliases" not in dv:
             errors.append(f"DV '{dv_id}' missing required field: 'aliases'")
+
+        definition = dv.get("definition")
+        if definition is not None and (not isinstance(definition, str) or not definition.strip() or "\n" in definition):
+            errors.append(f"DV '{dv_id}': definition must be one line of text")
 
         if dv_id in id_set:
             errors.append(f"Duplicate DV ID found: '{dv_id}'")
@@ -288,6 +296,9 @@ def validate_dataset_mapping(schema: dict) -> tuple[list[str], list[str]]:
                 if not isinstance(block, dict) or not isinstance(block.get("columns"), list) or not block["columns"]:
                     errors.append(f"unit_conversions[{i}]: 'columns' must be a non-empty list")
                     continue
+                files = block.get("files")
+                if files is not None and not _is_text_list(files):
+                    errors.append(f"unit_conversions[{i}]: 'files' must be a non-empty list of path patterns")
                 try:
                     unit_factor(block.get("from"), block.get("to"))
                 except (ValueError, TypeError):
@@ -303,6 +314,9 @@ def validate_dataset_mapping(schema: dict) -> tuple[list[str], list[str]]:
                 if not isinstance(block, dict) or not isinstance(block.get("columns"), list) or not block["columns"]:
                     errors.append(f"scale_conversions[{i}]: 'columns' must be a non-empty list")
                     continue
+                files = block.get("files")
+                if files is not None and not _is_text_list(files):
+                    errors.append(f"scale_conversions[{i}]: 'files' must be a non-empty list of path patterns")
                 try:
                     _linear_range(block.get("from"))
                     _linear_range(block.get("to"))
@@ -324,9 +338,10 @@ def validate_dataset_mapping(schema: dict) -> tuple[list[str], list[str]]:
                     errors.append(f"exclude_rows[{i}]: 'column' must name one raw column")
                 if (
                     not isinstance(values, list) or not values
-                    or not all(isinstance(v, (str, int, float)) for v in values)
+                    or not all(v is None or isinstance(v, (str, int, float)) for v in values)
                 ):
-                    errors.append(f"exclude_rows[{i}]: 'values' must be a non-empty list of text, numbers or booleans")
+                    errors.append(f"exclude_rows[{i}]: 'values' must be a non-empty list of text, numbers, booleans "
+                                  "or null (an empty cell)")
                 if not isinstance(reason, str) or not reason.strip():
                     # Dropping data needs a stated reason; it is reported with the counts.
                     errors.append(f"exclude_rows[{i}]: 'reason' must say why these rows are left out")

@@ -3,8 +3,8 @@
     python -m opendv.schema_export            # writes the three files below
     python -m opendv.schema_export --check    # exit 1 if any of them is out of date
 
-- ``schemas/export/opendv_dvs.csv`` and ``.json``: one record per DV (id, label, cluster,
-  measurement, range, direction, instruments, aliases, notes), for spreadsheets, R or other tools.
+- ``schemas/export/opendv_dvs.csv`` and ``.json``: one record per DV (id, label, definition,
+  cluster, measurement, range, direction, instruments, aliases, notes), for spreadsheets, R or other tools.
 - ``docs/schema_reference.md``: the same, grouped by cluster, for people choosing a DV.
 
 The YAML schema (``schemas/standard_dv_mapping.yaml``) stays the source; these files are generated.
@@ -23,7 +23,7 @@ import yaml
 
 from opendv._paths import REPO_ROOT, SCHEMAS_DIR
 
-FIELDS = ("id", "label", "cluster", "category", "primary_unit", "scale_type", "direction",
+FIELDS = ("id", "label", "definition", "cluster", "category", "primary_unit", "scale_type", "direction",
           "range_min", "range_max", "instruments", "subitem_of", "aliases", "notes")
 
 
@@ -34,7 +34,8 @@ def records(schema_dir: Path = SCHEMAS_DIR) -> tuple[str, list[dict]]:
         m = dv.get("measurement") or {}
         rng = m.get("canonical_range") or [None, None]
         rows.append({
-            "id": dv["id"], "label": dv.get("label", ""), "cluster": dv.get("cluster", ""),
+            "id": dv["id"], "label": dv.get("label", ""), "definition": dv.get("definition", ""),
+            "cluster": dv.get("cluster", ""),
             "category": m.get("category", ""), "primary_unit": m.get("primary_unit", ""),
             "scale_type": m.get("scale_type", ""), "direction": m.get("direction", ""),
             "range_min": rng[0], "range_max": rng[1],
@@ -102,12 +103,12 @@ def to_markdown(version: str, rows: list[dict], schema_dir: Path = SCHEMAS_DIR) 
     for cluster in order:
         members = [r for r in rows if r["cluster"] == cluster]
         lines += [f"## {labels.get(cluster, cluster)} (`{cluster}`, {len(members)})", "",
-                  "| id | label | range | unit | direction | instruments | item of |",
-                  "|---|---|---|---|---|---|---|"]
+                  "| id | label | definition | range | unit | direction | instruments | item of |",
+                  "|---|---|---|---|---|---|---|---|"]
         for r in members:
             rng = "" if r["range_min"] is None else f"{r['range_min']} to {r['range_max']}"
             lines.append("| " + " | ".join(_cell(v) for v in (
-                f"`{r['id']}`", r["label"], rng, r["primary_unit"], r["direction"],
+                f"`{r['id']}`", r["label"], r["definition"], rng, r["primary_unit"], r["direction"],
                 r["instruments"], r["subitem_of"])) + " |")
         lines.append("")
     return "\n".join(lines)

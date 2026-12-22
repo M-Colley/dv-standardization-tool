@@ -84,7 +84,7 @@ def test_validator_accepts_a_block_with_column_values_and_reason():
     ({"column": ["Outlier"], "values": [True], "reason": "r"}, "'column'"),
     ({"column": "Outlier", "values": [], "reason": "r"}, "'values'"),
     ({"column": "Outlier", "values": True, "reason": "r"}, "'values'"),
-    ({"column": "Outlier", "values": [None], "reason": "r"}, "'values'"),
+    ({"column": "Outlier", "values": [["a"]], "reason": "r"}, "'values'"),
     ({"column": "Outlier", "values": [True]}, "'reason'"),
     ({"column": "Outlier", "values": [True], "reason": "  "}, "'reason'"),
     ("Outlier", "block"),

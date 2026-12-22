@@ -57,7 +57,8 @@ except ImportError:
     except ImportError:
         logger.warning("dv_inference module not found. Metadata inference will be disabled.")
         batch_infer = None
-        get_measurement_from_schema = lambda *_args, **_kwargs: None
+        def get_measurement_from_schema(*_args, **_kwargs):
+            return None
 
 # data_loaders owns the per-format loaders, the format registry, encoding /
 # delimiter detection, and the inverse save_output_file. Re-exported here so
@@ -680,7 +681,7 @@ def export_with_metadata(
         metadata["summary"]["schema_suggestion_file"] = str(suggestion_path)
 
     # Count categories
-    for col, meta in column_meta.items():
+    for _col, meta in column_meta.items():
         cat = meta.get("category", "Unknown")
         metadata["summary"]["categories"][cat] = metadata["summary"]["categories"].get(cat, 0) + 1
 

@@ -39,8 +39,6 @@ def load_measurement_categories(path: str | None = None) -> dict:
         Loaded measurement categories dictionary
     """
     if path is None:
-        from pathlib import Path
-        current_dir = Path(__file__).parent
         path = SCHEMAS_DIR / "measurement_categories.yaml"
 
     with open(path, encoding='utf-8') as f:
@@ -228,7 +226,8 @@ def validate_measurement_metadata(measurement: dict) -> list[str]:
             errors.append(f"Missing required field: {field}")
 
     # Validate category values
-    valid_categories = ['Time', 'Accuracy', 'Count', 'Likert', 'Proportion', 'Binary', 'Continuous', 'Physiological', 'Score']
+    valid_categories = ['Time', 'Accuracy', 'Count', 'Likert', 'Proportion', 'Binary', 'Continuous',
+                        'Physiological', 'Score']
     if 'category' in measurement and measurement['category'] not in valid_categories:
         errors.append(f"Invalid category: {measurement['category']}. Must be one of {valid_categories}")
 

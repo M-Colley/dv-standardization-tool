@@ -9,7 +9,6 @@ import pandas as pd
 import yaml
 
 from scripts.convert_dv import (
-    PickleRefusedError,
     build_original_column_lookup,
     build_schema_suggestion_template,
     detect_single_file,
@@ -21,6 +20,7 @@ from scripts.convert_dv import (
     standardize_columns,
     write_schema_suggestion_file,
 )
+from scripts.data_loaders import PickleRefusedError
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = REPO_ROOT / "schemas" / "standard_dv_mapping.yaml"
