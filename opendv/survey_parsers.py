@@ -25,6 +25,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 # survey_parser_base owns the encoding / delimiter sniffer, slug helpers,
@@ -61,6 +62,8 @@ _QUALTRICS_IMPORT_ID_RE = re.compile(r'\{"ImportId"\s*:', re.IGNORECASE)
 
 def _to_numbers(column: pd.Series) -> pd.Series:
     """A column of numbers and empty cells becomes numeric. In a mixed column, the text stays."""
+    if pd.api.types.is_datetime64_any_dtype(column):  # an Excel file has date cells
+        return column
     numbers = pd.to_numeric(column, errors="coerce")
     if numbers.isna().equals(column.isna()):
         return numbers
@@ -152,7 +155,7 @@ class QualtricsParser(SurveyParser):
             logger.warning("Qualtrics file contains header rows but no response data.")
             return pd.DataFrame(columns=variable_names)
 
-        df = pd.DataFrame(data_rows, columns=variable_names)
+        df = pd.DataFrame(data_rows, columns=variable_names).replace("", np.nan)  # unanswered items
 
         # ------------------------------------------------------------------
         # Column renaming

@@ -6,10 +6,16 @@ This document logs human-readable updates to the repo's functionality, structure
 
 ### [2026-12-23] Calls that pandas 4 removes
 
-- **Removed keywords.** The survey parsers, the mapping review and two analyses no longer use `rename(inplace=True)`, `join(lsuffix=...)` or a text as the fill value of a numeric column. pandas 4 rejects them. The tests now fail if such a call returns.
-- **Numeric columns of survey exports.** A column of numbers with an empty cell is numeric again. Since pandas 3, the survey parsers had returned it as a column of objects.
+**Changed**
 
-## [2026-12-23] First use after an installation with pip
+- **Removed keywords.** The survey parsers, the mapping review and two analyses no longer use `rename(inplace=True)`, `join(lsuffix=...)` or a text as the fill value of a numeric column. pandas 4 rejects them. The tests now fail if such a call returns.
+
+**Corrected**
+
+- **Numeric columns of survey exports.** A column of numbers with an empty cell is numeric again. Since pandas 3, the survey parsers had returned it as a column of objects. In a Qualtrics export, an unanswered item is now a missing value. It had been an empty text.
+- **Dates of survey exports.** The date cells of an Excel file from LimeSurvey stay dates. The parser had turned them into integers.
+
+### [2026-12-23] First use after an installation with pip
 
 **Corrected**
 

@@ -27,6 +27,20 @@ def test_qualtrics_without_metadata(tmp_path):
     assert table.to_dict("list") == {"Q1": [4, 3], "Q2": ["good", 2.0]}
 
 
+def test_an_unanswered_qualtrics_item_is_missing(tmp_path):
+    (tmp_path / "q.csv").write_text(
+        'Q1,Q2\nMental demand,Comment\n{"ImportId":"QID1"},{"ImportId":"QID2"}\n4,good\n,\n6,\n', encoding="utf-8")
+    table = QualtricsParser().parse(tmp_path / "q.csv", use_descriptions=False)
+    assert table["Q1"].mean() == 5 and table["Q1"].dtype == float
+    assert table["Q2"].isna().tolist() == [False, True, True]
+
+
+def test_dates_of_an_excel_export_stay_dates(tmp_path):
+    dates = pd.to_datetime(["2024-01-01 10:00", "2024-01-02 11:00"])
+    pd.DataFrame({"id": [1, 2], "submitdate": dates}).to_excel(tmp_path / "l.xlsx", index=False)
+    assert LimeSurveyParser().parse(tmp_path / "l.xlsx")["submitdate"].tolist() == dates.tolist()
+
+
 def test_limesurvey_codes_are_shortened(tmp_path):
     (tmp_path / "l.csv").write_text("id;12X3X45SQ1\n1;4\n2;\n", encoding="utf-8")
     table = LimeSurveyParser().parse(tmp_path / "l.csv")
