@@ -59,6 +59,14 @@ _QUALTRICS_META_COLUMNS: set[str] = {
 _QUALTRICS_IMPORT_ID_RE = re.compile(r'\{"ImportId"\s*:', re.IGNORECASE)
 
 
+def _to_numbers(column: pd.Series) -> pd.Series:
+    """A column of numbers and empty cells becomes numeric. In a mixed column, the text stays."""
+    numbers = pd.to_numeric(column, errors="coerce")
+    if numbers.isna().equals(column.isna()):
+        return numbers
+    return numbers.astype(object).fillna(column)
+
+
 class QualtricsParser(SurveyParser):
     """Parse Qualtrics CSV exports.
 
@@ -153,7 +161,7 @@ class QualtricsParser(SurveyParser):
             col_map = self._build_column_map(
                 variable_names, descriptions, rename_strategy
             )
-            df.rename(columns=col_map, inplace=True)
+            df = df.rename(columns=col_map)
             df.columns = pd.Index(_ensure_unique_columns(list(df.columns)))
 
         # ------------------------------------------------------------------
@@ -165,13 +173,13 @@ class QualtricsParser(SurveyParser):
                 if c in _QUALTRICS_META_COLUMNS
                 or _slugify(c) in {_slugify(m) for m in _QUALTRICS_META_COLUMNS}
             ]
-            df.drop(columns=to_drop, inplace=True, errors="ignore")
+            df = df.drop(columns=to_drop, errors="ignore")
 
         # ------------------------------------------------------------------
         # Type coercion: try numeric conversion on every column
         # ------------------------------------------------------------------
         for col in df.columns:
-            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(df[col])
+            df[col] = _to_numbers(df[col])
 
         logger.info(
             "Qualtrics parse complete: %d participants, %d columns.",
@@ -291,7 +299,7 @@ class LimeSurveyParser(SurveyParser):
                 col_map[col] = self._shorten_sgqa(col)
 
         if col_map:
-            df.rename(columns=col_map, inplace=True)
+            df = df.rename(columns=col_map)
             df.columns = pd.Index(_ensure_unique_columns(list(df.columns)))
             logger.info("Renamed %d SGQA columns.", len(col_map))
 
@@ -303,7 +311,7 @@ class LimeSurveyParser(SurveyParser):
 
         # Type coercion
         for col in df.columns:
-            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(df[col])
+            df[col] = _to_numbers(df[col])
 
         logger.info(
             "LimeSurvey parse complete: %d participants, %d columns.",
@@ -541,7 +549,7 @@ class REDCapParser(SurveyParser):
         if field_labels:
             col_map = self._build_label_map(df.columns, field_labels)
             if col_map:
-                df.rename(columns=col_map, inplace=True)
+                df = df.rename(columns=col_map)
                 df.columns = pd.Index(_ensure_unique_columns(list(df.columns)))
                 logger.info("Renamed %d columns from data dictionary.", len(col_map))
 
@@ -553,7 +561,7 @@ class REDCapParser(SurveyParser):
 
         # Type coercion
         for col in df.columns:
-            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(df[col])
+            df[col] = _to_numbers(df[col])
 
         logger.info(
             "REDCap parse complete: %d participants, %d columns.",

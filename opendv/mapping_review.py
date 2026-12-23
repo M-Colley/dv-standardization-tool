@@ -273,7 +273,7 @@ class Decision:
 def decisions_from_queue(queue: pd.DataFrame) -> list[Decision]:
     """Decisions from a reviewed queue (rows without a decision are skipped)."""
     out = []
-    for row in queue.fillna("").to_dict("records"):
+    for row in queue.astype(object).fillna("").to_dict("records"):
         decision = str(row.get("decision", "")).strip().lower()
         if decision in ("", "skip"):
             continue
