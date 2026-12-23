@@ -32,16 +32,18 @@ Python 3.12 or newer is required.
 pip install "opendv-hci[llm,mcp] @ git+https://github.com/M-Colley/dv-standardization-tool"
 ```
 
-The extras are optional: `llm` suggests mappings with a local model, `mcp` serves the tool to agents, and `ui` adds a Streamlit app.
+The extras are optional: `llm` suggests mappings with a local model, `mcp` serves the tool to agents, `transformers` recognizes questionnaire items by their question texts, and `ui` adds a Streamlit app.
 
 ## Use
 
 **Map your study.** The command proposes a mapping, you correct it, and the second command checks it against the schema.
 
 ```bash
-opendv suggest answers.csv --yaml > my_study_mapping.yaml
+opendv suggest answers.csv --yaml --output my_study_mapping.yaml
 opendv check-mapping my_study_mapping.yaml
 ```
+
+`suggest` asks a local model through [Ollama](https://ollama.com) (`ollama pull tev1:0.8b`). With `--model none`, it compares the names only and needs no model.
 
 **Plan a study or check a data set** against the human studies of the corpus. `compare` also works on answers that a language model simulated.
 
@@ -51,13 +53,33 @@ opendv reference plan mental_demand --difference 2 --design within
 opendv reference compare answers.csv --participant participant_id --mapping my_study_mapping.yaml
 ```
 
-**Combine studies.** A manifest lists the studies, which can be local folders, GitHub, OSF, Zenodo, figshare, 4TU or Dataverse.
+**Combine studies.** A manifest lists the studies, which can be local folders, GitHub, OSF, Zenodo, figshare, 4TU or Dataverse. Save this one as `studies.yaml`:
+
+```yaml
+sources:
+  - source_id: 3d_display_comp_vehicle
+    source_type: github_repo
+    location: https://github.com/M-Colley/3d-display-comp-vehicle
+    mapping_path: schemas/3d_display_comp_vehicle_mapping.yaml
+  - source_id: longitudinal_usa_germany_ehmi
+    source_type: github_repo
+    location: https://github.com/M-Colley/longitudinal_usa_germany_eHMI_comparison
+    include_globs: ["**/data-main.xlsx", "**/QuestionnaireResult_*.xlsx"]
+    mapping_path: schemas/longitudinal_usa_germany_ehmi_mapping.yaml
+  - source_id: running_into_traffic_chi26
+    source_type: zenodo_record
+    location: https://zenodo.org/records/18344381
+    include_globs: ["**/running_questionnaire.csv"]
+    mapping_path: schemas/running_into_traffic_mapping.yaml
+```
 
 ```bash
-opendv batch --manifest sources_manifest_example.yaml --output-dir out
+opendv batch --manifest studies.yaml --output-dir out
 opendv check-data out
 opendv analyze --input-dir out/standardized --output-dir results
 ```
+
+The batch downloads 20 MB and takes about a minute. `check-data` reports three findings and ends with exit code 1, because the answers to two items of the trust questionnaire run against their scoring key. The package contains the mappings of these three studies. Your own study is another entry with `source_type: local_path`, its folder as `location`, and `mapping_path: my_study_mapping.yaml`.
 
 The analysis writes pooled means, condition contrasts, correlations between measures, tests of measurement invariance, and a multiverse of the analysis choices. Every pooled number can be traced to its columns and to the step that mapped them.
 

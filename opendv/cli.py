@@ -28,6 +28,7 @@ import functools
 import sys
 
 from opendv import __version__
+from opendv._extras import install_hint
 
 EXAMPLES = """\
 examples:
@@ -212,8 +213,11 @@ def _run_review(argv: list[str]) -> None:
 
 def _run_ui(argv: list[str]) -> None:
     import subprocess
+    from importlib.util import find_spec
     from pathlib import Path
 
+    if find_spec("streamlit") is None:
+        sys.exit(f"opendv ui: {install_hint('streamlit', 'ui')}")
     app = Path(__file__).resolve().parent / "ui" / "app.py"
     sys.exit(subprocess.call([sys.executable, "-m", "streamlit", "run", str(app), *argv]))
 
@@ -232,10 +236,10 @@ def _run_module(name: str, argv: list[str]) -> None:
     module, _, extra = _MODULE_COMMANDS[name]
     try:
         run = importlib.import_module(module).main
-    except ImportError as exc:
+    except ModuleNotFoundError as exc:
         if not extra:
             raise
-        sys.exit(f"opendv {name} needs an optional package ({exc}). Install it with: pip install 'opendv-hci[{extra}]'")
+        sys.exit(f"opendv {name}: {install_hint(exc.name, extra)}")
     sys.exit(run(argv))
 
 

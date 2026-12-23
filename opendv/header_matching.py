@@ -36,6 +36,7 @@ from functools import lru_cache
 
 import numpy as np
 
+from opendv._extras import install_hint
 from opendv.instruments import Instrument, load_instruments
 
 logger = logging.getLogger(__name__)
@@ -82,7 +83,12 @@ def _alias_key(text: str) -> str:
 def _encoder():
     from opendv.dv_retrieval import sentence_transformer_encoder
 
-    encode = sentence_transformer_encoder(HEADER_MATCH_MODEL, device="cpu")
+    try:
+        encode = sentence_transformer_encoder(HEADER_MATCH_MODEL, device="cpu")
+    except ModuleNotFoundError as exc:
+        hint = install_hint("sentence_transformers", "transformers")
+        raise ModuleNotFoundError(f"The column names are question texts. {hint} "
+                                  "The option --no-header-matching leaves this step out.", name=exc.name) from exc
     return lambda texts: encode(["query: " + t for t in texts])
 
 

@@ -32,7 +32,7 @@ schemas/                 → Canonical schemas, instrument registry, study desig
                            (installed as opendv.schemas)
 tests/                   → Pytest suite
 troubleshooting/         → Notes from the 2025 prototype (current help: docs/troubleshooting_index.md)
-sources_manifest_example.yaml → Example batch manifest covering GitHub / OSF / 4TU / ACM
+sources_manifest_example.yaml → Example batch manifest of the README (three studies)
 ```
 
 ## Key CLI entrypoints

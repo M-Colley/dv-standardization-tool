@@ -17,7 +17,7 @@ taskTime: task_completion_time
 sus_score: usability
 ```
 
-- `opendv suggest my_study.csv --yaml` drafts this file ([how it works](llm_use.md)).
+- `opendv suggest my_study.csv --yaml --output my_mapping.yaml` drafts this file ([how it works](llm_use.md)).
 - `opendv check-mapping my_mapping.yaml` checks it against the schema.
 - The shared schema applies as well. When both know a name, the shared schema wins. `--alias-conflict-policy prefer_custom` reverses this, and `error` stops the run.
 - `--with-metadata` also writes `*_metadata.json` and `*_schema_suggestions.yaml`. They list the unknown columns.

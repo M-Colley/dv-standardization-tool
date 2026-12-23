@@ -126,7 +126,7 @@ def _fetch_members(client: httpx.Client, spec: dict[str, Any], target_dir: Path,
     if not pending:
         return
     if spec.get("fetch") == "range":
-        from remotezip import RemoteZip  # optional dependency: pip install opendv-hci[fetch]
+        from remotezip import RemoteZip  # installed by the extra "fetch"
 
         archive: zipfile.ZipFile = RemoteZip(spec["url"], support_suffix_range=False, timeout=120,
                                              session=_range_session())

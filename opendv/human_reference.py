@@ -503,7 +503,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Only the names in {args.mapping} are used. `opendv batch` also applies: {', '.join(options)}.",
                   file=sys.stderr)
         table = compare(load_input_file(str(args.table)), args.participant, study["mapping"])
-        print(table.round(3).to_string(index=False))
+        if not table.empty:
+            print(table.round(3).to_string(index=False))
         if several := table.attrs["separate_answers"]:
             print(f"Several columns: {', '.join(several)}. Each column counts as one answer, such as one condition. "
                   "Average the columns first if they are the items of one scale.", file=sys.stderr)

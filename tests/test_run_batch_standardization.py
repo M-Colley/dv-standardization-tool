@@ -761,41 +761,6 @@ class BatchStandardizationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_manifest(manifest_path)
 
-    def test_example_manifest_points_to_requested_github_repos(self):
-        sources = load_manifest(EXAMPLE_MANIFEST_PATH)
-
-        # Manifest may grow over time — check that it has at least 5 sources
-        self.assertGreaterEqual(len(sources), 5)
-
-        # Build a lookup by source_id so the test is order-independent
-        by_id = {s["source_id"]: s for s in sources}
-
-        self.assertIn("roads_chi25", by_id)
-        self.assertEqual(
-            by_id["roads_chi25"]["location"],
-            "https://github.com/M-Colley/roads-chi25-data",
-        )
-        self.assertIn("ehmi_optimization_chi25", by_id)
-        self.assertEqual(
-            by_id["ehmi_optimization_chi25"]["location"],
-            "https://github.com/M-Colley/ehmi-optimization-chi25-data",
-        )
-        self.assertIn("osf_cwd6h", by_id)
-        self.assertEqual(
-            by_id["osf_cwd6h"]["location"],
-            "https://osf.io/cwd6h/overview",
-        )
-        self.assertIn("road_bumps_touch", by_id)
-        self.assertEqual(
-            by_id["road_bumps_touch"]["location"],
-            "https://github.com/interactionlab/Touch-Interaction-with-Road-Bumps/tree/master/data",
-        )
-        self.assertIn("fourtu_critical_ehmi", by_id)
-        self.assertEqual(
-            by_id["fourtu_critical_ehmi"]["location"],
-            "https://data.4tu.nl/articles/_/20224281",
-        )
-
     def test_run_batch_maps_semicolon_csv_columns_including_mental_load(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)
@@ -1695,17 +1660,16 @@ class BatchStandardizationTests(unittest.TestCase):
 
     @unittest.skipUnless(
         os.environ.get("RUN_GITHUB_BATCH_INTEGRATION") == "1",
-        "Set RUN_GITHUB_BATCH_INTEGRATION=1 to run live GitHub discovery checks.",
+        "Set RUN_GITHUB_BATCH_INTEGRATION=1 to download the sources of the example.",
     )
-    def test_discover_source_files_with_requested_public_repos(self):
+    def test_discover_source_files_of_the_example(self):
         sources = load_manifest(EXAMPLE_MANIFEST_PATH)
         with tempfile.TemporaryDirectory() as tmpdir:
             workdir = Path(tmpdir)
             for source in sources:
                 base_dir, files, commit_sha = discover_source_files(source, workdir)
                 self.assertTrue(base_dir.exists())
-                self.assertIsNotNone(commit_sha)
-                self.assertRegex(commit_sha, r"^[0-9a-f]{40}$")
+                self.assertRegex(commit_sha, r"^([0-9a-f]{40}|zenodo:.+)$")
                 self.assertGreater(len(files), 0, f"Expected tabular files for {source['source_id']}")
 
     def test_load_manifest_accepts_osf_project_source_type(self):
@@ -1729,21 +1693,6 @@ class BatchStandardizationTests(unittest.TestCase):
 
             sources = load_manifest(manifest_path)
             self.assertEqual(sources[0]["source_type"], "osf_project")
-
-    def test_example_manifest_contains_acm_chi26_supplemental_entry(self):
-        with open(EXAMPLE_MANIFEST_PATH, encoding="utf-8") as f:
-            manifest = yaml.safe_load(f)
-        source_ids = [entry["source_id"] for entry in manifest["sources"]]
-        self.assertIn("acm_chi26_3790738", source_ids)
-        entry = next(
-            e for e in manifest["sources"] if e["source_id"] == "acm_chi26_3790738"
-        )
-        self.assertEqual(entry["source_type"], "web_dataset")
-        self.assertEqual(entry["publication_doi"], "10.1145/3772318.3790738")
-        self.assertTrue(
-            entry["location"].startswith("https://dl.acm.org/doi/suppl/10.1145/3772318.3790738/")
-        )
-        self.assertTrue(entry["location"].endswith(".zip"))
 
     def test_load_manifest_accepts_web_dataset_source_type(self):
         with tempfile.TemporaryDirectory() as tmpdir:

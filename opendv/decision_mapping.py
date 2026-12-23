@@ -35,6 +35,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import numpy as np
@@ -42,6 +43,7 @@ import pandas as pd
 import yaml
 from scipy.special import softmax
 
+from opendv._extras import install_hint
 from opendv._paths import SCHEMAS_DIR
 from opendv.dv_retrieval import DvDefinition, get_retriever, load_dv_definitions
 from opendv.llm_plausibility import (
@@ -227,10 +229,18 @@ def combine(similarity: Mapping[str, float], answers: Mapping[str, float] | None
 
 # ── Asking ───────────────────────────────────────────────────────────────────
 
+def _ollama() -> ModuleType:
+    """The client of the local server, which the extra ``llm`` installs."""
+    try:
+        import ollama
+    except ModuleNotFoundError as exc:
+        raise DecisionBackendError(install_hint("ollama", "llm")) from exc
+    return ollama
+
+
 def require_model(model: str, host: str | None = None) -> None:
     """Raise :class:`DecisionBackendError` unless a local Ollama server has *model*."""
-    import ollama
-
+    ollama = _ollama()
     try:
         ollama.Client(host=host).show(model)
     except ollama.ResponseError as exc:
@@ -241,8 +251,7 @@ def require_model(model: str, host: str | None = None) -> None:
 
 def ollama_asker(host: str | None = None, keep_alive: str = "10m", timeout: float = 600.0) -> Asker:
     """Ask a local Ollama server (``OLLAMA_HOST``, default http://127.0.0.1:11434)."""
-    import ollama
-
+    ollama = _ollama()
     client = ollama.Client(host=host, timeout=timeout)
 
     def ask(model: str, state: Any, questions: Mapping[str, Any]) -> Answers:
@@ -359,27 +368,33 @@ def main(argv: list[str] | None = None) -> int:
                         help="Ollama decision model, or 'none' for the column names alone (default: %(default)s)")
     parser.add_argument("--threshold", type=float, default=DecisionSettings.threshold,
                         help="smallest probability of an accepted DV (default: %(default)s)")
-    output = parser.add_mutually_exclusive_group()
-    output.add_argument("--yaml", action="store_true", help="print a draft study mapping")
-    output.add_argument("--json", action="store_true", help="print every probability as JSON")
+    form = parser.add_mutually_exclusive_group()
+    form.add_argument("--yaml", action="store_true", help="give a draft study mapping")
+    form.add_argument("--json", action="store_true", help="give every probability as JSON")
+    parser.add_argument("--output", type=Path, metavar="FILE", help="write to a new file (UTF-8) instead of the screen")
     args = parser.parse_args(argv)
+    if args.output and args.output.exists():
+        parser.error(f"{args.output} exists already")
     from opendv.convert_dv import load_input_file
 
-    mapper = DecisionMapper(None if args.model == NAMES_ONLY else args.model,
-                            DecisionSettings(threshold=args.threshold))
     try:
+        mapper = DecisionMapper(None if args.model == NAMES_ONLY else args.model,
+                                DecisionSettings(threshold=args.threshold))
         decisions = suggest(load_input_file(args.table), mapper, args.table.name)
     except DecisionBackendError as exc:
-        print(f"{exc} Or use --model none.", file=sys.stderr)
+        print(f"{exc}\nThe option --model none uses the column names alone.", file=sys.stderr)
         return 1
     if args.json:
-        print(json.dumps([asdict(d) for d in decisions], indent=1, ensure_ascii=False))
-        return 0
-    if args.yaml:
-        print(draft_mapping(decisions), end="")
-        return 0
-    for d in decisions:
-        print(f"{_short(d.column, 50):50}  {d.dv or '-':32}  {d.probability:.2f}  ({d.note or 'best: ' + d.best})")
+        text = json.dumps([asdict(d) for d in decisions], indent=1, ensure_ascii=False) + "\n"
+    elif args.yaml:
+        text = draft_mapping(decisions)
+    else:
+        text = "".join(f"{_short(d.column, 50):50}  {d.dv or '-':32}  {d.probability:.2f}  "
+                       f"({d.note or 'best: ' + d.best})\n" for d in decisions)
+    if args.output:
+        args.output.write_text(text, encoding="utf-8")
+    else:
+        print(text, end="")
     return 0
 
 
