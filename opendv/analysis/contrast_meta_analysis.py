@@ -145,7 +145,8 @@ class StudyDesign:
         without one take it from their file's path when
         ``participant_from_file`` (a regular expression with one group) is
         set. With ``participant_scope: file`` ids are only unique within a
-        file, so they are qualified by that path.
+        file, so they are qualified by that path. Otherwise files that spell
+        a label differently (``P007``, ``p-7``) mean the same person.
 
         The path is the ``_source_file`` column that ``load_studies`` adds:
         the table's path in its source (the batch's ``dataset_id``), never the
@@ -167,6 +168,8 @@ class StudyDesign:
         if self.participant_scope == "file" and SOURCE_FILE_COLUMN in df.columns:
             files = df[SOURCE_FILE_COLUMN].astype(str)
             out = (files + "::" + out.astype(str)).where(out.notna())
+        elif SOURCE_FILE_COLUMN in df.columns:
+            out = _one_spelling(out, df[SOURCE_FILE_COLUMN])
         return out
 
 
@@ -188,6 +191,24 @@ def _normalize_value(value: Any) -> Any:
         return str(int(value))
     text = str(value).strip()
     return text if text else np.nan
+
+
+def _spelling(label: str) -> str:
+    """One form for the labels ``P007``, ``p-7`` and ``p 7``."""
+    label = re.sub(r"(?<=[^\W\d_])[\W_]+(?=\d)", "", label.casefold())
+    return re.sub(r"(?<!\d)0+(?=\d)", "", label)
+
+
+def _one_spelling(ids: pd.Series, files: pd.Series) -> pd.Series:
+    """The participant labels in one form, if the files of a study spell them differently.
+
+    They stay as they are if two labels of one file would become the same."""
+    labels = pd.DataFrame({"file": files, "label": ids}).dropna().drop_duplicates()
+    labels["form"] = labels["label"].map(_spelling)
+    if (labels["form"].nunique() == labels["label"].nunique()
+            or labels.groupby(["file", "form"])["label"].nunique().gt(1).any()):
+        return ids
+    return ids.map(_spelling, na_action="ignore")
 
 
 def _as_tuple(value: Any) -> tuple[str, ...]:
