@@ -31,12 +31,14 @@ import io
 import json
 import logging
 import re
+import zipfile
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO
 
 import numpy as np
 import pandas as pd
+from python_calamine import CalamineError
 
 logger = logging.getLogger(__name__)
 
@@ -265,22 +267,37 @@ def _load_text_table(path: Path, **read_kwargs: Any) -> pd.DataFrame:
         ) from exc
 
 
-def spreadsheet_engine(name: str | Path) -> str | None:
-    """The pandas engine for a spreadsheet: calamine for .xls and .ods, else the default of pandas."""
-    return "calamine" if Path(name).suffix.lower() in {".xls", ".ods"} else None
+def spreadsheet_engine(file: str | Path | BinaryIO) -> str:
+    """The pandas engine for a spreadsheet: openpyxl for .xlsx and .xlsm, calamine for .xls and .ods.
+
+    The content decides, because a suffix can be wrong. Every call names the engine: pandas
+    will change its default, and pandas 3.1 fails if several threads look for it at once.
+    """
+    if zipfile.is_zipfile(file):
+        with zipfile.ZipFile(file) as archive:
+            if "content.xml" not in archive.namelist():  # the table of an .ods file
+                return "openpyxl"
+    return "calamine"
+
+
+def _open_spreadsheet(path: Path) -> pd.ExcelFile:
+    """Open a workbook. The caller closes it, because an open workbook stays locked on Windows."""
+    try:
+        return pd.ExcelFile(path, engine=spreadsheet_engine(path))
+    except CalamineError as exc:
+        raise ValueError(f"Failed to parse '{path}': {exc}. The file may be malformed.") from exc
 
 
 @_register_format(".xlsx", ".xls", ".xlsm", ".ods")
 def _load_excel(path: Path, **parse_kwargs: Any) -> pd.DataFrame:
     """Load an Excel workbook, auto-selecting the most data-rich sheet.
 
-    *parse_kwargs* go to ``pandas.ExcelFile.parse`` for every sheet (the
+    *parse_kwargs* go to ``pandas.read_excel`` for every sheet (the
     ``skip_rows`` table option passes ``skiprows``).
     """
-    # Closed on exit: an open workbook stays locked on Windows.
-    with pd.ExcelFile(path, engine=spreadsheet_engine(path)) as xl:
+    with _open_spreadsheet(path) as xl:
         if len(xl.sheet_names) == 1:
-            return xl.parse(xl.sheet_names[0], **parse_kwargs)
+            return pd.read_excel(xl, **parse_kwargs)
 
         # Multiple sheets: pick the one with the most non-empty cells. Keep each
         # parsed frame so the winner is returned without a second parse pass.
@@ -289,7 +306,7 @@ def _load_excel(path: Path, **parse_kwargs: Any) -> pd.DataFrame:
         best_count = -1
         best_df: pd.DataFrame | None = None
         for name in xl.sheet_names:
-            df = xl.parse(name, **parse_kwargs)
+            df = pd.read_excel(xl, sheet_name=name, **parse_kwargs)
             count = int(df.notna().sum().sum())
             if count > best_count:
                 best_count = count
@@ -805,16 +822,17 @@ def load_input_file(
     if "sheet" in options or "header" in options:
         if suffix not in _SPREADSHEET_SUFFIXES:
             raise ValueError(f"'sheet' and 'header' apply to spreadsheets, not '{path.name}'")
-        sheet, engine = options.get("sheet", 0), spreadsheet_engine(path)
+        sheet = options.get("sheet", 0)
+        with _open_spreadsheet(path) as xl:
+            frames = pd.read_excel(xl, sheet_name=sheet, header=header, **read_kwargs)
         if isinstance(sheet, list):
             # Several sheets of one layout (e.g. one per subscale), stacked with their name.
-            frames = pd.read_excel(path, sheet_name=sheet, header=header, engine=engine, **read_kwargs)
             if SHEET_COLUMN in {str(c).strip() for frame in frames.values() for c in frame.columns}:
                 raise ValueError(f"'{path.name}' already has a '{SHEET_COLUMN}' column")
             df = pd.concat([frame.assign(**{SHEET_COLUMN: name}) for name, frame in frames.items()],
                            ignore_index=True)
         else:
-            df = pd.read_excel(path, sheet_name=sheet, header=header, engine=engine, **read_kwargs)
+            df = frames
     elif read_kwargs and suffix in _SPREADSHEET_SUFFIXES:
         df = _load_excel(path, **read_kwargs)
     elif read_kwargs and suffix in _TEXT_TABLE_SUFFIXES:

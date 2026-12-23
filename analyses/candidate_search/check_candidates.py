@@ -36,6 +36,7 @@ import pandas as pd
 
 from analyses.candidate_search.build_sources import list_zip
 from analyses.candidate_search.search_open_data import CACHE, _client, file_records
+from opendv.data_loaders import spreadsheet_engine
 
 HERE = Path(__file__).resolve().parent
 DECISIONS = HERE / "screening_decisions.csv"
@@ -76,7 +77,8 @@ def _to_text(name: str, payload: bytes) -> str:
             xml = docx.read("word/document.xml").decode("utf-8", "replace")
         return re.sub(r"<[^>]+>", "", xml.replace("</w:p>", "\n"))
     if suffix in {".xlsx", ".xls"}:
-        sheets = pd.read_excel(io.BytesIO(payload), sheet_name=None, header=None)
+        workbook = io.BytesIO(payload)
+        sheets = pd.read_excel(workbook, sheet_name=None, header=None, engine=spreadsheet_engine(workbook))
         return "\n\n".join(f"## sheet {sheet}\n{frame.to_csv(index=False, header=False)}"
                            for sheet, frame in sheets.items())
     text = payload.decode("utf-8", "replace")

@@ -207,7 +207,7 @@ class SkipRowsOptionTests(unittest.TestCase):
                 "table_options": {"export.xlsx": {"skip_rows": [0, 1]}},
             }]}), encoding="utf-8")
             run_batch(tmp / "manifest.yaml", tmp / "out", SCHEMA, llm_deduction_enabled=False, cache_root=tmp / "cache")
-            out = pd.read_excel(next((tmp / "out" / "standardized" / "s").glob("*-standardized.xlsx")))
+            out = pd.read_excel(next((tmp / "out" / "standardized" / "s").glob("*-standardized.xlsx")), engine="openpyxl")
             self.assertEqual(out["meta_participant_id"].tolist(), [1, 1, 2])
             self.assertEqual(out["meta_condition"].tolist(), ["Baseline", "Medieval", "Baseline"])
             meta = pd.read_csv(tmp / "out" / "meta_view.csv").set_index("canonical_dv")

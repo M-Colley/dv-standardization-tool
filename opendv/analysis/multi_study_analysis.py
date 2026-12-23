@@ -32,7 +32,7 @@ from opendv._paths import SCHEMAS_DIR
 from opendv.batch_reporting import categorize_mapping_source  # noqa: E402
 from opendv.convert_dv import strip_duplicate_suffix as _strip_dup_suffix  # noqa: E402
 from opendv.data_loaders import PICKLE_SUFFIXES as _PICKLE_SUFFIXES  # noqa: E402
-from opendv.data_loaders import PickleRefusedError, pickle_refusal_message  # noqa: E402
+from opendv.data_loaders import PickleRefusedError, pickle_refusal_message, spreadsheet_engine  # noqa: E402
 from opendv.item_composition import is_item_suffixed, strip_item_suffix  # noqa: E402
 
 # libyaml's C parser is ~7x faster on the 2k-line DV schema and yields
@@ -765,7 +765,7 @@ def _read_file(path: Path) -> pd.DataFrame:
         raise PickleRefusedError(pickle_refusal_message(path))
     if path.suffix.lower() == ".parquet":
         return pd.read_parquet(path)
-    return pd.read_excel(path)
+    return pd.read_excel(path, engine=spreadsheet_engine(path))
 
 
 def _read_header(path: Path) -> list[str]:
@@ -777,7 +777,7 @@ def _read_header(path: Path) -> list[str]:
         import pyarrow.parquet as pq
 
         return [str(c) for c in pq.read_schema(path).names]
-    return [str(c) for c in pd.read_excel(path, nrows=0).columns]
+    return [str(c) for c in pd.read_excel(path, nrows=0, engine=spreadsheet_engine(path)).columns]
 
 
 def _derived_scale_item_names() -> frozenset[str]:
@@ -934,10 +934,6 @@ def load_study_variants(
         ):
             return None
         return _read_file(path)
-
-    # Before the threads start: pandas 3.1 looks up openpyxl.Workbook in sys.modules, which
-    # raises AttributeError while another thread is still importing openpyxl.
-    import openpyxl  # noqa: F401
 
     n_threads = max_workers or min(8, os.cpu_count() or 1)
     with ThreadPoolExecutor(max_workers=n_threads) as pool:

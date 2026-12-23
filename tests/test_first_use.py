@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -15,7 +16,7 @@ import yaml
 from opendv import cli
 from opendv import header_matching as hm
 from opendv import run_batch_standardization as rb
-from opendv.convert_dv import load_input_file
+from opendv.data_loaders import load_input_file, spreadsheet_engine
 from opendv.mapping_check import read_mapping
 
 REPO = Path(__file__).resolve().parents[1]
@@ -85,6 +86,21 @@ def test_the_installation_reads_older_excel_and_opendocument_tables(name):
     assert table.to_dict("list") == {
         "participant_id": [1, 2, 3], "Größe": [4.5, 5.0, 6.0], "condition": ["A", "B", "A"]}
     assert len(load_input_file(str(REPO / "tests" / "fixtures" / name), options={"sheet": 0, "skip_rows": [0]})) == 2
+
+
+def test_the_content_of_a_spreadsheet_decides_how_it_is_read(tmp_path):
+    pd.DataFrame({"participant_id": [1, 2]}).to_excel(tmp_path / "new.xlsx", index=False)
+    new = (tmp_path / "new.xlsx").rename(tmp_path / "new.xls")
+    old = Path(shutil.copy(REPO / "tests" / "fixtures" / "table.xls", tmp_path / "old.xlsx"))
+    assert [spreadsheet_engine(new), spreadsheet_engine(old)] == ["openpyxl", "calamine"]
+    assert [len(load_input_file(str(new))), len(load_input_file(str(old)))] == [2, 3]
+
+
+@pytest.mark.parametrize("options", [None, {"sheet": 0}])
+def test_a_file_that_is_no_spreadsheet_is_named(tmp_path, options):
+    (tmp_path / "export.xls").write_text("a\tb\n1\t2\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="export.xls.*Cannot detect file format"):
+        load_input_file(str(tmp_path / "export.xls"), options=options)
 
 
 # ── the study mapping ────────────────────────────────────────────────────────
