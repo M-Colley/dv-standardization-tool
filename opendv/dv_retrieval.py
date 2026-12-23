@@ -29,8 +29,8 @@ import yaml
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import linear_kernel
 
-from opendv.llm_plausibility import name_tokens, normalize_name
 from opendv._paths import SCHEMAS_DIR
+from opendv.llm_plausibility import name_tokens, normalize_name
 
 SCHEMAS_DIR = SCHEMAS_DIR
 DEFAULT_DV_SCHEMA_PATH = SCHEMAS_DIR / "standard_dv_mapping.yaml"
@@ -45,7 +45,8 @@ class DvDefinition:
     dv_id: str
     aliases: tuple[str, ...]
     names: str  # id tokens, label, instruments
-    context: str = ""  # notes, cluster description, unit
+    context: str = ""  # definition, notes, cluster description, unit
+    definition: str = ""  # one sentence: what a column of this DV contains
 
     def name_text(self, exclude_alias: str | None = None) -> str:
         held_out = normalize_name(exclude_alias) if exclude_alias else None
@@ -82,7 +83,9 @@ def load_dv_definitions(
                 str(entry.get("label", "")),
                 " ".join(str(i) for i in entry.get("instruments") or []),
             ]),
+            definition=str(entry.get("definition", "")),
             context=" ".join([
+                str(entry.get("definition", "")),
                 str(entry.get("notes", "")),
                 clusters.get(str(entry.get("cluster", "")), ""),
                 str(measurement.get("primary_unit", "")),

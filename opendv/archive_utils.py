@@ -20,6 +20,7 @@ Security notes:
 
 from __future__ import annotations
 
+import contextlib
 import re
 import shutil
 import zipfile
@@ -95,10 +96,7 @@ def _should_skip_archive_member(member_path: Path) -> bool:
         return True
 
     filename = member_path.name
-    if filename == ".DS_Store" or filename.startswith("._"):
-        return True
-
-    return False
+    return bool(filename == ".DS_Store" or filename.startswith("._"))
 
 
 # ---------------------------------------------------------------------------
@@ -147,9 +145,8 @@ def _extract_zip_files_recursive(
         try:
             stored = marker.read_text(encoding="utf-8").strip()
             stored_content, _, stored_depth_text = stored.rpartition(":depth=")
-            if stored_content == content_fingerprint and stored_depth_text:
-                if int(stored_depth_text) >= remaining_depth:
-                    return
+            if stored_content == content_fingerprint and int(stored_depth_text) >= remaining_depth:
+                return
         except (OSError, ValueError):
             pass
 
@@ -183,12 +180,10 @@ def _extract_zip_files_recursive(
 
     # Only mark complete after every member (and nested archive) extracted.
     if content_fingerprint is not None:
-        try:
+        with contextlib.suppress(OSError):
             marker.write_text(
                 f"{content_fingerprint}:depth={remaining_depth}", encoding="utf-8"
             )
-        except OSError:
-            pass
 
 
 def _extract_archives_in_tree(source_root: Path, max_depth: int) -> None:

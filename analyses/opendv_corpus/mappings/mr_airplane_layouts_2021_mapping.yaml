@@ -1,7 +1,7 @@
 # CORPUS COPY of analyses/heldout_2/mappings/mr_airplane_layouts_2021_mapping.yaml (frozen with its pre-registered test; not revised).
-# Written by python -m analyses.opendv_corpus.corrections; the corrections found by the corpus scale
-# audit of 2026-11-15 are marked 'corpus correction'. Used only by analyses/opendv_corpus/.
-# Corrections: tlxscore -> meta_derived_partial_tlx; mentaldemand ...: [1, 9] -> [0, 20]
+# Written by python -m analyses.opendv_corpus.corrections; the corrections found by the corpus audits
+# of 2026-11-15 and 2026-12-22 are marked 'corpus correction'. Used only by analyses/opendv_corpus/.
+# Corrections: tlxscore -> meta_derived_partial_tlx; mentaldemand ...: [1, 9] -> [0, 20]; copresence ...: [1, 9] -> [1, 7]
 # The corpus manifest sets override_standard_aliases: true for this study.
 #
 # Second held-out test mapping for mr_airplane_layouts_2021 (docs/preregistration_heldout_relations_2.md).
@@ -30,7 +30,7 @@ planeusage: acceptance_rating
 # visualdiscomfort (no schema DV).
 tlxscore: meta_derived_partial_tlx   # corpus correction (was unmapped): a partial TLX of three subscales on 1-9 (mapping notes), not the NASA-TLX total
 
-# --- corpus correction: declared recording scales ---------------------------------
+# --- corpus correction: recording scales ---
 scale_conversions:
 - columns:
   - mentaldemand
@@ -43,3 +43,13 @@ scale_conversions:
   - 0
   - 20
   reason: NASA-TLX subscales on 1-9 (paper, mapping notes)
+- columns:
+  - copresence
+  - planeusage
+  from:
+  - 1
+  - 9
+  to:
+  - 1
+  - 7
+  reason: all items on 1-9 (paper, mapping notes); both DVs are 1-7

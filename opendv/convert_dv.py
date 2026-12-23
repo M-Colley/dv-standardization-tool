@@ -21,10 +21,11 @@ import re
 import warnings
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Tuple
+from typing import Literal
 
 import pandas as pd
 import yaml
+
 from opendv._paths import SCHEMAS_DIR
 
 logger = logging.getLogger(__name__)
@@ -56,7 +57,8 @@ except ImportError:
     except ImportError:
         logger.warning("dv_inference module not found. Metadata inference will be disabled.")
         batch_infer = None
-        get_measurement_from_schema = lambda *_args, **_kwargs: None
+        def get_measurement_from_schema(*_args, **_kwargs):
+            return None
 
 # data_loaders owns the per-format loaders, the format registry, encoding /
 # delimiter detection, and the inverse save_output_file. Re-exported here so
@@ -64,25 +66,8 @@ except ImportError:
 # ``from opendv.convert_dv import _FORMAT_REGISTRY``) keep working after the
 # Wave C extraction.
 from opendv.data_loaders import (
-    PICKLE_SUFFIXES,
     _FORMAT_REGISTRY,
-    _MAGIC_BYTES,
-    PickleRefusedError,
-    _coerce_pickled_payload_to_dataframe,
-    _detect_delimiter,
-    _detect_encoding,
-    _load_excel,
-    _load_feather,
-    _load_json,
-    _load_jsonlines,
-    _load_parquet,
-    _load_pickle,
-    _unpickle_table,
-    _load_spss,
-    _load_stata,
-    _load_text_table,
-    _register_format,
-    _sniff_format,
+    PICKLE_SUFFIXES,
     load_input_file,
     save_output_file,
 )
@@ -124,9 +109,9 @@ RESERVED_MAPPING_KEYS = frozenset(
 )
 
 
-def _build_alias_mapping(schema: Dict) -> Dict[str, str]:
+def _build_alias_mapping(schema: dict) -> dict[str, str]:
     """Build a case-insensitive alias -> standard_name mapping for a schema dictionary."""
-    alias_to_standard: Dict[str, str] = {}
+    alias_to_standard: dict[str, str] = {}
 
     if schema is None:
         return alias_to_standard
@@ -198,11 +183,11 @@ def _build_alias_mapping(schema: Dict) -> Dict[str, str]:
 
 
 def _collect_alias_conflicts(
-    custom_mapping: Dict[str, str],
-    standard_mapping: Dict[str, str],
-) -> List[Dict[str, str]]:
+    custom_mapping: dict[str, str],
+    standard_mapping: dict[str, str],
+) -> list[dict[str, str]]:
     """Return alias collisions where custom and standard map to different DV ids."""
-    conflicts: Dict[str, Dict[str, str]] = {}
+    conflicts: dict[str, dict[str, str]] = {}
 
     for alias, custom_target in custom_mapping.items():
         standard_target = standard_mapping.get(alias)
@@ -230,7 +215,7 @@ def load_schema(
     schema_path: str,
     standard_schema_path: str | None = None,
     alias_conflict_policy: Literal["prefer_standard", "prefer_custom", "error"] = "prefer_standard",
-) -> Dict:
+) -> dict:
     """
     Load the DV mapping schema from YAML.
 
@@ -240,7 +225,7 @@ def load_schema(
     Returns:
         Dictionary with alias_to_standard mapping and full schema
     """
-    with open(schema_path, "r", encoding="utf-8") as f:
+    with open(schema_path, encoding="utf-8") as f:
         schema = yaml.load(f, Loader=_YAML_SAFE_LOADER)
 
     if schema is None:
@@ -260,7 +245,7 @@ def load_schema(
         standard_path = Path(standard_schema_path).resolve()
         selected_path = Path(schema_path).resolve()
         if selected_path != standard_path:
-            with open(standard_path, "r", encoding="utf-8") as f:
+            with open(standard_path, encoding="utf-8") as f:
                 standard_schema = yaml.load(f, Loader=_YAML_SAFE_LOADER)
             if standard_schema is None or not isinstance(standard_schema, dict):
                 raise ValueError(
@@ -320,7 +305,7 @@ def load_schema(
     }
 
 
-def detect_single_file(folder: Path, patterns: Tuple[str, ...], kind: str) -> Path | None:
+def detect_single_file(folder: Path, patterns: tuple[str, ...], kind: str) -> Path | None:
     """
     Detect exactly one file in a folder by suffix pattern.
 
@@ -348,7 +333,7 @@ def detect_single_file(folder: Path, patterns: Tuple[str, ...], kind: str) -> Pa
     return None
 
 
-def resolve_io_paths(input_arg: str, output_arg: str | None, schema_arg: str | None) -> Tuple[Path, Path, Path]:
+def resolve_io_paths(input_arg: str, output_arg: str | None, schema_arg: str | None) -> tuple[Path, Path, Path]:
     """Resolve input/output/schema paths from file or folder-oriented CLI arguments."""
     input_path = Path(input_arg)
     default_schema = SCHEMAS_DIR / "standard_dv_mapping.yaml"
@@ -414,11 +399,11 @@ def resolve_io_paths(input_arg: str, output_arg: str | None, schema_arg: str | N
 
 
 def _augment_mapping_with_fuzzy(
-    raw_columns: List[str],
-    alias_lookup: Dict[str, str],
+    raw_columns: list[str],
+    alias_lookup: dict[str, str],
     threshold: float = 85.0,
-    fuzzy_metadata: Dict[str, Dict] | None = None,
-) -> Dict[str, str]:
+    fuzzy_metadata: dict[str, dict] | None = None,
+) -> dict[str, str]:
     """Return a copy of alias_lookup extended with fuzzy matches for unresolved columns.
 
     For each raw column that has no exact match in alias_lookup, try
@@ -442,7 +427,7 @@ def _augment_mapping_with_fuzzy(
     augmented = dict(alias_lookup)
     # Build a normalised-key version of the alias lookup for fuzzy search so
     # that _fuzzy_match_column can compare against normalised forms.
-    norm_lookup: Dict[str, str] = {
+    norm_lookup: dict[str, str] = {
         _normalize_colname(k): v
         for k, v in alias_lookup.items()
     }
@@ -476,7 +461,7 @@ def _augment_mapping_with_fuzzy(
 DUPLICATE_COLUMN_SUFFIX = "__dup_"
 
 
-def standardize_columns(df: pd.DataFrame, mapping: Dict) -> pd.DataFrame:
+def standardize_columns(df: pd.DataFrame, mapping: dict) -> pd.DataFrame:
     """Rename DataFrame columns using the alias mapping.
 
     When several raw columns map to the same canonical (common when LLM
@@ -486,8 +471,8 @@ def standardize_columns(df: pd.DataFrame, mapping: Dict) -> pd.DataFrame:
     summarization strips this suffix when emitting the canonical DV name so
     pooling still treats them as the same construct.
     """
-    new_columns: List[str] = []
-    seen_counts: Dict[str, int] = {}
+    new_columns: list[str] = []
+    seen_counts: dict[str, int] = {}
     for col in df.columns:
         mapped_col = mapping.get(col)
         if mapped_col is None and isinstance(col, str):
@@ -516,9 +501,9 @@ def strip_duplicate_suffix(column_name: str) -> str:
     return column_name
 
 
-def build_original_column_lookup(df: pd.DataFrame, mapping: Dict) -> Dict[str, list]:
+def build_original_column_lookup(df: pd.DataFrame, mapping: dict) -> dict[str, list]:
     """Build standardized column -> original input columns lookup."""
-    original_names: Dict[str, list] = {}
+    original_names: dict[str, list] = {}
     for col in df.columns:
         mapped_col = mapping.get(col)
         if mapped_col is None and isinstance(col, str):
@@ -528,9 +513,9 @@ def build_original_column_lookup(df: pd.DataFrame, mapping: Dict) -> Dict[str, l
     return original_names
 
 
-def identify_unmapped_columns(column_names: List[str], mapping: Dict[str, str]) -> List[str]:
+def identify_unmapped_columns(column_names: list[str], mapping: dict[str, str]) -> list[str]:
     """Return input columns that do not resolve to a known standard DV mapping."""
-    unknown_columns: List[str] = []
+    unknown_columns: list[str] = []
     for col in column_names:
         col_str = str(col)
         mapped_col = mapping.get(col_str)
@@ -549,7 +534,7 @@ def _suggest_dv_id(alias: str) -> str:
     return normalized or "proposed_dv"
 
 
-def build_schema_suggestion_template(unknown_columns: List[str]) -> Dict:
+def build_schema_suggestion_template(unknown_columns: list[str]) -> dict:
     """Build a schema-ready suggestion payload for unknown aliases."""
     suggestions = []
     for alias in unknown_columns:
@@ -561,7 +546,7 @@ def build_schema_suggestion_template(unknown_columns: List[str]) -> Dict:
     return {"dvs": suggestions}
 
 
-def write_schema_suggestion_file(output_path: str, unknown_columns: List[str]) -> Path:
+def write_schema_suggestion_file(output_path: str, unknown_columns: list[str]) -> Path:
     """Write unknown-alias suggestions to a YAML file next to the output artifact."""
     suggestion_template = build_schema_suggestion_template(unknown_columns)
     suggestion_path = Path(output_path).with_suffix('')
@@ -575,10 +560,10 @@ def write_schema_suggestion_file(output_path: str, unknown_columns: List[str]) -
 
 def standardize_with_metadata(
     df: pd.DataFrame,
-    mapping: Dict,
-    schema: Dict,
+    mapping: dict,
+    schema: dict,
     confidence_threshold: float = 0.7
-) -> Tuple[pd.DataFrame, Dict]:
+) -> tuple[pd.DataFrame, dict]:
     """
     Standardize columns and infer measurement types.
 
@@ -652,11 +637,11 @@ def standardize_with_metadata(
 
 def export_with_metadata(
     df: pd.DataFrame,
-    column_meta: Dict,
+    column_meta: dict,
     output_path: str,
     schema_version: str = "2.1",
-    unknown_columns: List[str] | None = None,
-) -> Dict[str, str | None]:
+    unknown_columns: list[str] | None = None,
+) -> dict[str, str | None]:
     """
     Export CSV with sidecar metadata JSON.
 
@@ -696,7 +681,7 @@ def export_with_metadata(
         metadata["summary"]["schema_suggestion_file"] = str(suggestion_path)
 
     # Count categories
-    for col, meta in column_meta.items():
+    for _col, meta in column_meta.items():
         cat = meta.get("category", "Unknown")
         metadata["summary"]["categories"][cat] = metadata["summary"]["categories"].get(cat, 0) + 1
 
@@ -857,10 +842,10 @@ Examples:
 
     # Auto-detect and reshape long-format data to wide format
     try:
-        from opendv.reshape_utils import detect_data_shape, auto_reshape_to_wide
+        from opendv.reshape_utils import auto_reshape_to_wide, detect_data_shape
     except ImportError:
         try:
-            from reshape_utils import detect_data_shape, auto_reshape_to_wide
+            from reshape_utils import auto_reshape_to_wide, detect_data_shape
         except ImportError:
             detect_data_shape = None
             auto_reshape_to_wide = None
@@ -910,7 +895,7 @@ Examples:
                 print(f"    ... and {len(alias_conflicts) - 10} more conflicts")
 
     # Optionally augment mapping with fuzzy matches for unresolved columns.
-    fuzzy_match_metadata: Dict[str, Dict] = {}
+    fuzzy_match_metadata: dict[str, dict] = {}
     if not args.no_fuzzy:
         if not _RAPIDFUZZ_AVAILABLE:
             print(

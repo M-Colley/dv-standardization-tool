@@ -561,8 +561,9 @@ sources:
   license: CC-BY-4.0
   include_globs:
   - '*/Post-experiment questionnaire.xlsx'
-  mapping_path: analyses/heldout/mappings/ar_pedestrian_outdoor_2024_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/ar_pedestrian_outdoor_2024_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout/mappings/ar_pedestrian_outdoor_2024_mapping.yaml
 - study_set: heldout_1
   source_id: av_acceptance_diverse_2025
   source_type: local_path
@@ -605,8 +606,9 @@ sources:
   license: CC-BY-4.0
   include_globs:
   - '*.csv'
-  mapping_path: analyses/heldout/mappings/dev_creativity_eyetracking_2026_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/dev_creativity_eyetracking_2026_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout/mappings/dev_creativity_eyetracking_2026_mapping.yaml
 - study_set: heldout_1
   source_id: driving_style_takeover_2024
   source_type: local_path
@@ -615,8 +617,9 @@ sources:
   license: CC-BY-4.0
   include_globs:
   - '*/Table.xlsx'
-  mapping_path: analyses/heldout/mappings/driving_style_takeover_2024_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/driving_style_takeover_2024_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout/mappings/driving_style_takeover_2024_mapping.yaml
 - study_set: heldout_1
   source_id: ehmi_infrastructure_2024
   source_type: local_path
@@ -693,8 +696,9 @@ sources:
   license: CC-BY-4.0
   include_globs:
   - '*/questionnaires/*.csv'
-  mapping_path: analyses/heldout/mappings/physio_hrc_2025_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/physio_hrc_2025_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout/mappings/physio_hrc_2025_mapping.yaml
 - study_set: heldout_1
   source_id: proxemics_ar_agent_2022
   source_type: local_path
@@ -818,8 +822,9 @@ sources:
   table_options:
     Data_NASA-TLX.xlsx:
       sheet: Hoja3
-  mapping_path: analyses/heldout_2/mappings/build_3d_mr_2025_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/build_3d_mr_2025_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout_2/mappings/build_3d_mr_2025_mapping.yaml
 - study_set: heldout_2
   source_id: build_pc_mar_2026
   source_type: local_path
@@ -831,8 +836,9 @@ sources:
   table_options:
     NASA_MAR.xlsx:
       sheet: Hoja8
-  mapping_path: analyses/heldout_2/mappings/build_pc_mar_2026_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/build_pc_mar_2026_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout_2/mappings/build_pc_mar_2026_mapping.yaml
 - study_set: heldout_2
   source_id: chatgpt_roleplay_2025
   source_type: local_path
@@ -841,8 +847,9 @@ sources:
   license: CC-BY-4.0
   include_globs:
   - Usability of ChatGPT(1-20).xlsx
-  mapping_path: analyses/heldout_2/mappings/chatgpt_roleplay_2025_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/chatgpt_roleplay_2025_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout_2/mappings/chatgpt_roleplay_2025_mapping.yaml
 - study_set: heldout_2
   source_id: citizen_science_tutorial_2021
   source_type: local_path
@@ -1252,8 +1259,9 @@ sources:
           - v_70
           - v_155
           - v_113
-  mapping_path: analyses/heldout_2/mappings/navigable_wim_2026_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/navigable_wim_2026_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout_2/mappings/navigable_wim_2026_mapping.yaml
 - study_set: heldout_2
   source_id: p300_attention_bci_2024
   source_type: local_path
@@ -1324,8 +1332,9 @@ sources:
           satisfaction:
           - 27、Overall, how satisfied were you with the subtitle experience?总体而言，您对字幕体验的满意度如何？
           - 44、Overall, how satisfied were you with the subtitle experience?总体而言，您对字幕体验的满意度如何？
-  mapping_path: analyses/heldout_2/mappings/simulst_subtitles_2026_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/simulst_subtitles_2026_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout_2/mappings/simulst_subtitles_2026_mapping.yaml
 - study_set: heldout_2
   source_id: spot_voice_gesture_2025
   source_type: local_path
@@ -1511,8 +1520,9 @@ sources:
         - Scene
         columns: Question
         values: Answer
-  mapping_path: analyses/heldout_2/mappings/vr_classroom_asa_2022_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/vr_classroom_asa_2022_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout_2/mappings/vr_classroom_asa_2022_mapping.yaml
 - study_set: heldout_2
   source_id: vr_classroom_noise_2025
   source_type: local_path
@@ -1630,5 +1640,6 @@ sources:
       sheet:
       - SUS
       - SSQ
-  mapping_path: analyses/heldout_2/mappings/vr_spirit_ataxia_2023_mapping.yaml
+  mapping_path: analyses/opendv_corpus/mappings/vr_spirit_ataxia_2023_mapping.yaml
   override_standard_aliases: true
+  mapping_corrected_from: analyses/heldout_2/mappings/vr_spirit_ataxia_2023_mapping.yaml

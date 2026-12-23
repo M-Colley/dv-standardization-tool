@@ -98,7 +98,8 @@ def test_batch_maps_question_headers_before_the_llm(tmp_path):
             mock.patch("scripts.run_batch_standardization.collect_repository_context", return_value=""), \
             mock.patch("scripts.llm_coordinator._select_llm_candidate_shortlist",
                        return_value=(["trust_rating"], 100.0)):
-        summary = run_batch(tmp_path / "manifest.yaml", tmp_path / "out", SCHEMA, fair_export=False)
+        summary = run_batch(tmp_path / "manifest.yaml", tmp_path / "out", SCHEMA, fair_export=False,
+                                llm_backend="generative")
     meta = pd.read_csv(tmp_path / "out" / "meta_view.csv").set_index("original_alias")
     for item, header in HEADERS.items():
         assert meta.loc[header, "canonical_dv"] == item

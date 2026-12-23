@@ -85,10 +85,11 @@ def load_vocabulary(schema_dir: Path = SCHEMAS_DIR) -> dict[str, Any]:
             "instruments": instruments}
 
 
-def read_mapping(path: Path) -> list[tuple[str, Any]]:
+def read_mapping(path: Path, text: str | None = None) -> list[tuple[str, Any]]:
     """The (alias, target) pairs of a study mapping, in file order; option keys
-    (``scales``, ``reverse_items``, ``exclude_rows``, ...) are not column names."""
-    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    (``scales``, ``reverse_items``, ``exclude_rows``, ...) are not column names.
+    *text* replaces the content of the file."""
+    doc = yaml.safe_load(path.read_text(encoding="utf-8") if text is None else text) or {}
     if not isinstance(doc, dict):
         raise ValueError(f"{path}: a study mapping must be a YAML mapping of column name -> target")
     if isinstance(doc.get("dvs"), list):  # a custom schema in the DV-schema format
@@ -109,7 +110,7 @@ def _never_map(alias: str) -> bool:
 
 
 def check_mapping(path: Path, *, override_standard_aliases: bool = False,
-                  vocabulary: dict[str, Any] | None = None) -> dict[str, Any]:
+                  vocabulary: dict[str, Any] | None = None, text: str | None = None) -> dict[str, Any]:
     vocab = vocabulary or load_vocabulary()
     dvs, dv_aliases, other = vocab["dvs"], vocab["dv_aliases"], vocab["other_aliases"]
     findings: list[dict[str, str]] = []
@@ -117,7 +118,7 @@ def check_mapping(path: Path, *, override_standard_aliases: bool = False,
     def add(level: str, alias: str, target: Any, message: str) -> None:
         findings.append({"level": level, "alias": alias, "target": str(target), "message": message})
 
-    pairs = read_mapping(Path(path))
+    pairs = read_mapping(Path(path), text)
     seen: dict[str, tuple[str, Any]] = {}
     targets: dict[str, list[str]] = defaultdict(list)
     for alias, target in pairs:
@@ -152,7 +153,8 @@ def check_mapping(path: Path, *, override_standard_aliases: bool = False,
                 f"also an alias of {other[low]}, which wins for tables of that type; set "
                 "override_standard_aliases: true in the manifest entry to apply this mapping")
         if _never_map(alias) and (is_dv or is_other):
-            add("warning", alias, target, "on the batch's never-map list (identifiers, conditions); this mapping is ignored")
+            add("warning", alias, target,
+                "on the batch's never-map list (identifiers, conditions); this mapping is ignored")
 
     mapped_dvs = {t for t in targets if t in dvs}
     by_cluster: dict[str, list[str]] = defaultdict(list)

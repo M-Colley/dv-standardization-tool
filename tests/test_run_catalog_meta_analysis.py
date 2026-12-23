@@ -11,7 +11,6 @@ from scripts.run_catalog_meta_analysis import (
     run_catalog_meta_analysis,
 )
 
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE_CATALOG_PATH = REPO_ROOT / "data" / "raw" / "study_catalog_example.csv"
 
@@ -109,16 +108,15 @@ class CatalogMetaAnalysisTests(unittest.TestCase):
 
             output_dir = tmp / "output"
             with mock.patch("scripts.run_catalog_meta_analysis.save_plots"):
-                with mock.patch("scripts.run_catalog_meta_analysis.save_composite_plot"):
-                    summary = run_catalog_meta_analysis(
-                        catalog_path=catalog_path,
-                        url_column="dataset_url",
-                        output_dir=output_dir,
-                        source_id_column="study_name",
-                        source_type_column="source_type",
-                        context_columns=["tag"],
-                        llm_deduction_enabled=False,
-                    )
+                summary = run_catalog_meta_analysis(
+                    catalog_path=catalog_path,
+                    url_column="dataset_url",
+                    output_dir=output_dir,
+                    source_id_column="study_name",
+                    source_type_column="source_type",
+                    context_columns=["tag"],
+                    llm_deduction_enabled=False,
+                )
 
             self.assertEqual(summary["n_unique_sources"], 2)
             self.assertEqual(summary["n_loaded_studies"], 2)

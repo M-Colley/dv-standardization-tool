@@ -31,7 +31,7 @@ Correlations need less. They do not change under a linear rescaling, so they sta
 4. **Across studies.** Correlations are pooled per pair on Fisher's z with the random-effects code the other analyses use (REML, Hartung-Knapp-Sidik-Jonkman interval, prediction interval) and back-transformed.
 5. **Findings.** A pooled relation is a *finding* when all of the following hold:
     - it rests on at least three studies;
-    - its HKSJ 95% interval excludes 0;
+    - its HKSJ 95% interval excludes 0 (without a lower limit for the correction factor; since version 4.0 the factor is at least 1, and [the current results](opendv_corpus.md) use this limit);
     - its Benjamini-Hochberg q < .05 among all pooled pairs of the same level and association type;
     - the two DVs are not scored from shared items (a TLX subscale and the TLX total).
 
@@ -74,7 +74,7 @@ Outputs in `analyses/output_relations/`:
 | `llm_replay_conclusions.csv` | replay and automatic findings against the curated ones |
 | `relations_summary.json` | the ladder, the finding rule, the counts of LLM columns set aside and the replay's column counts |
 
-**Inputs of the committed outputs (2026-11-15).** The batch run of all 39 studies behind `analyses/output_python_full/`, after the LLM-mapping audit fixed the mappings of 22 studies and a second fix the same day gave osf_cwd6h its perceived risk and put seven columns recorded on narrower scales on their DV's (`data/processed/audit39b`, `docs/reproducibility.md`, `analyses/llm_mapping_audit/`, changelog). The replay uses the benchmark items of the first 23 studies, rerun on the same day with those fixes, and a benchmark of the 16 added studies with the same settings (E1 only: `analyses/output_llm_evaluation/added_2026_11_05/`). The run of 2026-11-06 added NL2TAP's TOAST trust items; without them it reproduced the relation tables of 2026-11-05, which combined a run of the first 23 studies with one of the 16 added ones, byte for byte.
+**Inputs of the committed outputs (2026-11-15).** The batch run of all 39 studies (its other outputs were removed in version 4.0 and stay in Git, commit `58a91dc`), after the LLM-mapping audit fixed the mappings of 22 studies and a second fix the same day gave osf_cwd6h its perceived risk and put seven columns recorded on narrower scales on their DV's (`data/processed/audit39b`, `docs/reproducibility.md`, `analyses/llm_mapping_audit/`, changelog). The replay uses the benchmark items of the first 23 studies, rerun on the same day with those fixes, and a benchmark of the 16 added studies with the same settings (E1 only: `analyses/output_llm_evaluation/added_2026_11_05/`). The run of 2026-11-06 added NL2TAP's TOAST trust items; without them it reproduced the relation tables of 2026-11-05, which combined a run of the first 23 studies with one of the 16 added ones, byte for byte.
 
 ## Results with 39 studies
 

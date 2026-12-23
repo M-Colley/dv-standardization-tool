@@ -11,6 +11,7 @@ import yaml
 
 from opendv import schema_export
 from opendv._paths import SCHEMAS_DIR
+from opendv.validate_schema import validate_new_format
 
 V34_NEW = {
     "umux_score", "umux_lite_score", "seq_rating", "csi_score", "misc_rating", "slater_usoh_steed_presence",
@@ -38,9 +39,24 @@ def test_export_has_one_record_per_dv():
     assert json.loads(schema_export.to_json(version, rows))["version"] == version
 
 
+def test_every_dv_has_a_definition_of_its_own():
+    dvs = _schema()["dvs"]
+    definitions = [d.get("definition", "") for d in dvs]
+    assert [d["id"] for d, text in zip(dvs, definitions, strict=True) if len(text.split()) < 4] == []
+    assert len(set(definitions)) == len(definitions)
+    assert [r["definition"] for r in schema_export.records()[1]] == definitions
+
+
+def test_validator_rejects_an_empty_or_multiline_definition():
+    entry = {"id": "x", "label": "X", "cluster": "performance", "aliases": ["x_raw"]}
+    assert validate_new_format({"dvs": [{**entry, "definition": "Seconds until the first answer."}]}) == []
+    for bad in ("", "two\nlines", 3):
+        assert "definition" in validate_new_format({"dvs": [{**entry, "definition": bad}]})[0]
+
+
 def test_v34_dvs_are_present_with_ranges_and_instrument_aliases():
     dvs = {d["id"]: d for d in _schema()["dvs"]}
-    assert V34_NEW <= set(dvs)
+    assert set(dvs) >= V34_NEW
     assert sum(1 for d in dvs if d.startswith("pxi_")) == 11
     assert sum(1 for d in dvs if d.startswith("geq_")) == 7
     assert sum(1 for d in dvs if d.startswith("imi_")) == 6

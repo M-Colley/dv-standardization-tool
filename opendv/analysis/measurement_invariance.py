@@ -19,8 +19,10 @@ answer several times per participant, so participants (declared in
 ``cluster=`` gives cluster-robust standard errors and scaled test
 statistics. lavaan refuses ``cluster=`` when a study has one observation per
 participant (a between-subject study); all levels are then fitted without it,
-and each row's ``warning`` names those studies. Likert items are treated as
-continuous.
+and each row's ``warning`` names those studies. A study in which an item never
+varies is left out, because the model has no solution for it; the ``warning``
+names it as well. A scale of two items is not tested, because two items do not
+determine a factor. Likert items are treated as continuous.
 
 Decision rules:
 
@@ -34,7 +36,7 @@ The Satorra-Bentler scaled chi-square difference test is reported as well;
 with a few hundred observations it rejects small, unimportant differences,
 which is why the fit-index changes decide.
 
-Fitting is done by lavaan through ``Rscript`` (``analyses/measurement_invariance.R``),
+Fitting is done by lavaan through ``Rscript`` (``measurement_invariance.R``),
 the reference implementation of these models; Python's SEM packages do
 not fit multi-group models with cross-group equality constraints.
 """
@@ -49,6 +51,7 @@ import shutil
 import subprocess
 import tempfile
 from collections.abc import Mapping
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -56,9 +59,9 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-
-from opendv.analysis.contrast_meta_analysis import load_study_designs  # noqa: E402
-from opendv import instruments as instruments_registry  # noqa: E402
+from opendv import instruments as instruments_registry
+from opendv._paths import REPO_ROOT
+from opendv.analysis.contrast_meta_analysis import load_study_designs
 
 logger = logging.getLogger(__name__)
 
@@ -105,6 +108,14 @@ def lavaan_available() -> bool:
         return False
 
 
+def locked_lavaan() -> str | None:
+    """The version of lavaan in the repository's ``renv.lock``, or None in an installed package."""
+    lock = REPO_ROOT / "renv.lock"
+    if not lock.is_file():
+        return None
+    return json.loads(lock.read_text(encoding="utf-8"))["Packages"]["lavaan"]["Version"].replace("-", ".")
+
+
 def fit_levels(frame: pd.DataFrame, scale: str, items: list[str]) -> dict[str, Any]:
     """Fit configural/metric/scalar models with lavaan; return its JSON result."""
     rscript = find_rscript()
@@ -138,20 +149,22 @@ def scale_frames(
     min_observations: int = MIN_OBSERVATIONS,
     min_clusters: int = MIN_CLUSTERS,
 ) -> list[tuple[instruments_registry.Instrument, instruments_registry.Score, pd.DataFrame]]:
-    """Item data (group, cluster, items) for every scale observed in at least two studies."""
+    """Item data (group, cluster, items) for every scale observed in at least two studies.
+
+    ``attrs["constant"]`` of each table maps the studies left out to their items without variance."""
     designs = load_study_designs().studies
     out = []
     for inst in instruments_registry.load_instruments():
         for score in inst.scores:
             items = list(dict.fromkeys(score.items))
-            blocks = []
+            if len(items) < 3:
+                continue
+            blocks, constant = [], {}
             for study, df in sorted(studies.items()):
-                resolved = instruments_registry._resolve_items(df, inst)
+                resolved = instruments_registry.resolve_items(df, inst)
                 if not all(i in resolved for i in items):
                     continue
-                coding = instruments_registry.choose_coding(
-                    [resolved[i] for i in items], inst.codings, label=f"{inst.id}/{study}"
-                )
+                coding = instruments_registry.observed_coding(df, inst, items, label=f"{inst.id}/{study}")
                 if coding is None:
                     continue
                 lo, hi = coding
@@ -167,11 +180,16 @@ def scale_frames(
                 n_clusters = int(cluster.loc[block.index].nunique())
                 if len(block) < min_observations or n_clusters < min_clusters:
                     continue
+                if (still := [i for i in items if block[i].nunique() < 2]):
+                    constant[study] = still
+                    continue
                 block.insert(0, "cluster", study + ":" + cluster.loc[block.index])
                 block.insert(0, "group", study)
                 blocks.append(block)
             if len(blocks) >= 2:
-                out.append((inst, score, pd.concat(blocks, ignore_index=True)))
+                frame = pd.concat(blocks, ignore_index=True)
+                frame.attrs["constant"] = constant
+                out.append((inst, score, frame))
     return out
 
 
@@ -233,22 +251,37 @@ def run_invariance(studies: Mapping[str, pd.DataFrame], output_dir: Path | None 
     if not lavaan_available():
         logger.warning("Measurement invariance skipped: Rscript with lavaan and jsonlite not found")
         return pd.DataFrame(columns=INVARIANCE_COLUMNS)
-    rows, raw = [], []
-    for inst, score, frame in scale_frames(studies):
-        items = [c for c in frame.columns if c not in ("group", "cluster")]
+    def fit(entry: tuple[instruments_registry.Instrument, instruments_registry.Score, pd.DataFrame]):
+        _, score, frame = entry
         try:
-            result = fit_levels(frame, score.column, items)
+            return fit_levels(frame, score.column, [c for c in frame.columns if c not in ("group", "cluster")])
         except RuntimeError as exc:
             logger.warning("%s", exc)
+            return None
+
+    frames = scale_frames(studies)
+    with ThreadPoolExecutor(max_workers=4) as pool:  # every fit is a process of its own
+        results = list(pool.map(fit, frames))
+    rows, raw = [], []
+    for (inst, score, frame), result in zip(frames, results, strict=True):
+        if result is None:
             continue
+        items = [c for c in frame.columns if c not in ("group", "cluster")]
         raw.append(result)
         level_rows, reached = decide(result)
+        note = "; ".join(f"{study} left out, no variance in {', '.join(names)}"
+                         for study, names in frame.attrs["constant"].items())
         for row in level_rows:
+            row["warning"] = "; ".join(w for w in (note, row["warning"]) if w)
             rows.append({
                 "instrument": inst.id, "scale": score.column, "dv": score.dv, "items": "; ".join(items),
                 "studies": "; ".join(sorted(frame["group"].unique())), "n_obs": len(frame),
                 "n_clusters": int(frame["cluster"].nunique()), **row, "level_reached": reached,
             })
+    locked, used = locked_lavaan(), {str(result["lavaan"]) for result in raw if result.get("lavaan")}
+    if locked and used - {locked}:
+        logger.warning("lavaan %s fitted the models, and renv.lock names %s. Versions can give different estimates "
+                       "for a study whose model fits badly.", ", ".join(sorted(used)), locked)
     table = pd.DataFrame(rows, columns=INVARIANCE_COLUMNS)
     if output_dir is not None:
         output_dir.mkdir(parents=True, exist_ok=True)

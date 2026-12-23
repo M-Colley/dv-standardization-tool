@@ -11,7 +11,7 @@
 #   - Dependent Measures.xlsx {sheet: SDLP, header: 1}: one row per participant (1-24), WIDE:
 #     standard deviation of lateral position (m) in the Low, Medium and High fidelity runs.
 #     The two rows below the participants ("Fidelity level mean", "... std") are sheet
-#     summaries and are dropped (missing_values on the participant column).
+#     summaries and are dropped (exclude_rows).
 #   The other sheets (immersion and discomfort ratings, gaze, steering and speed measures, one
 #   sheet per measure in Dependent Measures.xlsx) are not read.
 #
@@ -39,10 +39,10 @@ Participant: meta_participant_id
 Run: meta_run_order                  # 1-3
 Level: meta_condition_visual_fidelity  # H / M / L
 
-missing_values:
-  - columns: [Participant]
-    values: ["Fidelity level mean", "Fidelity level std"]
-    reason: summary rows below the participants in the SDLP sheet
+exclude_rows:
+  - column: Participant
+    values: ["Fidelity level mean", "Fidelity level std", null]
+    reason: blank and summary rows below the participants in the SDLP sheet
 
 value_labels:
   - columns: [Participant]

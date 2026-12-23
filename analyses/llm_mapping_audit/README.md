@@ -172,7 +172,7 @@ again found no pooled LLM-mapped column, and the LLM's answers repeat.
 
 ## Not in the audit
 
-- Columns the all-mappings analysis set aside (`analyses/output_python_full/llm_columns_set_aside.csv`)
+- Columns the all-mappings analysis set aside (`analyses/output_python_full/llm_columns_set_aside.csv`, in Git until commit `58a91dc`)
   did not feed a pooled result and were not audited. Two of them still mattered (changelog,
   2026-11-16), both in Longitudinal US/DE's web files:
   - `com_eval_sq004`, the "not clear" rating of the eHMI (vr.R l.116), mapped to perceived-safety

@@ -20,9 +20,9 @@ from unittest import mock
 import pandas as pd
 
 from scripts.data_loaders import (
-    PICKLE_SUFFIXES,
     _FORMAT_REGISTRY,
     _MAGIC_BYTES,
+    PICKLE_SUFFIXES,
     PickleRefusedError,
     _coerce_pickled_payload_to_dataframe,
     _detect_decimal,

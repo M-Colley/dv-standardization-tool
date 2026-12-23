@@ -74,3 +74,10 @@ reverse_items:
   - columns: [ST2, ST4, ST5]
     scale_range: [1, 7]
     reason: reverse-scored in the source analysis (ST2_inv, ST4_inv, ST5_inv)
+
+# --- Scale --------------------------------------------------------------------
+scale_conversions:
+  - columns: [A4]
+    from: [1, 5]
+    to: [1, 7]
+    reason: 5-point agreement (labels above); acceptance_rating is 1-7 (added 2026-12-22)

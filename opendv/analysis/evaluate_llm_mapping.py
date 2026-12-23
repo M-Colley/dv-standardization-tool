@@ -50,8 +50,9 @@ import logging
 import os
 import sys
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -60,9 +61,10 @@ import numpy as np
 import pandas as pd
 from scipy.stats import binomtest
 
-
 from opendv import llm_utils  # noqa: E402
+from opendv._paths import SCHEMAS_DIR
 from opendv.batch_profiles import classify_dataset_type, llm_eligible_dataset_types  # noqa: E402
+from opendv.data_loaders import table_options_for  # noqa: E402
 from opendv.dv_retrieval import (  # noqa: E402
     DEFAULT_DV_SCHEMA_PATH,
     N_DENSE_EXTRA,
@@ -74,16 +76,6 @@ from opendv.dv_retrieval import (  # noqa: E402
     reciprocal_rank_fusion,
     without_zero_scores,
 )
-from opendv.value_labels import (  # noqa: E402
-    apply_missing_values,
-    apply_reverse_keying,
-    apply_row_exclusions,
-    apply_scale_conversions,
-    apply_unit_conversions,
-    apply_value_labels,
-    recode_negative_answer_codes,
-    recode_survey_answer_codes,
-)
 from opendv.llm_coordinator import _select_llm_candidate_shortlist  # noqa: E402
 from opendv.llm_plausibility import (  # noqa: E402
     check_llm_suggestion,
@@ -93,7 +85,6 @@ from opendv.llm_plausibility import (  # noqa: E402
     normalize_name,
     profile_columns,
 )
-from opendv.data_loaders import table_options_for  # noqa: E402
 from opendv.run_batch_standardization import (  # noqa: E402
     NEVER_MAP_NORMALIZED_COLUMNS,
     SchemaFamilies,
@@ -105,7 +96,16 @@ from opendv.run_batch_standardization import (  # noqa: E402
     discover_source_files,
     load_manifest,
 )
-from opendv._paths import SCHEMAS_DIR
+from opendv.value_labels import (  # noqa: E402
+    apply_missing_values,
+    apply_reverse_keying,
+    apply_row_exclusions,
+    apply_scale_conversions,
+    apply_unit_conversions,
+    apply_value_labels,
+    recode_negative_answer_codes,
+    recode_survey_answer_codes,
+)
 
 logger = logging.getLogger("evaluate_llm_mapping")
 MIN_ATTEMPT_SCORE = 65.0  # same gate as llm_coordinator._augment_mapping_with_llm_deductions
@@ -385,29 +385,22 @@ def gold_items(meta_view: pd.DataFrame, dv_ids: set[str], max_per_source: int, s
     ].sort_values(["source_id", "label_kind", "original_alias"]).reset_index(drop=True)
 
 
-def run_e1(
-    args,
-    families: SchemaFamilies,
-    dv_ids: set[str],
-    items: pd.DataFrame | None = None,
-    response_cache: dict[str, str | None] | None = None,
-) -> pd.DataFrame:
-    """E1 answers, one row per item. ``items`` fixes the item list (default: drawn from
-    the batch's ``meta_view.csv`` with ``dv_ids``); ``response_cache`` is passed to ``_ask_llm``."""
-    sources = {s["source_id"]: s for s in load_manifest(Path(args.manifest))}
-    if items is None:
-        meta_view = pd.read_csv(Path(args.batch_dir) / "meta_view.csv", low_memory=False)
-        items = gold_items(meta_view, dv_ids, args.max_per_source, args.seed)
-    options = AskOptions.from_args(args)
-    rows: list[dict[str, Any]] = []
+def prepared_tables(
+    manifest: Path, cache_dir: Path, families: SchemaFamilies, items: pd.DataFrame
+) -> Iterator[tuple[Any, pd.DataFrame, dict[str, str], str]]:
+    """``(item, table, mapping, study context)`` of every item, by source.
+
+    The table is the one the pipeline hands to its LLM step: same row filter,
+    recoding and unit conversions, so profiles and value checks agree with it.
+    """
+    sources = {s["source_id"]: s for s in load_manifest(manifest)}
     with TemporaryDirectory() as tmp:
         for source_id, group in items.groupby("source_id", sort=True):
             source = sources[source_id]
-            base_dir, _, _ = discover_source_files(source, Path(tmp), cache_root=Path(args.cache_dir))
+            base_dir, _, _ = discover_source_files(source, Path(tmp), cache_root=cache_dir)
             # The same cache as the batch runner, so every shortlist and rerun
             # prompts with the same fetched manuscript text.
-            context = _source_context(source, base_dir, Path(args.cache_dir) / "llm_context")
-            context_sha256 = llm_utils.context_fingerprint(context)
+            context = _source_context(source, base_dir, cache_dir / "llm_context")
             candidates_paths = _find_repository_mapping_candidates(base_dir)
             resolver = _MappingResolver(families, bool(source.get("override_standard_aliases", False)))
             requested = str(source["mapping_path"]).strip() if source.get("mapping_path") else None
@@ -435,51 +428,69 @@ def run_e1(
                     raw, _ = apply_reverse_keying(raw, resolved.reverse_items)
                     # The pipeline converts units and scales before the LLM
                     # step, so the plausibility check sees seconds, not ms.
-                    raw, _ = apply_unit_conversions(raw, resolved.unit_conversions)
-                    raw, _ = apply_scale_conversions(raw, resolved.scale_conversions)
+                    raw, _ = apply_unit_conversions(raw, resolved.unit_conversions, item.dataset_id)
+                    raw, _ = apply_scale_conversions(raw, resolved.scale_conversions, item.dataset_id)
                     frames[item.dataset_id] = (raw, resolved.mapping)
                 df, mapping = frames[item.dataset_id]
-                columns = [str(c) for c in df.columns]
-                alias = item.original_alias
-                profile = profile_columns(df, [alias]).get(alias)
-                t0 = time.perf_counter()
-                details: dict[str, Any] = {}
-                shortlist, top_score, suggestion, llm_error = _ask_llm_logged(
-                    alias, _without_alias(mapping, alias), context, args.models, args.shortlist,
-                    options=options, response_cache=response_cache, details=details,
-                )
-                asked = bool(shortlist) and top_score >= MIN_ATTEMPT_SCORE
-                pre = name_rejection_reason(alias, columns) or (data_rejection_reason(profile) if profile else None)
-                post = (
-                    check_llm_suggestion(alias, suggestion, profile, families.canonical_ranges,
-                                         rating_scales=families.rating_scales)
-                    if suggestion and not pre else None
-                )
-                rows.append({
-                    "experiment": "E1",
-                    "source_id": source_id,
-                    "dataset_id": item.dataset_id,
-                    "alias": alias,
-                    "label_kind": item.label_kind,
-                    "gold": item.gold,
-                    "gold_in_shortlist": bool(item.gold) and item.gold in shortlist,
-                    "shortlist_top_score": round(top_score, 1),
-                    "shortlist": "|".join(shortlist),
-                    "prompt_sha256": prompt_fingerprint(alias, shortlist, context, options) if asked else None,
-                    "suggestion": suggestion,
-                    "pre_llm_rejection": pre,
-                    "post_llm_rejection": post["reason"] if post else None,
-                    "final_unchecked": suggestion,
-                    "final_checked": None if (pre or post) else suggestion,
-                    "observed_min": profile.minimum if profile else None,
-                    "observed_max": profile.maximum if profile else None,
-                    "seconds": round(time.perf_counter() - t0, 3),
-                    "llm_error": llm_error,
-                    "context_sha256": context_sha256,
-                    **({"order_suggestions": _join_answers(details.get("order_suggestions"))}
-                       if options.vote_seeds else {}),
-                })
-            logger.info("E1 %s: %d items", source_id, len(group))
+                yield item, df, mapping, context
+            logger.info("%s: %d items", source_id, len(group))
+
+
+def run_e1(
+    args,
+    families: SchemaFamilies,
+    dv_ids: set[str],
+    items: pd.DataFrame | None = None,
+    response_cache: dict[str, str | None] | None = None,
+) -> pd.DataFrame:
+    """E1 answers, one row per item. ``items`` fixes the item list (default: drawn from
+    the batch's ``meta_view.csv`` with ``dv_ids``); ``response_cache`` is passed to ``_ask_llm``."""
+    if items is None:
+        meta_view = pd.read_csv(Path(args.batch_dir) / "meta_view.csv", low_memory=False)
+        items = gold_items(meta_view, dv_ids, args.max_per_source, args.seed)
+    options = AskOptions.from_args(args)
+    rows: list[dict[str, Any]] = []
+    for item, df, mapping, context in prepared_tables(Path(args.manifest), Path(args.cache_dir), families, items):
+        columns = [str(c) for c in df.columns]
+        alias = item.original_alias
+        profile = profile_columns(df, [alias]).get(alias)
+        t0 = time.perf_counter()
+        details: dict[str, Any] = {}
+        shortlist, top_score, suggestion, llm_error = _ask_llm_logged(
+            alias, _without_alias(mapping, alias), context, args.models, args.shortlist,
+            options=options, response_cache=response_cache, details=details,
+        )
+        asked = bool(shortlist) and top_score >= MIN_ATTEMPT_SCORE
+        pre = name_rejection_reason(alias, columns) or (data_rejection_reason(profile) if profile else None)
+        post = (
+            check_llm_suggestion(alias, suggestion, profile, families.canonical_ranges,
+                                 rating_scales=families.rating_scales)
+            if suggestion and not pre else None
+        )
+        rows.append({
+            "experiment": "E1",
+            "source_id": item.source_id,
+            "dataset_id": item.dataset_id,
+            "alias": alias,
+            "label_kind": item.label_kind,
+            "gold": item.gold,
+            "gold_in_shortlist": bool(item.gold) and item.gold in shortlist,
+            "shortlist_top_score": round(top_score, 1),
+            "shortlist": "|".join(shortlist),
+            "prompt_sha256": prompt_fingerprint(alias, shortlist, context, options) if asked else None,
+            "suggestion": suggestion,
+            "pre_llm_rejection": pre,
+            "post_llm_rejection": post["reason"] if post else None,
+            "final_unchecked": suggestion,
+            "final_checked": None if (pre or post) else suggestion,
+            "observed_min": profile.minimum if profile else None,
+            "observed_max": profile.maximum if profile else None,
+            "seconds": round(time.perf_counter() - t0, 3),
+            "llm_error": llm_error,
+            "context_sha256": llm_utils.context_fingerprint(context),
+            **({"order_suggestions": _join_answers(details.get("order_suggestions"))}
+               if options.vote_seeds else {}),
+        })
     return pd.DataFrame(rows)
 
 
@@ -706,7 +717,7 @@ def main() -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     items.to_csv(output_dir / "llm_mapping_evaluation_items.csv", index=False)
     summary = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "models": models,
         "model_placement": model_placement(models),
         "cuda_peak_memory_gb": cuda_peak_memory_gb(),

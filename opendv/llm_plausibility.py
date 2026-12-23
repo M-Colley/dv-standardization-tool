@@ -30,6 +30,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import yaml
+
 from opendv._paths import SCHEMAS_DIR
 
 RULES_PATH = SCHEMAS_DIR / "llm_plausibility_rules.yaml"
@@ -124,9 +125,7 @@ def _rule_matches(rule: dict[str, Any], tokens: list[str], normalized: str) -> b
         return False
     if "exact" in rule and normalized not in {normalize_name(v) for v in rule["exact"]}:
         return False
-    if "contains" in rule and not any(normalize_name(v) in normalized for v in rule["contains"]):
-        return False
-    return True
+    return not ("contains" in rule and not any(normalize_name(v) in normalized for v in rule["contains"]))
 
 
 def name_rejection_reason(

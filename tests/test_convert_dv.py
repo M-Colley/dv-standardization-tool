@@ -1,28 +1,26 @@
 import importlib.util
 import json
 import tempfile
-import warnings
 import unittest
+import warnings
 from pathlib import Path
 
 import pandas as pd
 import yaml
 
-
 from scripts.convert_dv import (
     build_original_column_lookup,
-    detect_single_file,
     build_schema_suggestion_template,
+    detect_single_file,
     export_with_metadata,
     identify_unmapped_columns,
-    write_schema_suggestion_file,
+    load_input_file,
     load_schema,
     resolve_io_paths,
     standardize_columns,
-    load_input_file,
-    PickleRefusedError,
+    write_schema_suggestion_file,
 )
-
+from scripts.data_loaders import PickleRefusedError
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = REPO_ROOT / "schemas" / "standard_dv_mapping.yaml"
@@ -48,6 +46,14 @@ class ConvertDVTests(unittest.TestCase):
 
             self.assertEqual(df.columns.tolist(), ["DurationX"])
             self.assertEqual(df.shape[1], 1)
+
+    def test_load_input_file_splits_at_spaces_only_if_every_row_has_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "one_column.csv"
+            path.write_text("Effort (0-20)\n1\n2\n", encoding="utf-8")
+            self.assertEqual(list(load_input_file(str(path)).columns), ["Effort (0-20)"])
+            path.write_text("effort frustration\n1 2\n2 3\n", encoding="utf-8")
+            self.assertEqual(list(load_input_file(str(path)).columns), ["effort", "frustration"])
 
     def test_load_input_file_falls_back_to_cp1252_for_csv(self):
         with tempfile.TemporaryDirectory() as tmpdir:

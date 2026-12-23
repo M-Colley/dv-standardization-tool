@@ -1,0 +1,232 @@
+{
+ "model": "tev1:0.8b",
+ "threshold": 0.5,
+ "weights": "cross-validated by study",
+ "items": 1942,
+ "studies": 39,
+ "mappers": {
+  "model": {
+   "dv_columns": 724,
+   "other_columns": 1218,
+   "mapped": 187,
+   "correct": 112,
+   "dv_correct_share": 0.1547,
+   "dv_wrong_share": 0.0525,
+   "other_mapped_share": 0.0304,
+   "precision": 0.5989,
+   "net_benefit": 0.0191,
+   "columns_asked": 1566,
+   "among_candidates": 0.8425,
+   "among_first_3": 0.732,
+   "first_choice_right": 0.4807,
+   "auc_right": 0.7775,
+   "log_score": -1.0687,
+   "recall_at_precision_0.7": 0.0249,
+   "recall_at_precision_0.8": 0.0166,
+   "recall_at_precision_0.9": 0.0152,
+   "dv_correct_share_interval": [
+    0.0909,
+    0.2442
+   ],
+   "other_mapped_share_interval": [
+    0.0157,
+    0.0482
+   ],
+   "precision_interval": [
+    0.4118,
+    0.772
+   ],
+   "net_benefit_interval": [
+    -0.0172,
+    0.0587
+   ]
+  },
+  "names": {
+   "dv_columns": 724,
+   "other_columns": 1218,
+   "mapped": 114,
+   "correct": 73,
+   "dv_correct_share": 0.1008,
+   "dv_wrong_share": 0.0083,
+   "other_mapped_share": 0.0287,
+   "precision": 0.6404,
+   "net_benefit": 0.0165,
+   "columns_asked": 1566,
+   "among_candidates": 0.8425,
+   "among_first_3": 0.6188,
+   "first_choice_right": 0.384,
+   "auc_right": 0.7824,
+   "log_score": -1.253,
+   "recall_at_precision_0.7": 0.087,
+   "recall_at_precision_0.8": 0.0041,
+   "recall_at_precision_0.9": 0.0041,
+   "dv_correct_share_interval": [
+    0.0469,
+    0.1728
+   ],
+   "other_mapped_share_interval": [
+    0.013,
+    0.0478
+   ],
+   "precision_interval": [
+    0.4286,
+    0.8
+   ],
+   "net_benefit_interval": [
+    -0.0066,
+    0.045
+   ]
+  },
+  "baseline": {
+   "dv_columns": 724,
+   "other_columns": 1218,
+   "mapped": 1395,
+   "correct": 181,
+   "dv_correct_share": 0.25,
+   "dv_wrong_share": 0.6823,
+   "other_mapped_share": 0.5911,
+   "precision": 0.1297,
+   "net_benefit": -0.5319,
+   "dv_correct_share_interval": [
+    0.159,
+    0.376
+   ],
+   "other_mapped_share_interval": [
+    0.4161,
+    0.7212
+   ],
+   "precision_interval": [
+    0.0797,
+    0.2081
+   ],
+   "net_benefit_interval": [
+    -0.658,
+    -0.3758
+   ]
+  }
+ },
+ "tests": {
+  "A_first_choice_model_vs_baseline": {
+   "new": 0.4807,
+   "old": 0.25,
+   "difference": 0.2307,
+   "low": 0.069,
+   "high": 0.4196,
+   "p": 0.0024,
+   "studies": 39,
+   "p_holm": 0.0048
+  },
+  "B_net_benefit_model_vs_baseline": {
+   "new": 0.0191,
+   "old": -0.5319,
+   "difference": 0.551,
+   "low": 0.4039,
+   "high": 0.6729,
+   "p": 0.0002,
+   "studies": 39,
+   "p_holm": 0.0006
+  },
+  "C_log_score_model_vs_names": {
+   "new": -1.0687,
+   "old": -1.253,
+   "difference": 0.1843,
+   "low": 0.0643,
+   "high": 0.3444,
+   "p": 0.0026,
+   "studies": 39,
+   "p_holm": 0.0048
+  }
+ },
+ "secondary": {
+  "first_choice_names_vs_baseline": {
+   "new": 0.384,
+   "old": 0.25,
+   "difference": 0.134,
+   "low": -0.0022,
+   "high": 0.2738,
+   "p": 0.12,
+   "studies": 39
+  },
+  "first_choice_model_vs_names": {
+   "new": 0.4807,
+   "old": 0.384,
+   "difference": 0.0967,
+   "low": 0.0041,
+   "high": 0.19,
+   "p": 0.066,
+   "studies": 39
+  },
+  "net_benefit_names_vs_baseline": {
+   "new": 0.0165,
+   "old": -0.5319,
+   "difference": 0.5484,
+   "low": 0.3955,
+   "high": 0.672,
+   "p": 0.0002,
+   "studies": 39
+  },
+  "net_benefit_model_vs_names": {
+   "new": 0.0191,
+   "old": 0.0165,
+   "difference": 0.0026,
+   "low": -0.0245,
+   "high": 0.0265,
+   "p": 0.8992,
+   "studies": 39
+  },
+  "dv_correct_share_names_vs_baseline": {
+   "new": 0.1008,
+   "old": 0.25,
+   "difference": -0.1492,
+   "low": -0.264,
+   "high": -0.0475,
+   "p": 0.0038,
+   "studies": 39
+  },
+  "dv_correct_share_model_vs_names": {
+   "new": 0.1547,
+   "old": 0.1008,
+   "difference": 0.0539,
+   "low": 0.0271,
+   "high": 0.0933,
+   "p": 0.0002,
+   "studies": 39
+  },
+  "dv_correct_share_model_vs_baseline": {
+   "new": 0.1547,
+   "old": 0.25,
+   "difference": -0.0953,
+   "low": -0.1905,
+   "high": -0.0089,
+   "p": 0.0332,
+   "studies": 39
+  },
+  "other_mapped_share_names_vs_baseline": {
+   "new": 0.0287,
+   "old": 0.5911,
+   "difference": -0.5624,
+   "low": -0.6884,
+   "high": -0.3944,
+   "p": 0.0002,
+   "studies": 39
+  },
+  "other_mapped_share_model_vs_names": {
+   "new": 0.0304,
+   "old": 0.0287,
+   "difference": 0.0016,
+   "low": -0.0107,
+   "high": 0.0141,
+   "p": 0.8924,
+   "studies": 39
+  },
+  "other_mapped_share_model_vs_baseline": {
+   "new": 0.0304,
+   "old": 0.5911,
+   "difference": -0.5608,
+   "low": -0.6883,
+   "high": -0.3925,
+   "p": 0.0002,
+   "studies": 39
+  }
+ }
+}

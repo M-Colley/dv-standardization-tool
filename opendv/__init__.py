@@ -5,7 +5,7 @@ Public API (stable across 3.x; everything else is internal):
 * :func:`standardize` - map one table's columns to canonical DV names;
 * :func:`run_batch` - fetch and standardize every source of a manifest;
 * :func:`analyze` - cross-study overlap, meta-analysis, condition contrasts,
-  measurement invariance and causal discovery on standardized studies;
+  and measurement invariance on standardized studies;
 * :func:`review_queue` - LLM-deduced and unmapped columns for human review;
 * :func:`score` - questionnaire scores from the instrument registry;
 * :func:`load_plugins` - register sources, file formats and instruments
@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     import pandas as pd
 
-__version__ = "3.1.0"
+__version__ = "4.0.0"
 
 
 def standardize(
@@ -47,7 +47,10 @@ def standardize(
     from opendv.convert_dv import load_schema, standardize_columns
     from opendv.data_loaders import load_input_file
 
-    frame = load_input_file(str(data), allow_pickle=allow_pickle) if isinstance(data, (str, Path)) else data
+    if isinstance(data, (str, Path)):
+        frame = load_input_file(str(data), allow_pickle=allow_pickle)
+    else:
+        frame = data.copy(deep=False)  # the caller's table keeps its names
     if mapping is None:
         schema = schema_path or SCHEMAS_DIR / "standard_dv_mapping.yaml"
         mapping = load_schema(str(schema))["mapping"]
@@ -71,7 +74,7 @@ def run_batch(manifest: str | Path, output_dir: str | Path, **options: Any) -> d
 
 
 def analyze(input_dir: str | Path, output_dir: str | Path, *, exclude_llm_deduced: bool = True,
-            estimator: str = "DL", extra_args: list[str] | None = None) -> Path:
+            estimator: str = "REML", extra_args: list[str] | None = None) -> Path:
     """Run the multi-study analysis on a folder of standardized studies.
 
     Writes every output (``meta_analysis_summary.csv``, ``contrast_meta_analysis.csv``,

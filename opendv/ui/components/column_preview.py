@@ -5,8 +5,8 @@ Reusable component for visualizing original vs standardized column names
 in the OpenDV-HCI Streamlit interface.
 """
 
-import streamlit as st
 import pandas as pd
+import streamlit as st
 
 
 def build_column_comparison_df(df_raw, df_standardized) -> pd.DataFrame:
@@ -21,6 +21,6 @@ def show_column_comparison(df_raw, df_standardized):
     if df_raw is not None and df_standardized is not None:
         st.subheader("Before and After: Column Name Mapping")
         comparison = build_column_comparison_df(df_raw, df_standardized)
-        st.dataframe(comparison, use_container_width=True)
+        st.dataframe(comparison)
         change_rate = comparison["Changed"].mean() if len(comparison) else 0.0
         st.markdown(f"**Mapping Change Rate**: {change_rate:.2%} of columns renamed")

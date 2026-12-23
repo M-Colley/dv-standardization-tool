@@ -6,5 +6,7 @@
 
 -r requirements-core.txt
 -r requirements-llm.txt
+-r requirements-transformers.txt
+-r requirements-mcp.txt
 -r requirements-ui.txt
 -r requirements-dev.txt

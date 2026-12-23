@@ -23,7 +23,10 @@ dataset's ``-quality.json`` rather than silently guessed.
 from __future__ import annotations
 
 import re
-from typing import Any, Iterable
+from collections.abc import Iterable
+from fnmatch import fnmatch
+from math import comb
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -58,7 +61,7 @@ def apply_value_labels(
             series = out[column]
             numeric = pd.to_numeric(series, errors="coerce")
             text = series.where(numeric.isna() & series.notna())
-            mapped = text.map(lambda v: labels.get(_normalize_label(v)) if pd.notna(v) else None)
+            mapped = text.map(lambda v, labels=labels: labels.get(_normalize_label(v)) if pd.notna(v) else None)
             result = numeric.where(numeric.notna(), pd.to_numeric(mapped, errors="coerce"))
             report[str(column)] = {
                 "recoded": int(mapped.notna().sum()),
@@ -223,9 +226,11 @@ def _cells_matching(series: pd.Series, values: Iterable[Any]) -> pd.Series:
     values = list(values)
     bool_values = {v for v in values if isinstance(v, bool)}
     numeric_values = [float(v) for v in values if isinstance(v, (int, float)) and not isinstance(v, bool)]
-    text_values = {str(v).strip() for v in values if not isinstance(v, bool)}
+    text_values = {str(v).strip() for v in values if v is not None and not isinstance(v, bool)}
     present = series.notna()
     hit = pd.Series(False, index=series.index)
+    if any(v is None for v in values):
+        hit |= ~present | (series.astype(str).str.strip() == "")
     if pd.api.types.is_bool_dtype(series.dtype):
         if bool_values:
             hit |= series.isin(list(bool_values)) & present
@@ -258,6 +263,13 @@ def apply_row_exclusions(
             values: [true]
             reason: trials the authors flagged as too fast or too slow (man/HandSize.Rd)
 
+    The value ``null`` matches an empty cell, for summary rows below the
+    participants, which have no participant id::
+
+          - column: ResponseId
+            values: [null]
+            reason: column means and standard deviations below the participants
+
     Applied first, to the values as read, so nothing downstream (recodings,
     summaries, the LLM's profiles) sees those rows. A row is dropped when any
     block matches it; cells are compared as in ``_cells_matching``. Blocks
@@ -289,6 +301,71 @@ def apply_row_exclusions(
     return df.loc[~drop].reset_index(drop=True), report
 
 
+#: Longer tables are sensor logs, and nobody writes summary rows below them by hand.
+_SUMMARY_MAX_ROWS = 50_000
+_SUMMARY_TAIL = 6
+#: A summary row must fit so well that fewer than one in 10,000 ordinary rows would.
+_SUMMARY_CHANCE = 1e-4
+
+
+def _rounding(values: pd.Series) -> np.ndarray:
+    """How far each number can lie from the statistic it rounds: half a unit of its last decimal place.
+
+    Answers are often whole numbers, so a whole number has to equal the statistic."""
+    decimals = values.map(lambda value: len(f"{value:.9f}".rstrip("0").split(".")[1])).to_numpy()
+    return np.where(decimals == 0, 1e-6, 0.501 * 10.0 ** -decimals) + 1e-9 * values.abs().to_numpy()
+
+
+def find_summary_rows(df: pd.DataFrame) -> list[dict[str, Any]]:
+    """Rows at the end of a table whose cells equal the count, mean, SD or sum of the rows above.
+
+    Notes or further tables can stand below, so the end is where the row's own columns end. A row counts when the
+    same statistic fits at least 60% of its numeric cells, and when chance would hardly give such a row: the cells
+    lie close to the statistic for the spread of their column, and few cells above hold the same value. Below such
+    a row, a median, minimum or maximum counts too. A participant can have given these answers, so they say
+    nothing on their own. Constant columns and counters are left out."""
+    if not _SUMMARY_TAIL < len(df) <= _SUMMARY_MAX_ROWS:
+        return []
+    numbers = df.apply(pd.to_numeric, errors="coerce").astype(float).replace([np.inf, -np.inf], np.nan)
+    varies = numbers.diff().iloc[1:-_SUMMARY_TAIL].nunique() > 1
+    numbers = numbers.loc[:, (numbers.notna().sum() >= 5) & varies]
+    filled = numbers.notna().to_numpy()
+    last = pd.DataFrame(np.where(filled, len(df) - 1 - filled[::-1].argmax(axis=0), np.nan))
+    candidates = np.flatnonzero(last.median(axis=1).to_numpy() - np.arange(len(df)) < _SUMMARY_TAIL)
+    found: list[dict[str, Any]] = []
+    for i in (int(i) for i in candidates if i >= _SUMMARY_TAIL):
+        row = numbers.iloc[i]
+        above = numbers.iloc[:found[0]["row"] if found else i]
+        usable = row.notna() & (above.notna().sum() >= 4) & (above.std() > 0)
+        if usable.sum() < 2:
+            continue
+        row, above = row[usable], above.loc[:, usable]
+        rounding = _rounding(row)
+        same = ((above - row).abs() <= rounding).mean()
+        # The chance that an ordinary cell lies this close to the statistic, at most that of a normal distribution.
+        chance = np.minimum(1, np.maximum(same, 0.8 * rounding / above.std())).to_numpy()
+        statistics = [("mean", above.mean()), ("standard deviation", above.std()),
+                      ("standard deviation", above.std(ddof=0)), ("sum", above.sum()), ("count", above.count())]
+        if found:
+            statistics += [("median", above.median()), ("minimum", above.min()), ("maximum", above.max())]
+        for name, value in statistics:
+            hit = ((row - value).abs() <= rounding).to_numpy()
+            if hit.sum() < 2 or hit.mean() < 0.6:
+                continue
+            if found or comb(len(hit), hit.sum()) * chance[hit].prod() < _SUMMARY_CHANCE:
+                found.append({"row": i, "statistic": name, "cells": int(hit.sum()), "of": int(usable.sum())})
+                break
+    return found
+
+
+def highest_answers(values: pd.Series, shown: int = 30) -> str | None:
+    """The highest values and how many answers hold each, highest first: ``7:12 6:30 5:28 3:4``.
+
+    ``opendv check-data`` reads from them whether the answers stop at the end of an undeclared scale."""
+    counts = values.value_counts().sort_index(ascending=False).iloc[:shown]
+    return " ".join(f"{value:.6g}:{n}" for value, n in counts.items()) or None
+
+
 def unit_factor(source_unit: str, target_unit: str) -> float:
     """Multiplier from one time unit to another (``ms`` -> ``s`` is 0.001).
 
@@ -298,9 +375,17 @@ def unit_factor(source_unit: str, target_unit: str) -> float:
     return pd.Timedelta(1, unit=str(source_unit)) / pd.Timedelta(1, unit=str(target_unit))
 
 
+def _applies_to(spec: dict[str, Any], dataset_id: str | None) -> bool:
+    """Whether a conversion block covers a dataset: ``files`` lists glob
+    patterns of the dataset paths, and a block without it covers every file."""
+    patterns = spec.get("files")
+    return not patterns or (dataset_id is not None and any(fnmatch(dataset_id, str(p)) for p in patterns))
+
+
 def apply_unit_conversions(
     df: pd.DataFrame,
     specs: Iterable[dict[str, Any]],
+    dataset_id: str | None = None,
 ) -> tuple[pd.DataFrame, dict[str, str]]:
     """Convert the declared columns of one dataset to the unit of their DV.
 
@@ -314,13 +399,14 @@ def apply_unit_conversions(
             to: s
             reason: crossing initiation time in ms (README)
 
-    Numeric cells are multiplied, other cells are kept. Returns the frame and
-    ``{column: "ms -> s"}`` for the columns that were converted.
+    Numeric cells are multiplied, other cells are kept. ``files`` limits a
+    block to some of the study's files, as in ``apply_scale_conversions``.
+    Returns the frame and ``{column: "ms -> s"}`` for the converted columns.
     """
     out = df
     report: dict[str, str] = {}
     for spec in specs or []:
-        if not isinstance(spec, dict):
+        if not isinstance(spec, dict) or not _applies_to(spec, dataset_id):
             continue
         factor = unit_factor(spec["from"], spec["to"])
         for column in spec.get("columns") or []:
@@ -344,6 +430,7 @@ def _linear_range(value: Any) -> tuple[float, float]:
 def apply_scale_conversions(
     df: pd.DataFrame,
     specs: Iterable[dict[str, Any]],
+    dataset_id: str | None = None,
 ) -> tuple[pd.DataFrame, dict[str, str]]:
     """Map declared columns linearly from the scale they were recorded on to
     the DV's scale, e.g. NASA-TLX subscales stored on 0-10 to the schema's 0-20::
@@ -359,11 +446,15 @@ def apply_scale_conversions(
     0-20, a 0-1 proportion within 0-100 %) has to be declared. Numeric cells
     are mapped, other cells are kept. Returns the frame and
     ``{column: "[0, 10] -> [0, 20]"}``.
+
+    When the files of one study use the same column name on different scales,
+    ``files`` limits a block to the files whose path matches one of its glob
+    patterns, e.g. ``files: ["*Experiment3*"]``.
     """
     out = df
     report: dict[str, str] = {}
     for spec in specs or []:
-        if not isinstance(spec, dict):
+        if not isinstance(spec, dict) or not _applies_to(spec, dataset_id):
             continue
         (a, b), (c, d) = _linear_range(spec["from"]), _linear_range(spec["to"])
         for column in spec.get("columns") or []:
@@ -383,6 +474,8 @@ __all__ = [
     "apply_scale_conversions",
     "apply_unit_conversions",
     "apply_value_labels",
+    "highest_answers",
+    "find_summary_rows",
     "recode_negative_answer_codes",
     "recode_survey_answer_codes",
 ]

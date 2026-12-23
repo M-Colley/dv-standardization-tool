@@ -21,11 +21,17 @@ midpoint   x - (min + max) / 2     (min + max) / 2 - x
 Item scores are then summed or averaged (missing items make the score
 missing) and multiplied by ``multiplier``. ``min``/``max`` come from the
 first response coding of the instrument that contains every observed answer.
+
+A table can hold the conditions of a study side by side: ``SUS1`` and
+``SUS1__dup_2``, or ``SUS1`` as the mean of ``SUS1__item_1`` and
+``SUS1__item_2`` when the batch averaged them. The score of a row is then the
+mean over its conditions.
 """
 
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from functools import lru_cache
@@ -35,6 +41,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import yaml
+
 from opendv._paths import SCHEMAS_DIR
 
 logger = logging.getLogger(__name__)
@@ -227,11 +234,43 @@ def _resolve_item_columns(df: pd.DataFrame, instrument: Instrument) -> dict[str,
     return resolved
 
 
-def _resolve_items(df: pd.DataFrame, instrument: Instrument) -> dict[str, pd.Series]:
-    return {
-        item_id: pd.to_numeric(df[col], errors="coerce")
-        for item_id, col in _resolve_item_columns(df, instrument).items()
-    }
+_REPEATED = re.compile(r"(?P<column>.+)__(?P<kind>dup|item)_\d+")
+
+
+def _repeated_columns(df: pd.DataFrame, kind: str) -> dict[str, list[str]]:
+    """``{x: [x__dup_2, ...]}``, or ``{x: [x__item_1, ...]}`` for *kind* ``item``."""
+    out: dict[str, list[str]] = {}
+    for column in map(str, df.columns):
+        match = _REPEATED.fullmatch(column)
+        if match and match["kind"] == kind:
+            out.setdefault(match["column"], []).append(column)
+    return out
+
+
+def resolve_items(df: pd.DataFrame, instrument: Instrument) -> dict[str, pd.Series]:
+    """The answers per item of *instrument*, averaged over conditions that stand side by side."""
+    further = _repeated_columns(df, "dup")
+    out = {}
+    for item_id, col in _resolve_item_columns(df, instrument).items():
+        answers = pd.to_numeric(df[col], errors="coerce")
+        if col in further:
+            answers = pd.concat([answers, *(pd.to_numeric(df[c], errors="coerce") for c in further[col])],
+                                axis=1).mean(axis=1)
+        out[item_id] = answers
+    return out
+
+
+def observed_coding(df: pd.DataFrame, instrument: Instrument, items: Iterable[str] | None = None,
+                    label: str = "") -> tuple[float, float] | None:
+    """The response coding that contains every recorded answer on *items* (default: all).
+
+    It is read from the recorded answers, because averages over conditions rarely reach the ends of a scale."""
+    columns = _resolve_item_columns(df, instrument)
+    dup, averaged = _repeated_columns(df, "dup"), _repeated_columns(df, "item")
+    wanted = [columns[i] for i in (columns if items is None else items)]
+    recorded = [c for col in wanted for c in (col, *dup.get(col, []), *averaged.get(col, []))]
+    return choose_coding((pd.to_numeric(df[c], errors="coerce") for c in recorded), instrument.codings,
+                         label=label or instrument.id)
 
 
 def score_item_columns(
@@ -241,12 +280,13 @@ def score_item_columns(
     score whose items are all present, resolved as :func:`score_frame` does."""
     if instruments is None:
         instruments = load_instruments()
+    further = _repeated_columns(df, "dup")
     out: dict[str, list[str]] = {}
     for inst in instruments:
         resolved = _resolve_item_columns(df, inst)
         for score in inst.scores:
             if all(i in resolved for i in score.items):
-                out[score.column] = [resolved[i] for i in score.items]
+                out[score.column] = [c for i in score.items for c in (resolved[i], *further.get(resolved[i], []))]
     return out
 
 
@@ -309,6 +349,44 @@ def keying_check(
     return findings
 
 
+def total_check(df: pd.DataFrame, instruments: Iterable[Instrument] | None = None,
+                min_rows: int = 5) -> list[dict[str, Any]]:
+    """A study's own questionnaire totals that cannot be the standard score.
+
+    ``other formula``: the table also holds the items, and most totals differ from the score of these items by
+    more than 5% of its standard deviation. The study used weights or another formula, or an item runs in the
+    opposite direction. ``impossible values``: whole answers give the scores of the SUS and the SSQ in fixed steps
+    (2.5, 9.54, ...), and most totals lie between these steps. The column holds percentages, averages
+    or another formula."""
+    if instruments is None:
+        instruments = load_instruments()
+    lookup = {normalize_column_name(c): c for c in map(str, df.columns)}
+    findings: list[dict[str, Any]] = []
+    for inst in instruments:
+        for score in inst.scores:
+            column = lookup.get(normalize_column_name(score.dv))
+            if column is None:
+                continue
+            own = pd.to_numeric(df[column], errors="coerce")
+            record = {"instrument": inst.id, "score": score.dv, "column": column}
+            items = _resolve_item_columns(df, inst)
+            if all(i in items for i in score.items):
+                computed = score_frame(df, [inst])[0].get(score.column, pd.Series(np.nan, index=df.index))
+                both = pd.DataFrame({"own": own, "items": computed}).dropna()
+                differs = (both["own"] - both["items"]).abs() > 0.05 * both["items"].std()
+                if len(both) >= min_rows and differs.mean() > 0.5:
+                    findings.append({**record, "problem": "other formula", "n": len(both),
+                                     "own_mean": float(both["own"].mean()), "items_mean": float(both["items"].mean()),
+                                     "r": float(both["own"].corr(both["items"]))})
+            if score.aggregate == "sum" and column not in _repeated_columns(df, "item"):  # no average of columns
+                values = own[own.notna() & (own != 0)]
+                between = (values - (values / score.multiplier).round() * score.multiplier).abs() > 0.06
+                if len(values) >= min_rows and between.mean() > 0.5:
+                    findings.append({**record, "problem": "impossible values", "n": len(values),
+                                     "step": score.multiplier, "example": float(values[between].iloc[0])})
+    return findings
+
+
 def choose_coding(
     values: Iterable[pd.Series], codings: tuple[tuple[float, float], ...], label: str = ""
 ) -> tuple[float, float] | None:
@@ -366,11 +444,11 @@ def score_frame(
     out = df.copy()
     records: list[dict[str, Any]] = []
     for inst in instruments:
-        resolved = _resolve_items(out, inst)
+        resolved = resolve_items(out, inst)
         ready = [s for s in inst.scores if all(i in resolved for i in s.items)]
         if not ready:
             continue
-        coding = choose_coding(resolved.values(), inst.codings, label=inst.id)
+        coding = observed_coding(out, inst)
         for score in ready:
             record = {"instrument": inst.id, "score": score.column, "dv": score.dv}
             if coding is None:
@@ -404,7 +482,10 @@ __all__ = [
     "keying_check",
     "load_instruments",
     "normalize_column_name",
+    "observed_coding",
+    "resolve_items",
     "schema_errors",
     "score_frame",
     "score_item_columns",
+    "total_check",
 ]

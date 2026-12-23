@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=84.0"]
+requires = ["setuptools>=84.2"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "opendv-hci"
-version = "3.1.0"
+version = "4.0.0"
 description = "Schema-driven standardization and meta-analysis of dependent variables in HCI research"
 readme = "README.md"
 license = {text = "MIT"}
@@ -20,59 +20,66 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-    "pandas>=3.0.6",
-    "numpy>=2.5.4",
-    "scipy>=1.16.3",  # capped below 1.17 by lingam's dependency pygam 0.12
-    "pyyaml>=6.0.3",
-    "tqdm>=4.70.1",
+    "pandas>=3.1.2",
+    "numpy>=2.5.5",
+    "scipy>=1.18.1",
+    "pyyaml>=6.0.5",
+    "tqdm>=4.70.2",
     "openpyxl>=3.1.5",
-    "rapidfuzz>=3.14.6",
-    "pydantic>=2.14.1",
-    "httpx>=0.28.1",
+    "rapidfuzz>=4.0.1",
+    "pydantic>=2.14.4",
+    "httpx>=0.29.0",
     "tenacity>=9.2.1",
     "beautifulsoup4>=4.15.0",
-    "charset-normalizer>=3.5.2",
+    "charset-normalizer>=3.5.3",
     "matplotlib>=3.11.2",
     "seaborn>=0.13.2",
-    "scikit-learn>=1.9.1",
-    "lingam>=1.12.2",  # 1.13.0 pins scipy<=1.13.1 (incompatible with numpy>=2.3)
+    "scikit-learn>=1.10.0",
     "frictionless>=5.21.0",
-    "rocrate>=0.16.0",
+    "rocrate>=0.17.0",
     "pyarrow>=26.0.0",
     "ruamel.yaml>=0.19.1",
+    "pyreadstat>=1.3.9",  # SPSS (.sav) tables
+    "statsmodels>=0.15.0",  # power analysis
 ]
 
 [project.optional-dependencies]
-# Aligned with requirements-llm.txt. torch, transformers and pypdf are
-# required by scripts/llm_utils.py (local-LLM alias deduction + PDF context
-# extraction); scikit-learn is already in core deps so it is omitted here.
-# For CUDA, install the matching torch wheel first (see requirements-llm.txt).
+# Local-LLM mapping through an Ollama server (opendv/decision_mapping.py), and
+# manuscript text from PDFs. Aligned with requirements-llm.txt.
 llm = [
-    "torch>=2.14.1",
-    "openai>=3.33.0",
-    "sentence-transformers>=6.1.0",
-    "transformers>=5.20.1",
-    "accelerate>=1.15.0",
-    "pypdf>=6.21.1",
+    "ollama>=0.6.5",
+    "pypdf>=7.4.2",
 ]
+# The in-process backend of the runs before 4.0 (opendv/llm_utils.py) and the
+# dense shortlists. For CUDA, install the matching torch wheel first.
+transformers = [
+    "torch>=2.16.0",
+    "sentence-transformers>=6.3.0",
+    "transformers>=5.27.1",
+    "accelerate>=1.16.0",
+    "pypdf>=7.4.2",
+]
+# Model Context Protocol server for LLM agents (`opendv mcp`).
+mcp = ["mcp>=2.4.0"]
 # Aligned with requirements-ui.txt. matplotlib / seaborn / scikit-learn live
 # in core deps already so they are omitted from this extra.
 ui = [
-    "streamlit>=1.66.0",
-    "plotly>=7.1.0",
-    "watchdog>=6.0.0",
+    "streamlit>=1.69.0",
+    "plotly>=7.2.0",
+    "watchdog>=7.1.1",
 ]
-dev = ["pytest>=9.1.1", "ruff>=0.17.1"]
+dev = ["pytest>=9.2.0", "ruff>=0.17.8"]
 # Reads single members of large remote zip archives by HTTP range requests
 # (`python -m opendv.analysis.confirmatory fetch` for sources with `fetch: range`).
 fetch = ["remotezip>=0.12.6"]
-all = ["opendv-hci[llm,ui,dev,fetch]"]
+all = ["opendv-hci[llm,transformers,mcp,ui,dev,fetch]"]
 
 [dependency-groups]
 # Documentation site (mkdocs.yml): pip install --group docs, then mkdocs serve.
-docs = ["mkdocs-material>=9.8.0", "mkdocstrings[python]>=1.0.8"]
+docs = ["mkdocs-material>=9.8.3", "mkdocstrings[python]>=1.0.8"]
 
 [project.urls]
 Changelog = "https://github.com/M-Colley/dv-standardization-tool/blob/main/docs/changelog.md"
@@ -103,7 +110,7 @@ packages = [
 "opendv.schemas" = "schemas"
 
 [tool.setuptools.package-data]
-"opendv.schemas" = ["*.yaml"]
+"opendv.schemas" = ["*.yaml", "*.csv"]
 "opendv.analysis" = ["*.R"]
 "opendv.ui" = ["assets/*"]
 
@@ -113,6 +120,19 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Imports that follow code on purpose: re-exports next to the comment that
+# explains them, and a sys.path entry that the next import needs.
+"opendv/convert_dv.py" = ["E402"]
+"opendv/run_batch_standardization.py" = ["E402"]
+"opendv/run_catalog_meta_analysis.py" = ["E402"]
+"opendv/ui/app.py" = ["E402"]
+"tests/test_extensibility.py" = ["E402"]
+# Literal tables, paths and nested mocks read better on their own lines.
+"analyses/opendv_corpus/studies.py" = ["E501"]
+"notebooks/*" = ["E501"]
+"tests/*" = ["E501", "SIM117"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

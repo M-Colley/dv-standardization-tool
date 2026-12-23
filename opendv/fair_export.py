@@ -38,9 +38,8 @@ from typing import Any
 import pandas as pd
 import yaml
 
+from opendv._paths import REPO_ROOT, SCHEMAS_DIR
 from opendv.batch_reporting import categorize_mapping_source
-from opendv._paths import REPO_ROOT
-from opendv._paths import SCHEMAS_DIR
 
 logger = logging.getLogger(__name__)
 

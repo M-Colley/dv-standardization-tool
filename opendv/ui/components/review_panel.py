@@ -13,6 +13,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from opendv._paths import REPO_ROOT
 from opendv.mapping_review import (
     DECISIONS,
     DEFAULT_DV_SCHEMA,
@@ -24,7 +25,6 @@ from opendv.mapping_review import (
     decisions_from_queue,
     review_summary,
 )
-from opendv._paths import REPO_ROOT
 
 SHOWN_COLUMNS = [
     "decision", "target", "note", "status", "source_id", "raw_column", "suggestion", "suggestion_range",

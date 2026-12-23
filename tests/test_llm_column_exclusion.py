@@ -101,8 +101,7 @@ SUBSCALES = ["mental_demand", "effort", "frustration"]
 def _mixed_study_input(tmp_path: Path) -> Path:
     """Study ``s``: three curated NASA-TLX subscales in one table, EEG ratios
     LLM-mapped to mental demand in another, and an LLM-only trust column.
-    Study ``t``: the same curated subscales and a curated trust column. (Not
-    all six subscales, so the causal step does not replace them by the total.)"""
+    Study ``t``: the same curated subscales and a curated trust column."""
     rng = np.random.default_rng(20261114)
     root = tmp_path / "standardized"
     meta_rows: list[dict] = []
@@ -153,7 +152,6 @@ def test_llm_excluded_analysis_keeps_a_curated_column_that_shares_its_dv(tmp_pat
     msa.main([
         "--input-dir", str(root), "--output-dir", str(out), "--exclude-llm-deduced",
         "--no-measurement-invariance", "--study-designs", str(tmp_path / "designs.yaml"),
-        "--causal-min-rows", "50",
     ])
     curated = pd.read_csv(root / "s" / "labels-standardized.csv")["mental_demand"]
 
@@ -186,13 +184,6 @@ def test_llm_excluded_analysis_keeps_a_curated_column_that_shares_its_dv(tmp_pat
     effects = pd.read_csv(out / "contrast_effects.csv")
     assert set(effects.loc[effects["dv"] == "mental_demand", "mapping_source"]) == {"repo_mapping", "schema"}
 
-    # Causal discovery reads the studies without LLM-mapped columns: s's
-    # curated mental demand is shared with t, its LLM-only trust column is not.
-    causal = json.loads((out / "analysis_results.json").read_text(encoding="utf-8"))["causal_discovery"]
-    assert causal is not None
-    assert "mental_demand" in causal["dvs_used"]
-    assert "trust_rating" not in causal["dvs_used"]
-    assert sorted(causal["studies_used"]) == ["s", "t"]
 
 
 def test_multiverse_without_llm_keeps_curated_columns(tmp_path):
@@ -292,11 +283,13 @@ def test_variants_read_the_same_rows(tmp_path):
     provenance = msa.load_column_provenance(tmp_path / "meta_view.csv")
     loaded = msa.load_study_variants(
         root,
-        {"all": {}, "clean": {"llm_columns": "exclude"}, "means": {"repeated_measures_studies": True}},
+        {"all": {}, "same": {}, "clean": {"llm_columns": "exclude"}},
         column_provenance=provenance,
     )
     assert loaded["all"]["s"].index.equals(loaded["clean"]["s"].index)
-    assert len(loaded["means"]["s"]) == 60
+    # Variants that leave out the same columns share the frame.
+    assert loaded["same"]["s"] is loaded["all"]["s"]
+    assert loaded["clean"]["s"] is not loaded["all"]["s"]
     with pytest.raises(ValueError, match="llm_columns"):
         msa.load_study_variants(root, {"x": {"llm_columns": "drop"}})
 
@@ -337,3 +330,25 @@ def test_tsv_tables_are_loaded_with_their_column_provenance(tmp_path):
     expected = {("raw/trials.tsv", "task_completion_time__dup_2"), ("raw/trials.tsv", "trust_rating")}
     for name in ("all", "clean"):
         assert {(row["dataset_id"], row["column"]) for row in loaded[name].set_aside} == expected
+
+
+def test_columns_the_mapping_left_unlabelled_are_not_read_by_name(tmp_path):
+    """A 27-item sickness questionnaire was scored as the 16-item one, because its columns are named SSQ1 to SSQ27."""
+    rng = np.random.default_rng(3)
+    df = _tlx_frame(rng, 12)
+    df["Acceptance1"] = rng.integers(1, 8, 12)  # matches acceptance_1, an alias of AOA1
+    for item in range(1, 28):
+        df[f"SSQ{item}"] = rng.integers(0, 4, 12)
+    raw = {name: "" for name in df.columns if name.startswith(("Acceptance", "SSQ"))}
+    meta_rows: list[dict] = []
+    _write_table(tmp_path / "standardized" / "s", "a", "raw/a.csv", df, raw, meta_rows, "s")
+    pd.DataFrame(meta_rows).to_csv(tmp_path / "meta_view.csv", index=False)
+
+    provenance = msa.load_column_provenance(tmp_path / "meta_view.csv")
+    studies = msa.load_studies(tmp_path / "standardized", column_provenance=provenance)
+    assert set(msa._canonicalize_studies(studies)["s"].columns) == {*TLX, "TLX_SCORE"}
+    # The other raw columns stay, for example as conditions of a study design.
+    assert "SSQ27" in studies["s"].columns
+    # Without the record of the batch, names are all there is.
+    names_only = msa._canonicalize_studies(msa.load_studies(tmp_path / "standardized"))["s"].columns
+    assert {"AOA1", "ssq_total"} <= set(names_only)

@@ -1,0 +1,13 @@
+error,share,low,high,cases,studies,found_by
+"shorter scale to 4, 6 or 8",0.8398,0.7636,0.9103,206,73,short scales 150; unusual values 23
+"shorter scale to 5, 7, 10 or 20",0.9492,0.8989,0.9907,118,60,short scales 108; unusual values 4
+"shorter scale to 5, 7, 10 or 20 in one part",0.871,0.7455,0.9683,62,27,mixed scales 54
+"shorter scale to 4, 6 or 8 in one part",0.7468,0.5761,0.8901,79,31,mixed scales 59
+reversed item,0.9494,0.8992,0.9837,257,43,item direction 228; unusual values 16
+swapped measures,0.0652,0.0269,0.1148,184,47,unusual values 12
+"summary rows, two decimals",1.0,0.9575,1.0,85,85,summary rows 85
+"summary rows, one decimal",0.9765,0.9412,1.0,85,85,summary rows 83
+"summary rows, whole numbers",0.0118,0.0,0.0353,85,85,summary rows 1
+reversed SUS item,0.65,0.3917,0.8917,120,12,item direction 78
+reversed performance item,0.7407,0.5556,0.8889,27,27,item direction 19; unusual values 1
+wrong time unit,0.7429,0.5714,0.8788,35,28,units 26

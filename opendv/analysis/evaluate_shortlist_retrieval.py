@@ -30,7 +30,7 @@ from pathlib import Path
 import pandas as pd
 from scipy.stats import binomtest
 
-
+from opendv._paths import SCHEMAS_DIR
 from opendv.dv_retrieval import (  # noqa: E402
     N_DENSE_EXTRA,
     DenseRetriever,
@@ -41,7 +41,6 @@ from opendv.dv_retrieval import (  # noqa: E402
 from opendv.llm_coordinator import _select_llm_candidate_shortlist  # noqa: E402
 from opendv.llm_plausibility import normalize_name  # noqa: E402
 from opendv.run_batch_standardization import SchemaFamilies  # noqa: E402
-from opendv._paths import SCHEMAS_DIR
 
 KS = (1, 3, 5, 8, 10)
 RRF_K = 60

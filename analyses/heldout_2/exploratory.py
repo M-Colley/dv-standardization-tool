@@ -64,7 +64,7 @@ def leave_one_out(rows: pd.DataFrame) -> pd.DataFrame:
             rest = pair[pair["study"] != study]
             if len(rest) < 2:
                 continue
-            pooled = cr.pool_relations(rest).iloc[0]
+            pooled = cr.pool_relations(rest, adhoc=False).iloc[0]
             out.append({"pair": f"{a} x {b}", "left_out": study, "k_studies": len(rest),
                         "pooled_r": pooled["pooled_r"], "hksj_ci95_low": pooled["hksj_ci95_low"],
                         "hksj_ci95_high": pooled["hksj_ci95_high"],
@@ -79,7 +79,7 @@ def main() -> None:
     tables = []
     for label, names in (("heldout_1+heldout_2", ["heldout_1", "heldout_2"]),
                          ("all", ["development", "heldout_1", "heldout_2"])):
-        pooled = cr.pool_relations(pd.concat([rows[n] for n in names], ignore_index=True))
+        pooled = cr.pool_relations(pd.concat([rows[n] for n in names], ignore_index=True), adhoc=False)
         pooled.to_csv(OUT / f"relations_pooled_{label.replace('+', '_')}.csv", index=False)
         tables.append(target_table(pooled, targets, label))
     combined = pd.concat(tables, ignore_index=True)

@@ -16,7 +16,7 @@ $PY -m opendv.run_batch_standardization --manifest "$OUT/sources_manifest.yaml" 
 
 # Construct relations on this set's studies only (levels names, automatic, curated, llm;
 # defaults: >= 10 participants, within-person df >= 10, REML with HKSJ).
-$PY -m opendv.analysis.construct_relations --input-dir "$DET/standardized" --output-dir "$OUT/relations"
+$PY -m opendv.analysis.construct_relations --input-dir "$DET/standardized" --output-dir "$OUT/relations" --no-adhoc
 
 # Mapping benchmark (E1) with the settings of the first held-out test (H3).
 $PY -m opendv.analysis.evaluate_llm_mapping --manifest "$OUT/sources_manifest.yaml" \

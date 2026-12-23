@@ -1,35 +1,32 @@
 # OpenDV-HCI
 
-OpenDV-HCI maps the dependent-variable columns of HCI study data (`TLX1`, `trust_overall`, `PerSafe03`, ...) to one canonical vocabulary, scores standard questionnaires, and synthesizes results across studies: pooled means, condition contrasts, relations between constructs, measurement invariance and a multiverse of harmonization choices. Every mapping records where it came from (curated alias, schema alias, local LLM, human review), so each pooled number can be traced to the columns behind it.
+OpenDV-HCI maps the dependent variables of human-computer interaction (HCI) studies to one shared vocabulary. The columns `TLX1`, `MentalLoad` and `Q3_md` all become `mental_demand`, with a definition, a scale, a direction and a source instrument. Data from different studies can then be checked, compared and pooled. Every mapping records where it came from, so each pooled number can be traced to its columns.
 
 ## Install
 
 ```bash
-pip install -e .                 # core
-pip install -e .[llm,ui]         # + local-LLM mapping and the Streamlit app
+pip install "opendv-hci[llm,mcp] @ git+https://github.com/M-Colley/dv-standardization-tool"
 ```
 
-For the exact environment behind the published results, see [Reproducing the results](reproducibility.md).
+[Reproducing the results](reproducibility.md) describes the exact environment of the published results.
 
 ## Quick start
 
 ```bash
-python -m opendv.analysis.confirmatory fetch --sources analyses/development_sources/sources.yaml --data-dir data/raw/development
-python -m opendv.analysis.confirmatory fetch --sources analyses/development_sources/sources_search.yaml --data-dir data/raw/development
-opendv batch --manifest sources_manifest_no4tu.yaml --output-dir out     # fetch + standardize 39 studies
-opendv analyze --input-dir out/standardized --output-dir results         # cross-study analysis
-opendv review queue out                                                   # what needs a human decision
+opendv suggest answers.csv --yaml > my_study_mapping.yaml      # draft a mapping, then correct it
+opendv check-mapping my_study_mapping.yaml                     # check it against the schema
+opendv reference compare answers.csv --participant participant_id --mapping my_study_mapping.yaml
+opendv reference plan mental_demand --difference 2             # plan the sample of a new study
 ```
 
-or from Python, see the [Python API](api.md).
+[Usage workflows](usage_workflows.md) continues with many studies, and the [Python API](api.md) covers the same ground.
 
 ## Where to go next
 
-- [Mapping a study](sigchi_mapping_guide.md): how to map the data of a CHI or other SIGCHI paper, with the [DV schema reference](schema_reference.md) and `opendv check-mapping`.
-- [OpenDV corpus](opendv_corpus.md): one analysis of 88 studies with open data, which shows what the mapping makes comparable.
-- [Overview](overview.md) and [usage workflows](usage_workflows.md): what the tool does and the common workflows.
-- [Multi-study analysis](multi_study_analysis_guide.md): the meta-analysis, contrasts, invariance and multiverse outputs.
-- [Cross-study relations](cross_study_insights.md): what harmonization reveals that no single study shows, and what the LLM fallback adds.
-- [Schema design](schema_design.md) and [dataset guidelines](dataset_guidelines.md): how DVs, aliases, instruments and dataset mappings are declared.
-- [Architecture](architecture.md): pipeline stages, package layout and plugin entry points.
-- [Research agenda](research_agenda.md): results so far and open questions.
+- [What this project contributes](contribution.md): claims, evidence, limits and related work.
+- [Results on 88 studies](opendv_corpus.md): what the mapping makes comparable, and where mapped values still go wrong.
+- [Mapping a study](sigchi_mapping_guide.md) and the [DV schema reference](schema_reference.md).
+- [Working with language models](llm_use.md): suggestions from a local model, tools for agents, and checks of simulated participants.
+- [Batch runner](batch_runner.md) and [analysing several studies](multi_study_analysis_guide.md).
+- [Schema design](schema_design.md) and [architecture](architecture.md).
+- [Research agenda](research_agenda.md): experiments so far and open questions.

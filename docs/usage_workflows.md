@@ -1,181 +1,53 @@
-# Usage Workflows
+# Usage workflows
 
-This guide walks you through practical ways to run the DV Standardization Tool using scripts, folders, notebooks, and the UI components.
+This page shows the common ways to run OpenDV-HCI. All commands also have `--help`.
 
+## One file
 
-## Easy Start (Beginner Path)
+`opendv standardize` renames the columns of one table and writes the result next to it.
 
-If you are completely new, use this minimal path first:
+```bash
+opendv standardize --input my_study.csv --schema my_mapping.yaml --output my_study-standardized.csv --with-metadata
+```
 
-1. Put a single dataset file in `data/raw/` (for example `my_study.csv`).
-2. Create a small YAML mapping file (for example `data/raw/my_mapping.yaml`) with canonical IDs mapped to your local aliases:
+A mapping file lists the columns of your study and the measure that each one holds:
 
 ```yaml
-task_completion_time:
-  - completion_time
-  - taskTime
-
-user_satisfaction:
-  - sus_score
-  - subjective_rating
+taskTime: task_completion_time
+sus_score: usability
 ```
 
-3. Run the converter:
+- `opendv suggest my_study.csv --yaml` drafts this file ([how it works](llm_use.md)).
+- `opendv check-mapping my_mapping.yaml` checks it against the schema.
+- The shared schema applies as well. When both know a name, the shared schema wins. `--alias-conflict-policy prefer_custom` reverses this, and `error` stops the run.
+- `--with-metadata` also writes `*_metadata.json` and `*_schema_suggestions.yaml`. They list the unknown columns.
+- `--input` also accepts a folder that contains exactly one table.
 
-```bash
-python -m opendv.convert_dv \
-  --input data/raw/my_study.csv \
-  --schema data/raw/my_mapping.yaml \
-  --output data/processed/my_study-standardized.csv
+From Python:
+
+```python
+from opendv import score, standardize
+
+table = standardize(raw, {"TLX1": "mental_demand", "sus_score": "usability"})
+scored = score(table)  # adds questionnaire totals whose items are all present
 ```
 
-4. If you want guidance for unmapped columns, rerun with metadata output:
+## Many studies
 
-```bash
-python -m opendv.convert_dv \
-  --input data/raw/my_study.csv \
-  --schema data/raw/my_mapping.yaml \
-  --output data/processed/my_study-standardized.csv \
-  --with-metadata
-```
+1. List the studies in a manifest ([reference](batch_runner.md)).
+2. Run `opendv batch --manifest manifest.yaml --output-dir out`.
+3. Run `opendv check-data out`. It lists rows that hold means instead of participants, scales that differ within a study, and values that no other study shows.
+4. Run `opendv review queue --batch-dir out`. It writes a table of the columns that need a decision. `opendv review apply` writes your decisions into the study mapping, which then takes precedence in every later run.
+5. Run `opendv analyze --input-dir out/standardized --output-dir results` ([outputs](multi_study_analysis_guide.md)).
 
-This produces sidecars like `*_metadata.json` and `*_schema_suggestions.yaml` so you can quickly improve your YAML aliases.
+## An agent
 
-### Where LLM inference is used
+`opendv mcp` serves the vocabulary, the mapping check and the human reference values to any client of the Model Context Protocol ([tools](llm_use.md#agents)).
 
-LLM-assisted alias deduction is used in `opendv/run_batch_standardization.py` when a source does not include its own mapping YAML. In that case, the pipeline attempts to infer likely canonical IDs for unknown aliases using local model candidates and repository context (README/PDF text).
+## Streamlit app and notebooks
 
-### Easy batch processing example (beginner)
+`opendv ui` starts an app for single files and for a catalog of links. It needs the `ui` extra. The notebooks in `notebooks/` show the conversion step by step (`prototype_notebook.ipynb`), compare names before and after the mapping (`visual_validation.ipynb`) and edit the schema (`schema_builder.ipynb`).
 
-Create a manifest file `data/raw/my_sources_manifest.yaml`:
+## Add a name or a measure to the schema
 
-```yaml
-sources:
-  - source_id: my_local_study_folder
-    source_type: local_path
-    location: data/raw/my_batch_folder
-    include_globs:
-      - "**/*.csv"
-      - "**/*.xlsx"
-      - "**/*.xls"
-      - "**/*.tsv"
-```
-
-Then run:
-
-```bash
-python -m opendv.run_batch_standardization \
-  --manifest data/raw/my_sources_manifest.yaml \
-  --output-dir data/processed/batch_runs/my_first_batch \
-  --snapshot-manifest
-```
-
-Expected outputs:
-- `meta_view.csv` and `meta_view.json` (combined harmonized summary)
-- `run_summary.json` (run-level status/provenance)
-- `standardized/my_local_study_folder/*-standardized.*`
-- per-dataset quality sidecars (`*-quality.json`)
-
-## General Workflow
-
-1. Upload or locate a dataset (`opendv/ui/components/uploader.py` for UI mode, local files for CLI mode).
-2. Preview columns (`opendv/ui/components/column_preview.py`).
-3. Apply DV mapping (`opendv/convert_dv.py`).
-4. Validate mapping (`opendv/validate_schema.py`, `notebooks/visual_validation.ipynb`).
-5. Export results (`opendv/ui/components/download_button.py` or CLI output files).
-6. Review unknown/unmapped columns and propose additions to `schemas/standard_dv_mapping.yaml` in a pull request.
-
----
-
-## Script-based Workflows (Recommended for reproducibility)
-
-### 1) Basic single-file workflow
-
-```bash
-python -m opendv.convert_dv \
-  --input data/raw/raw_sample_roads_chi25.xlsx \
-  --output data/processed/processed_sample_roads_chi25.xlsx
-```
-
-Use this when you already know the input and output file paths.
-
-### 2) Folder-based workflow (auto-discovery)
-
-If your folder contains exactly one input file (`.csv`, `.xlsx`, or `.xls`), you can pass the folder directly:
-
-```bash
-python -m opendv.convert_dv --input data/raw
-```
-
-Behavior in folder mode:
-- Input file: auto-detected when exactly one tabular file exists.
-- Schema file: if no `--schema` is provided, the script uses:
-  1. exactly one `.yaml`/`.yml` in that folder, otherwise
-  2. fallback to `schemas/standard_dv_mapping.yaml`.
-- Output file: defaults to `<input-stem>-standardized.<ext>` in the same folder unless `--output` is provided.
-
-### 3) Folder-based workflow with explicit output
-
-```bash
-python -m opendv.convert_dv \
-  --input data/raw \
-  --output data/processed/roads-standardized.xlsx
-```
-
-This is useful when you want to keep standardized files in a dedicated output directory.
-
-### 4) Custom schema + standard schema priority (extensible behavior)
-
-```bash
-python -m opendv.convert_dv \
-  --input data/raw/raw_sample_roads_chi25.xlsx \
-  --schema schemas/example_alias_submissions.yaml \
-  --output data/processed/roads-standardized-from-custom.xlsx
-```
-
-When a custom schema is provided:
-- The tool includes **both** mappings from the selected custom schema and from `schemas/standard_dv_mapping.yaml`.
-- Alias collisions are controlled by `--alias-conflict-policy`:
-  - `prefer_standard` (default): standard mapping wins and preserves canonical IDs.
-  - `prefer_custom`: custom mapping wins for conflicting aliases.
-  - `error`: abort if any conflicts are detected.
-- The custom schema still extends coverage for additional aliases not yet in the standard mapping.
-
-### 5) Metadata inference workflow
-
-```bash
-python -m opendv.convert_dv \
-  --input data/raw/raw_sample_roads_chi25.xlsx \
-  --output data/processed/roads-standardized-with-meta.xlsx \
-  --with-metadata
-```
-
-This also exports a sidecar JSON file named `<output_stem>_metadata.json` including:
-- inferred measurement metadata,
-- review flags, and
-- unknown columns with a recommendation to propose those aliases to the standard mapping via pull request,
-- and a generated `<output_stem>_schema_suggestions.yaml` template you can copy into your PR.
-
----
-
-## Notebook-based Usage
-
-- **`notebooks/prototype_notebook.ipynb`**: Test conversion logic and validate transformations step-by-step.
-- **`notebooks/schema_builder.ipynb`**: Iteratively define or revise `schemas/standard_dv_mapping.yaml`.
-- **`notebooks/visual_validation.ipynb`**: Visually compare pre/post mapping outcomes.
-- **`notebooks/llm_inference_prototype.ipynb`** _(Optional)_: Explore semantic matching and future LLM-assisted schema extension.
-
----
-
-## Reviewing LLM and unmapped mappings
-
-After a batch run, `opendv review queue --batch-dir <run>` writes a CSV of the columns that need a person, most urgent first: LLM-mapped columns, rejected LLM suggestions, unmapped survey/results columns, then columns screened out as demographic, ID or timing. Fill in `decision` (`accept`, `map`, `non_dv`, `study_specific`), `target` (a DV id for `map`, a name for `study_specific`) and an optional `note`, then run `opendv review apply --decisions <csv> --manifest <manifest> --reviewer <name>`. The decisions land in the sources' mapping YAMLs and in `schemas/mapping_review_log.csv`; rerun the batch to apply them. The Streamlit **Review Mappings** tab does the same in an editable table.
-
-## Practical Maintenance Workflow for Mapping Quality
-
-1. Run conversion on a new dataset.
-2. Check CLI warnings, metadata sidecar, and generated `_schema_suggestions.yaml` template for unknown columns.
-3. If an unknown alias is semantically valid and recurring, add it to `schemas/standard_dv_mapping.yaml`.
-4. Submit the schema update as a pull request so future conversions improve automatically.
-
-This keeps mappings consistent while still allowing the schema to evolve with new studies and domain-specific terminology.
+Add a name to the shared schema only if several studies use it for the same measure. A name such as `Q1` or `PE` belongs in the study's own mapping. The [mapping guide](sigchi_mapping_guide.md) lists the rules, and the [schema design](schema_design.md) describes the fields of a new measure.

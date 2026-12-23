@@ -7,7 +7,6 @@ scale types, and metadata about dependent variables in HCI research.
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import List, Optional
 
 
 class MeasurementCategory(Enum):
@@ -43,12 +42,12 @@ class MeasurementMeta:
     """Metadata about a DV's measurement properties."""
     category: MeasurementCategory
     primary_unit: str
-    allowed_units: List[str]
+    allowed_units: list[str]
     scale_type: ScaleType
     direction: Direction
     confidence: float = 1.0
     inferred: bool = False
-    matched_rules: List[str] = field(default_factory=list)
+    matched_rules: list[str] = field(default_factory=list)
     needs_review: bool = False
 
     def to_dict(self) -> dict:

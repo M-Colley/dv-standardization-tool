@@ -63,8 +63,8 @@ from typing import Any
 
 import pandas as pd
 import yaml
-from opendv._paths import REPO_ROOT
-from opendv._paths import SCHEMAS_DIR
+
+from opendv._paths import REPO_ROOT, SCHEMAS_DIR
 
 SCHEMAS_DIR = SCHEMAS_DIR
 DEFAULT_DV_SCHEMA = SCHEMAS_DIR / "standard_dv_mapping.yaml"

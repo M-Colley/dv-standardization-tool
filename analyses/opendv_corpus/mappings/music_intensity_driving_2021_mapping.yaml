@@ -1,7 +1,7 @@
 # CORPUS COPY of analyses/heldout/mappings/music_intensity_driving_2021_mapping.yaml (frozen with its pre-registered test; not revised).
-# Written by python -m analyses.opendv_corpus.corrections; the corrections found by the corpus scale
-# audit of 2026-11-15 are marked 'corpus correction'. Used only by analyses/opendv_corpus/.
-# Corrections: ConTalkNASAScore -> meta_derived_tlx_total_unstated; ConUrbNASAScore -> meta_derived_tlx_total_unstated; LyrLouNASAScore -> meta_derived_tlx_total_unstated; LyrSofNASAScore -> meta_derived_tlx_total_unstated; NonLyrLouNASAScore -> meta_derived_tlx_total_unstated; NonLyrSofNASAScore -> meta_derived_tlx_total_unstated
+# Written by python -m analyses.opendv_corpus.corrections; the corrections found by the corpus audits
+# of 2026-11-15 and 2026-12-22 are marked 'corpus correction'. Used only by analyses/opendv_corpus/.
+# Corrections: ConTalkNASAScore -> meta_derived_tlx_total_unstated; ConUrbNASAScore -> meta_derived_tlx_total_unstated; LyrLouNASAScore -> meta_derived_tlx_total_unstated; LyrSofNASAScore -> meta_derived_tlx_total_unstated; NonLyrLouNASAScore -> meta_derived_tlx_total_unstated; NonLyrSofNASAScore -> meta_derived_tlx_total_unstated; SSQTotalScore -> meta_derived_ssq_plain_sum
 #
 # Held-out mapping for music_intensity_driving_2021 (docs/preregistration_heldout_relations.md).
 # Paper: "Psychological and psychophysiological effects of music intensity and lyrics on simulated
@@ -32,7 +32,7 @@ Weight_Kg: meta_demographic_weight
 BMI: meta_demographic_bmi
 filter_$: meta_spss_filter
 Two_Clusters: meta_derived_cluster
-SSQTotalScore: ssq_total
+SSQTotalScore: meta_derived_ssq_plain_sum   # corpus correction (was ssq_total): plain sum of the items SSQ1 to SSQ27 (verified); an SSQ total is a weighted score
 IPIP1: meta_trait_ipip_item
 IPIP2: meta_trait_ipip_item
 IPIP3: meta_trait_ipip_item

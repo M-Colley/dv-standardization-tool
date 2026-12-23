@@ -13,31 +13,32 @@
     "heldout_2": 30,
     "heldout_1": 19
   },
-  "columns_read": 31758,
-  "dv_columns": 6326,
+  "columns_read": 31639,
+  "dv_columns": 6190,
   "canonical_dvs_used": 155,
-  "distinct_raw_labels_of_dv_columns": 1161,
-  "share_dv_columns_matched_by_study_mappings": 0.5,
+  "distinct_raw_labels_of_dv_columns": 1155,
+  "share_dv_columns_matched_by_study_mappings": 0.489,
   "measures_in_3plus_studies": {
     "raw_label": 50,
     "normalized_label": 52,
     "schema_aliases": 51,
-    "opendv": 78
+    "opendv": 76
   },
   "share_of_study_pairs_sharing_a_measure": {
     "raw_label": 0.015,
     "normalized_label": 0.031,
     "schema_aliases": 0.028,
-    "opendv": 0.311
+    "opendv": 0.31
   },
   "heldout_studies_needing_new_schema_dvs": 0,
-  "pooled_dvs_k5plus": 44,
-  "raw_names_in_2plus_studies": 110,
+  "pooled_dvs_k5plus": 41,
+  "raw_names_in_2plus_studies": 109,
   "raw_names_in_2plus_studies_meaning_different_dvs": 17,
   "scale_audit": {
-    "in_range": 398,
+    "in_range": 395,
     "rescaled": 158,
-    "review_narrower_scale": 23
+    "review_narrower_scale": 18,
+    "not_pooled": 3
   },
   "harmonization_ladder": [
     {
@@ -45,13 +46,13 @@
       "level_label": "identical raw column names",
       "association": "between_person",
       "studies_with_relations": 72,
-      "pairs_pooled_k2": 71,
+      "pairs_pooled_k2": 67,
       "pairs_pooled_k3": 45,
       "cross_construct_pairs_k3": 3,
       "participants": 5701,
-      "findings": 2,
+      "findings": 3,
       "cross_construct_findings": 0,
-      "generalizing_findings": 0
+      "generalizing_findings": 1
     },
     {
       "level": "names",
@@ -77,7 +78,7 @@
       "participants": 936,
       "findings": 11,
       "cross_construct_findings": 0,
-      "generalizing_findings": 0
+      "generalizing_findings": 2
     },
     {
       "level": "automatic",
@@ -88,7 +89,7 @@
       "pairs_pooled_k3": 21,
       "cross_construct_pairs_k3": 0,
       "participants": 705,
-      "findings": 10,
+      "findings": 15,
       "cross_construct_findings": 0,
       "generalizing_findings": 1
     },
@@ -97,25 +98,25 @@
       "level_label": "+ study mapping files",
       "association": "between_person",
       "studies_with_relations": 77,
-      "pairs_pooled_k2": 202,
-      "pairs_pooled_k3": 129,
-      "cross_construct_pairs_k3": 100,
-      "participants": 5987,
+      "pairs_pooled_k2": 195,
+      "pairs_pooled_k3": 131,
+      "cross_construct_pairs_k3": 102,
+      "participants": 5947,
       "findings": 25,
       "cross_construct_findings": 8,
-      "generalizing_findings": 6
+      "generalizing_findings": 11
     },
     {
       "level": "curated",
       "level_label": "+ study mapping files",
       "association": "within_person",
       "studies_with_relations": 48,
-      "pairs_pooled_k2": 124,
+      "pairs_pooled_k2": 123,
       "pairs_pooled_k3": 74,
       "cross_construct_pairs_k3": 51,
-      "participants": 2110,
-      "findings": 33,
-      "cross_construct_findings": 19,
+      "participants": 2072,
+      "findings": 37,
+      "cross_construct_findings": 20,
       "generalizing_findings": 8
     },
     {
@@ -123,25 +124,25 @@
       "level_label": "+ local-LLM fallback, for DVs a study has no other column of",
       "association": "between_person",
       "studies_with_relations": 77,
-      "pairs_pooled_k2": 202,
-      "pairs_pooled_k3": 129,
-      "cross_construct_pairs_k3": 100,
-      "participants": 5987,
+      "pairs_pooled_k2": 195,
+      "pairs_pooled_k3": 131,
+      "cross_construct_pairs_k3": 102,
+      "participants": 5947,
       "findings": 25,
       "cross_construct_findings": 8,
-      "generalizing_findings": 6
+      "generalizing_findings": 11
     },
     {
       "level": "llm",
       "level_label": "+ local-LLM fallback, for DVs a study has no other column of",
       "association": "within_person",
       "studies_with_relations": 48,
-      "pairs_pooled_k2": 124,
+      "pairs_pooled_k2": 123,
       "pairs_pooled_k3": 74,
       "cross_construct_pairs_k3": 51,
-      "participants": 2110,
-      "findings": 33,
-      "cross_construct_findings": 19,
+      "participants": 2072,
+      "findings": 37,
+      "cross_construct_findings": 20,
       "generalizing_findings": 8
     }
   ],
@@ -166,20 +167,20 @@
         "robot_feeding_2025"
       ]
     },
-    "finding_rule": "k >= 3 studies, pair not scored from shared items, HKSJ 95% CI excludes 0, Benjamini-Hochberg q < 0.05 over these eligible pairs within level and association",
+    "finding_rule": "k >= 3 studies, pair not scored from shared items, HKSJ 95% CI (factor of at least 1) excludes 0, Benjamini-Hochberg q < 0.05 over these eligible pairs within level and association",
     "ladder": [
       {
         "level": "names",
         "level_label": "identical raw column names",
         "association": "between_person",
         "studies_with_relations": 72,
-        "pairs_pooled_k2": 71,
+        "pairs_pooled_k2": 67,
         "pairs_pooled_k3": 45,
         "cross_construct_pairs_k3": 3,
         "participants": 5701,
-        "findings": 2,
+        "findings": 3,
         "cross_construct_findings": 0,
-        "generalizing_findings": 0
+        "generalizing_findings": 1
       },
       {
         "level": "names",
@@ -205,7 +206,7 @@
         "participants": 936,
         "findings": 11,
         "cross_construct_findings": 0,
-        "generalizing_findings": 0
+        "generalizing_findings": 2
       },
       {
         "level": "automatic",
@@ -216,7 +217,7 @@
         "pairs_pooled_k3": 21,
         "cross_construct_pairs_k3": 0,
         "participants": 705,
-        "findings": 10,
+        "findings": 15,
         "cross_construct_findings": 0,
         "generalizing_findings": 1
       },
@@ -225,25 +226,25 @@
         "level_label": "+ study mapping files",
         "association": "between_person",
         "studies_with_relations": 77,
-        "pairs_pooled_k2": 202,
-        "pairs_pooled_k3": 129,
-        "cross_construct_pairs_k3": 100,
-        "participants": 5987,
+        "pairs_pooled_k2": 195,
+        "pairs_pooled_k3": 131,
+        "cross_construct_pairs_k3": 102,
+        "participants": 5947,
         "findings": 25,
         "cross_construct_findings": 8,
-        "generalizing_findings": 6
+        "generalizing_findings": 11
       },
       {
         "level": "curated",
         "level_label": "+ study mapping files",
         "association": "within_person",
         "studies_with_relations": 48,
-        "pairs_pooled_k2": 124,
+        "pairs_pooled_k2": 123,
         "pairs_pooled_k3": 74,
         "cross_construct_pairs_k3": 51,
-        "participants": 2110,
-        "findings": 33,
-        "cross_construct_findings": 19,
+        "participants": 2072,
+        "findings": 37,
+        "cross_construct_findings": 20,
         "generalizing_findings": 8
       },
       {
@@ -251,25 +252,25 @@
         "level_label": "+ local-LLM fallback, for DVs a study has no other column of",
         "association": "between_person",
         "studies_with_relations": 77,
-        "pairs_pooled_k2": 202,
-        "pairs_pooled_k3": 129,
-        "cross_construct_pairs_k3": 100,
-        "participants": 5987,
+        "pairs_pooled_k2": 195,
+        "pairs_pooled_k3": 131,
+        "cross_construct_pairs_k3": 102,
+        "participants": 5947,
         "findings": 25,
         "cross_construct_findings": 8,
-        "generalizing_findings": 6
+        "generalizing_findings": 11
       },
       {
         "level": "llm",
         "level_label": "+ local-LLM fallback, for DVs a study has no other column of",
         "association": "within_person",
         "studies_with_relations": 48,
-        "pairs_pooled_k2": 124,
+        "pairs_pooled_k2": 123,
         "pairs_pooled_k3": 74,
         "cross_construct_pairs_k3": 51,
-        "participants": 2110,
-        "findings": 33,
-        "cross_construct_findings": 19,
+        "participants": 2072,
+        "findings": 37,
+        "cross_construct_findings": 20,
         "generalizing_findings": 8
       }
     ],

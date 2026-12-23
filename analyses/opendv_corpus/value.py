@@ -18,7 +18,7 @@ DV columns are the columns mapped to a schema DV or to an item of ``schemas/inst
 - ``scale_audit.csv``: per study x DV, the value range against the DV's canonical range and how the
   analysis pooled it (in range, rescaled, not pooled, or to review for a narrower scale).
 - ``reference_values.csv``: pooled random-effects means of every DV reported by at least five
-  studies, with the number of studies in the 39-study development analysis for comparison.
+  studies, with the number of development studies among them.
 - ``value_summary.json``: the headline numbers; ``value_figure.pdf/png``: four panels.
 
     python -m analyses.opendv_corpus.value --batch-dir data/processed/corpus88
@@ -36,6 +36,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import yaml
+
+from opendv.data_checks import ends_short
 
 REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
@@ -218,20 +220,19 @@ def schema_growth(dv: pd.DataFrame, studies: pd.DataFrame) -> pd.DataFrame:
 
 
 # ── Pooled reference values ──────────────────────────────────────────────────
-def reference_values(analysis_dir: Path, dev_analysis_dir: Path | None, min_k: int = 5) -> pd.DataFrame:
+def reference_values(analysis_dir: Path, studies: pd.DataFrame, min_k: int = 5) -> pd.DataFrame:
+    """Pools of *min_k* or more studies, and how many of these studies are development studies."""
     meta = pd.read_csv(analysis_dir / "meta_analysis_summary.csv")
-    kcol = next(c for c in ("k_studies", "k", "n_studies") if c in meta.columns)
-    keep = [c for c in ("dv", kcol, "random_effects_mean", "hksj_ci95_low", "hksj_ci95_high",
-                        "prediction_interval_low", "prediction_interval_high", "heterogeneity_i2_pct",
-                        "tau2", "unit", "primary_unit") if c in meta.columns]
-    out = meta.loc[meta[kcol] >= min_k, keep].rename(columns={kcol: "k"})
-    if dev_analysis_dir is not None:
-        dev_file = dev_analysis_dir / "meta_analysis_summary_llm_excluded.csv"
-        if dev_file.exists():
-            dev = pd.read_csv(dev_file)
-            dkcol = next(c for c in ("k_studies", "k", "n_studies") if c in dev.columns)
-            out = out.merge(dev[["dv", dkcol]].rename(columns={dkcol: "k_development"}), on="dv", how="left")
-            out["k_development"] = out["k_development"].fillna(0).astype(int)
+    keep = ["dv", "k_studies", "random_effects_mean", "hksj_ci95_low", "hksj_ci95_high", "prediction_interval_low",
+            "prediction_interval_high", "heterogeneity_i2_pct", "tau2"]
+    out = meta.loc[meta["k_studies"] >= min_k, keep].rename(columns={"k_studies": "k"})
+    summary = pd.read_csv(analysis_dir / "harmonized_dv_summary.csv")
+    pooled = summary[(summary["n_participants"] > 1) & (summary["participant_sd"] > 0)]
+    if not (out["dv"].map(pooled.groupby("dv")["study"].nunique()) == out["k"]).all():
+        raise ValueError("harmonized_dv_summary.csv and meta_analysis_summary.csv are not from the same run")
+    development = pooled["study"].isin(studies.loc[studies["study_set"] == "development", "source_id"])
+    counts = pooled[development].groupby("dv")["study"].nunique()
+    out["k_development"] = out["dv"].map(counts).fillna(0).astype(int)
     return out.sort_values("k", ascending=False).reset_index(drop=True)
 
 
@@ -243,9 +244,10 @@ def scale_audit(dv: pd.DataFrame, analysis_dir: Path) -> pd.DataFrame:
     - ``in_range``: the values lie in the DV's range;
     - ``rescaled``: they lie on a common scale outside it, and the analysis rescaled them;
     - ``not_pooled``: they fit no common scale and are left out (scale_note);
-    - ``review_narrower_scale``: they stay in the bottom half of the range (n >= 10, a range of at
-      least 4 points). The analysis cannot tell a narrower recording scale (1-10 inside 0-20) from
-      low values, so such pairs need a look at the study's documentation.
+    - ``review_narrower_scale``: they stay in the bottom half of the range, or no answer exceeds the
+      end of a shorter common scale such as 5 of 7 (n >= 10, a range of at least 4 points). The
+      analysis cannot tell a narrower recording scale (1-10 inside 0-20) from low values, so such
+      pairs need a look at the study's documentation.
     """
     schema = yaml.safe_load((REPO / SCHEMA).read_text(encoding="utf-8"))
     ranges = {d["id"]: tuple(d["measurement"]["canonical_range"]) for d in schema["dvs"]
@@ -260,10 +262,12 @@ def scale_audit(dv: pd.DataFrame, analysis_dir: Path) -> pd.DataFrame:
     if harm_file.exists():
         harm = pd.read_csv(harm_file)
         notes = {(r.study, r.dv): r.scale_note for r in harm.itertuples() if isinstance(r.scale_note, str)}
-    g["scale_note"] = [notes.get((sid, d), "") for sid, d in zip(g["source_id"], g["opendv"])]
+    g["scale_note"] = [notes.get((sid, d), "") for sid, d in zip(g["source_id"], g["opendv"], strict=False)]
     span = g["range_hi"] - g["range_lo"]
-    narrow = ((g["max"] <= g["range_lo"] + 0.5 * span) & (g["min"] >= g["range_lo"] - 0.15 * span)
-              & (g["n"] >= 10) & (span >= 4))
+    low_half = (g["max"] <= g["range_lo"] + 0.5 * span) & (g["min"] >= g["range_lo"] - 0.15 * span)
+    short = np.array([ends_short(lo, hi, (a, b)) for lo, hi, a, b in
+                      g[["min", "max", "range_lo", "range_hi"]].itertuples(index=False)], dtype=bool)
+    narrow = (low_half | short) & (g["n"] >= 10) & (span >= 4)
     g["status"] = np.select(
         [g["scale_note"].str.startswith("not pooled"), g["scale_note"].str.startswith("rescaled"), narrow],
         ["not_pooled", "rescaled", "review_narrower_scale"], default="in_range")
@@ -332,7 +336,7 @@ def figure(pool: pd.DataFrame, harm: pd.DataFrame, ref: pd.DataFrame, ladder: pd
         bars = ax.bar(x + (i - 1.5) * width, vals, width * 0.9, color=colors[strategy],
                       label=STRATEGY_LABEL[strategy])
         if strategy == "opendv":
-            for b, v in zip(bars, vals):
+            for b, v in zip(bars, vals, strict=False):
                 ax.text(b.get_x() + b.get_width() / 2, v + 0.8, str(v), ha="center", va="bottom",
                         fontsize=6, color=ink)
     ax.set_xticks(x, [f"\u2265 {k}" for k in ks])
@@ -355,7 +359,7 @@ def figure(pool: pd.DataFrame, harm: pd.DataFrame, ref: pd.DataFrame, ladder: pd
             vals = [int(between.loc[lv, m]) for m, _ in LADDER_METRICS]
             bars = ax.bar(x + (i - (len(levels) - 1) / 2) * width, vals, width * 0.9,
                           color=level_color[lv], label=LEVEL_NAMES[lv])
-            for b, v in zip(bars, vals):
+            for b, v in zip(bars, vals, strict=False):
                 ax.text(b.get_x() + b.get_width() / 2, v + 1, str(v), ha="center", va="bottom",
                         fontsize=5.6, color=ink if lv == "curated" else muted)
         ax.set_xticks(x, [label.replace(">=", "\u2265") for _, label in LADDER_METRICS])
@@ -369,7 +373,7 @@ def figure(pool: pd.DataFrame, harm: pd.DataFrame, ref: pd.DataFrame, ladder: pd
     top = harm[~harm["dv"].map(_is_item)].head(12).iloc[::-1]
     y = np.arange(len(top))
     ax.barh(y, top["distinct_raw_labels"], color=colors["opendv"], height=0.62)
-    for yi, (labels, studies) in enumerate(zip(top["distinct_raw_labels"], top["studies"])):
+    for yi, (labels, studies) in enumerate(zip(top["distinct_raw_labels"], top["studies"], strict=False)):
         ax.text(labels + 0.6, yi, f"{studies} studies", va="center", fontsize=5.6, color=muted)
     ax.set_yticks(y, top["dv"], fontsize=6)
     ax.set_xlabel("distinct raw column names (normalized)")
@@ -379,15 +383,13 @@ def figure(pool: pd.DataFrame, harm: pd.DataFrame, ref: pd.DataFrame, ladder: pd
 
     # (d) studies per pooled DV: development set vs corpus
     ax = axes[1, 1]
-    if "k_development" in ref.columns:
-        top = ref[~ref["dv"].map(_is_item)].head(12).iloc[::-1]
-        y = np.arange(len(top))
-        ax.barh(y, top["k"], color=colors["opendv"], height=0.62, label="88-study corpus")
-        ax.barh(y, top["k_development"], color=colors["schema_aliases"], height=0.62,
-                label="39 development studies")
-        ax.set_yticks(y, top["dv"], fontsize=6)
-        ax.set_xlabel("studies pooled (k)")
-        ax.legend(frameon=False, fontsize=6, loc="lower right")
+    top = ref[~ref["dv"].map(_is_item)].head(12).iloc[::-1]
+    y = np.arange(len(top))
+    ax.barh(y, top["k"], color=colors["opendv"], height=0.62, label="88-study corpus")
+    ax.barh(y, top["k_development"], color=colors["schema_aliases"], height=0.62, label="39 development studies")
+    ax.set_yticks(y, top["dv"], fontsize=6)
+    ax.set_xlabel("studies pooled (k)")
+    ax.legend(frameon=False, fontsize=6, loc="lower right")
     ax.set_title("(d) Studies per pooled DV", loc="left", fontsize=8, color=ink)
     tidy(ax, "x")
     fig.tight_layout(h_pad=1.6, w_pad=1.4)
@@ -400,7 +402,6 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--batch-dir", type=Path, required=True)
     parser.add_argument("--analysis-dir", type=Path, default=HERE / "analysis")
-    parser.add_argument("--dev-analysis-dir", type=Path, default=REPO / "analyses" / "output_python_full")
     parser.add_argument("--relations-dir", type=Path, default=HERE / "relations")
     parser.add_argument("--studies", type=Path, default=HERE / "corpus_studies.csv")
     parser.add_argument("--output-dir", type=Path, default=HERE / "value")
@@ -408,12 +409,13 @@ def main(argv: list[str] | None = None) -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     meta_view = pd.read_csv(args.batch_dir / "meta_view.csv", low_memory=False)
+    meta_view = meta_view[meta_view["composite_items"].isna()]  # without the averages that the batch added
     studies = pd.read_csv(args.studies)
     dv = dv_columns(meta_view)
     harm = harmonization_by_dv(dv)
     pool = poolability(dv, studies)
     growth = schema_growth(dv, studies)
-    ref = reference_values(args.analysis_dir, args.dev_analysis_dir)
+    ref = reference_values(args.analysis_dir, studies)
     ambiguity = label_ambiguity(dv)
     audit = scale_audit(dv, args.analysis_dir)
     ladder_file = args.relations_dir / "harmonization_ladder.csv"

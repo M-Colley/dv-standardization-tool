@@ -136,3 +136,9 @@ LLNM_Aff_Ple: valence
 LLNM_Aff_Aro: arousal
 LLNMHRAve: hr_bpm
 LLNMRMSSD: hrv_rmssd
+
+# --- Damaged cell --------------------------------------------------------------
+missing_values:
+  - columns: [HLFMHRAve]
+    values: [0.8295740265498883]
+    reason: a mean heart rate of 0.83 bpm for participant 46, whose minimum in the same drive is 79 bpm

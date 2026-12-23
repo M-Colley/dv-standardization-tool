@@ -1,6 +1,6 @@
 # Measurement invariance of one scale across studies (lavaan multi-group CFA).
 #
-# Called by analyses/measurement_invariance.py:
+# Called by opendv/analysis/measurement_invariance.py:
 #   Rscript measurement_invariance.R <items.csv> <spec.json> <out.json>
 #
 # items.csv: one row per observation with columns `group` (study), `cluster`
@@ -45,28 +45,26 @@ out <- list(scale = spec$scale, lavaan = as.character(packageVersion("lavaan")),
             one_observation_per_cluster = as.list(singleton_groups),
             levels = list())
 for (level in names(levels)) {
-  fit <- tryCatch(
+  warnings <- character(0)
+  fit <- tryCatch(withCallingHandlers(
     cfa(model, data = data, group = "group", cluster = cluster, estimator = "MLR",
-        group.equal = levels[[level]], std.lv = FALSE),
-    error = function(e) e, warning = function(w) {
-      # keep the fit but record the warning (e.g. negative variances)
-      suppressWarnings(fit2 <- cfa(model, data = data, group = "group", cluster = cluster,
-                                   estimator = "MLR", group.equal = levels[[level]]))
-      attr(fit2, "warning") <- conditionMessage(w)
-      fit2
-    })
+        group.equal = levels[[level]]),
+    warning = function(w) {  # keep the fit and record the warning
+      warnings <<- c(warnings, gsub("\\s+", " ", conditionMessage(w)))
+      invokeRestart("muffleWarning")
+    }), error = function(e) e)
   if (inherits(fit, "error")) {
     out$levels[[level]] <- list(error = conditionMessage(fit))
     next
   }
   fm <- fitMeasures(fit, measures)
-  std <- standardizedSolution(fit)
+  std <- standardizedSolution(fit, se = FALSE)
   loadings <- std[std$op == "=~", c("group", "rhs", "est.std")]
   loadings$group <- lavInspect(fit, "group.label")[loadings$group]
   names(loadings) <- c("group", "item", "std_loading")
   entry <- c(as.list(round(fm, 6)),
              list(converged = lavInspect(fit, "converged"),
-                  warning = if (is.null(attr(fit, "warning"))) "" else attr(fit, "warning"),
+                  warning = paste(unique(warnings), collapse = "; "),
                   std_loadings = loadings))
   out$levels[[level]] <- entry
   fits[[level]] <- fit

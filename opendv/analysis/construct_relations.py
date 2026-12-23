@@ -52,8 +52,9 @@ Method
    correlation of the participant-centered values, df = N - P - 1).
 4. **Across studies.** Correlations are pooled per pair on Fisher's z with
    :func:`opendv.analysis.multi_study_analysis.pool_effects` (REML,
-   Hartung-Knapp-Sidik-Jonkman interval, prediction interval) and
-   back-transformed to r.
+   Hartung-Knapp-Sidik-Jonkman interval with a factor of at least 1,
+   prediction interval) and back-transformed to r. ``--no-adhoc`` leaves out
+   the limit of 1, as in the pre-registered tests.
 5. **Findings.** A pooled relation is a *finding* when it rests on at least
    three studies, its HKSJ interval excludes 0 and its Benjamini-Hochberg
    q < .05 among the pairs eligible as findings (k >= 3, not scored from
@@ -82,7 +83,9 @@ import json
 import logging
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
+from functools import cache
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 
@@ -192,7 +195,7 @@ def _registry() -> tuple:
     return instruments_registry.load_instruments(msa.INSTRUMENTS_PATH)
 
 
-def _item_level_dvs() -> frozenset[str]:
+def item_level_dvs() -> frozenset[str]:
     """DV ids of single questionnaire items (left out of the relation analysis)."""
     items: set[str] = set()
     for inst in _registry():
@@ -217,7 +220,8 @@ def _instrument_of() -> dict[str, str]:
     return out
 
 
-def _is_dv(column: str, item_dvs: frozenset[str] | None = None) -> bool:
+@cache
+def _is_dv(column: str) -> bool:
     """A column the analysis can use: a canonical DV or a registry item."""
     return msa._is_analysis_column(column)
 
@@ -243,13 +247,19 @@ def _row_level(row: pd.Series, schema_lookup: Mapping[str, str], transformed: se
     return level
 
 
-def _transformed_columns(quality_path: Path) -> set[str]:
-    if not quality_path.is_file():
-        return set()
-    try:
-        quality = json.loads(quality_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return set()
+def _quality_reports(study_dir: Path) -> dict[str, dict]:
+    """``{dataset id: quality report}`` of a study's tables."""
+    reports: dict[str, dict] = {}
+    for path in study_dir.glob("*-quality.json"):
+        try:
+            report = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        reports.setdefault(report.get("dataset_id"), report)
+    return reports
+
+
+def _transformed_columns(quality: Mapping[str, Any]) -> set[str]:
     out: set[str] = set()
     for key in CURATED_TRANSFORMS:
         block = quality.get(key)
@@ -264,23 +274,17 @@ def _aligned_files(input_dir: Path, meta_view: pd.DataFrame):
     meta_view.csv has one row per standardized column, written in column
     order, so rows and columns are matched by position within each file.
     """
+    reports: dict[str, dict[str, dict]] = {}
     for (study, dataset_id), rows in meta_view.groupby(["source_id", "dataset_id"], sort=False):
         study_dir = input_dir / str(study)
-        quality_files = list(study_dir.glob("*-quality.json"))
-        target = None
-        transformed: set[str] = set()
-        for qpath in quality_files:
-            try:
-                quality = json.loads(qpath.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                continue
-            if quality.get("dataset_id") == dataset_id:
-                target = quality.get("standardized_file")
-                transformed = _transformed_columns(qpath)
-                if (quality.get("rows_excluded") or {}).get("rows_dropped"):
-                    # The mapping's exclude_rows changed every column's values.
-                    transformed |= {str(alias) for alias in rows["original_alias"]}
-                break
+        if study not in reports:
+            reports[study] = _quality_reports(study_dir)
+        quality = reports[study].get(dataset_id, {})
+        target = quality.get("standardized_file")
+        transformed = _transformed_columns(quality)
+        if (quality.get("rows_excluded") or {}).get("rows_dropped"):
+            # The mapping's exclude_rows changed every column's values.
+            transformed |= {str(alias) for alias in rows["original_alias"]}
         if not target or not (study_dir / target).is_file():
             continue
         if target.lower().endswith(PICKLE_SUFFIXES):
@@ -571,7 +575,7 @@ def level_frames(
     # As in msa.load_studies, rows carry their table's path in the source and
     # files are read in the order of their unshortened names, so neither
     # participant ids nor row order depend on the output path.
-    source_ids = {study: msa.dataset_ids_by_file(input_dir / study) for study, _ in provenance}
+    source_ids = {study: msa.dataset_ids_by_file(input_dir / study) for study in {study for study, _ in provenance}}
 
     def order(item):
         (study, file_name), _ = item
@@ -616,7 +620,7 @@ def level_frames(
                 # Items are left out as at the other levels, and a raw name pools
                 # only where it means the same DV (generous to the baseline: it
                 # never pools two different measures that share a name).
-                items = _item_level_dvs()
+                items = item_level_dvs()
                 drop += [c for c in df.columns if c in infos and c not in drop
                          and (infos[c].dv in items or msa._SUBITEM_ID_PATTERN.match(infos[c].dv))]
                 rename = {c: _name_column(infos[c]) for c in df.columns if c in infos and c not in drop}
@@ -710,7 +714,7 @@ def dv_matrix(frame: pd.DataFrame, level: str, groups: Mapping[str, list[str]] |
 def construct_level_dvs(dvs: Iterable[str], level: str) -> list[str]:
     if level == "names":
         return sorted(dvs)
-    items = _item_level_dvs()
+    items = item_level_dvs()
     return sorted(dv for dv in dvs if dv not in items and not msa._SUBITEM_ID_PATTERN.match(dv))
 
 
@@ -831,9 +835,8 @@ def pair_type(x: str, y: str) -> str:
     return "cross_construct"
 
 
-def _pool(group: pd.DataFrame) -> dict:
-    pooled = msa.pool_effects(group["z"].to_numpy(), group["vi"].to_numpy(), "REML")
-    return pooled
+def _pool(group: pd.DataFrame, adhoc: bool = True) -> dict:
+    return msa.pool_effects(group["z"].to_numpy(), group["vi"].to_numpy(), "REML", adhoc)
 
 
 def _p_hksj(pooled: Mapping[str, float], k: int) -> float:
@@ -843,8 +846,11 @@ def _p_hksj(pooled: Mapping[str, float], k: int) -> float:
     return float(2 * stats.t.sf(abs(pooled["random_effects_mean"] / se), k - 1))
 
 
-def pool_relations(study_rows: pd.DataFrame, llm_pairs: set[tuple[str, str, str]] | None = None) -> pd.DataFrame:
-    """Pool every pair measured in >= 2 studies; flag findings per level and association."""
+def pool_relations(study_rows: pd.DataFrame, llm_pairs: set[tuple[str, str, str]] | None = None,
+                   adhoc: bool = True) -> pd.DataFrame:
+    """Pool every pair measured in >= 2 studies; flag findings per level and association.
+
+    *adhoc* is the option of :func:`opendv.analysis.multi_study_analysis.pool_effects`."""
     if study_rows.empty:
         return pd.DataFrame(columns=POOLED_RELATION_COLUMNS)
     llm_pairs = llm_pairs or set()
@@ -854,7 +860,7 @@ def pool_relations(study_rows: pd.DataFrame, llm_pairs: set[tuple[str, str, str]
         k = len(group)
         if k < 2:
             continue
-        pooled = _pool(group)
+        pooled = _pool(group, adhoc)
         tanh = np.tanh
         row = {
             "level": level, "association": association, "dv_x": x, "dv_y": y,
@@ -1071,6 +1077,85 @@ def plot_findings(pooled: pd.DataFrame, study_rows: pd.DataFrame, path: Path, le
     plt.close(fig)
 
 
+# Diverging pair of the same guidance: blue and red around a neutral grey.
+_DIVERGING = ("#a3261f", "#d9756c", "#efefef", "#6aabf1", "#0f4a96")
+
+
+def matrix_dvs(pooled: pd.DataFrame, level: str = "curated", min_k: int = FINDING_MIN_K,
+               min_pairs: int = 4) -> list[str]:
+    """DVs related to at least *min_pairs* others in at least *min_k* studies each, by schema cluster."""
+    sub = pooled[(pooled["level"] == level) & (pooled["association"] == "between_person")
+                 & (pooled["k_studies"] >= min_k) & (pooled["pair_type"] != "shared_items")]
+    counts = pd.concat([sub["dv_x"], sub["dv_y"]]).value_counts()
+    metadata = msa._load_dv_measurement_metadata()
+    clusters = list(dict.fromkeys(m.get("cluster", "") for m in metadata.values()))
+    kept = [dv for dv in counts.index if counts[dv] >= min_pairs]
+
+    def position(dv: str):
+        cluster = metadata.get(dv, {}).get("cluster", "")
+        return clusters.index(cluster) if cluster in clusters else len(clusters), -counts[dv], dv
+
+    return sorted(kept, key=position)
+
+
+def plot_matrix(pooled: pd.DataFrame, path: Path | None = None, ax=None, level: str = "curated",
+                min_k: int = FINDING_MIN_K, dvs: list[str] | None = None, labels: Mapping[str, str] | None = None,
+                text_size: float = 6.2):
+    """Correlations between constructs pooled over studies, as a lower-triangle matrix.
+
+    A cell holds the pooled between-person r and, below it, the number of studies. Bold: a
+    finding (module docstring). Frame: the prediction interval excludes 0. Hatched: one
+    measure contains the other's items. Empty: fewer than *min_k* studies measured both."""
+    from matplotlib.colors import LinearSegmentedColormap
+    from matplotlib.patches import Rectangle
+
+    dvs = dvs or matrix_dvs(pooled, level, min_k)
+    n = len(dvs)
+    if n < 3:
+        return None
+    cmap = LinearSegmentedColormap.from_list("r", _DIVERGING)
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(0.36 * n + 1.6, 0.33 * n + 1.5))
+        fig.patch.set_facecolor(_SURFACE)
+    sub = pooled[(pooled["level"] == level) & (pooled["association"] == "between_person")
+                 & (pooled["k_studies"] >= min_k)]
+    cells = {frozenset((r.dv_x, r.dv_y)): r for r in sub.itertuples()}
+    for i, row_dv in enumerate(dvs):
+        for j, column_dv in enumerate(dvs[:i]):
+            r = cells.get(frozenset((row_dv, column_dv)))
+            if r is None:
+                ax.add_patch(Rectangle((j + 0.04, i + 0.04), 0.92, 0.92, facecolor="none", edgecolor=_GRID, lw=0.6))
+                continue
+            if r.pair_type == "shared_items":
+                ax.add_patch(Rectangle((j + 0.04, i + 0.04), 0.92, 0.92, facecolor=_SURFACE, edgecolor=_MUTED,
+                                       hatch="////", lw=0))
+                continue
+            ax.add_patch(Rectangle((j + 0.04, i + 0.04), 0.92, 0.92, facecolor=cmap((r.pooled_r + 1) / 2),
+                                   edgecolor=_INK if r.generalizes else "none", lw=1.3,
+                                   zorder=3 if r.generalizes else 2))
+            ink = "#ffffff" if abs(r.pooled_r) > 0.62 else _INK
+            text = f"{r.pooled_r:z.2f}".replace("0.", ".").replace("-", "−")
+            ax.text(j + 0.5, i + 0.4, text, ha="center", va="center", fontsize=text_size, color=ink, zorder=4,
+                    fontweight="bold" if r.finding else "normal")
+            ax.text(j + 0.5, i + 0.76, str(r.k_studies), ha="center", va="center", fontsize=0.75 * text_size, color=ink,
+                    zorder=4)
+    names = [(labels or {}).get(dv, _label(dv)) for dv in dvs]
+    ax.set_xlim(0, n - 1)
+    ax.set_ylim(n, 1)
+    ax.set_yticks(np.arange(1, n) + 0.5, names[1:], fontsize=7, color=_INK)
+    ax.set_xticks(np.arange(n - 1) + 0.5, names[:-1], fontsize=7, color=_INK, rotation=45, ha="right",
+                  rotation_mode="anchor")
+    ax.tick_params(length=0)
+    for side in ax.spines.values():
+        side.set_visible(False)
+    ax.set_facecolor("none")
+    if path is not None:
+        ax.figure.tight_layout()
+        ax.figure.savefig(path, dpi=200, facecolor=_SURFACE)
+        plt.close(ax.figure)
+    return ax
+
+
 def plot_ladder(table: pd.DataFrame, path: Path) -> None:
     """Relations measured in >= 2 and >= 3 studies, and findings, per level."""
     fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.2), sharey=True)
@@ -1111,6 +1196,7 @@ def run(
     designs_path: Path = cma.DEFAULT_DESIGNS_PATH,
     levels: Iterable[str] = LEVELS,
     llm_replay_items: Path | Sequence[Path] | None = None,
+    adhoc: bool = True,
 ) -> dict:
     """Relations per study and pooled, per harmonization level.
 
@@ -1146,7 +1232,7 @@ def run(
                     REPLAY_LEVEL, len(rows), replay_counts, len(frames.set_aside))
     study_rows = pd.concat(all_rows, ignore_index=True)
     set_aside_table = pd.DataFrame(set_aside, columns=SET_ASIDE_COLUMNS)
-    pooled = pool_relations(study_rows)
+    pooled = pool_relations(study_rows, adhoc=adhoc)
     table = ladder(pooled, study_rows)
     attribution = attribute_findings(pooled, provenance)
 
@@ -1157,6 +1243,7 @@ def run(
     attribution.to_csv(output_dir / "relations_attribution.csv", index=False)
     set_aside_table.to_csv(output_dir / "relations_llm_columns_set_aside.csv", index=False)
     plot_findings(pooled, study_rows, output_dir / "relations_findings.png", level="curated")
+    plot_matrix(pooled, output_dir / "relations_matrix.png")
     plot_ladder(table, output_dir / "harmonization_ladder.png")
     conclusions = None
     if replay_counts is not None:
@@ -1166,7 +1253,8 @@ def run(
         "levels": {lvl: LEVEL_LABELS[lvl] for lvl in levels},
         "studies_without_participant_column": skipped_by_level,
         "finding_rule": (
-            f"k >= {FINDING_MIN_K} studies, pair not scored from shared items, HKSJ 95% CI excludes 0, "
+            f"k >= {FINDING_MIN_K} studies, pair not scored from shared items, HKSJ 95% CI "
+            f"({'factor of at least 1' if adhoc else 'factor without a lower limit'}) excludes 0, "
             f"Benjamini-Hochberg q < {ALPHA} over these eligible pairs within level and association"
         ),
         "ladder": table.to_dict(orient="records"),
@@ -1204,12 +1292,17 @@ def main(argv: list[str] | None = None) -> None:
              "sets of studies, are concatenated): also analyse the pipeline with the LLM's leave-alias-out "
              "answers in place of the study mappings and compare the findings",
     )
+    parser.add_argument(
+        "--no-adhoc", dest="adhoc", action="store_false",
+        help="let the HKSJ factor fall below 1, as in the pre-registered tests; the intervals can then be too narrow",
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     summary = run(
         Path(args.input_dir), Path(args.output_dir),
         Path(args.meta_view) if args.meta_view else None, Path(args.designs),
         llm_replay_items=[Path(p) for p in args.llm_replay_items] if args.llm_replay_items else None,
+        adhoc=args.adhoc,
     )
     print(json.dumps(summary["ladder"], indent=2))
 

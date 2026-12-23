@@ -1,0 +1,511 @@
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q12.1_5", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q12.5_1", "model": "gemma4:e2b", "measure": "q12_5_1"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q12.6_1", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q12.6_2", "model": "gemma4:e2b", "measure": "q12_6_2"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q12.6_3", "model": "gemma4:e2b", "measure": "q12_6_3"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q12.6_4", "model": "gemma4:e2b", "measure": "q12_6_4"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q12.6_5", "model": "gemma4:e2b", "measure": "q12_6_5"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q12.6_6", "model": "gemma4:e2b", "measure": "q12_6_6"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q12.6_7", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q12.6_8", "model": "gemma4:e2b", "measure": "q12_6_8"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q12.6_9", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q35_5", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q38_1", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q39_1", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q40_3", "model": "gemma4:e2b", "measure": "q40_3"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q40_4", "model": "gemma4:e2b", "measure": "q40_4"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q40_5", "model": "gemma4:e2b", "measure": "q40_5"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q40_7", "model": "gemma4:e2b", "measure": "q40_7"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q40_8", "model": "gemma4:e2b", "measure": "q40_8"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q40_9", "model": "gemma4:e2b", "measure": "q40_9"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q42_5", "model": "gemma4:e2b", "measure": "q42_5"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q45_1", "model": "gemma4:e2b", "measure": "q45_1"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q46_1", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q47_1", "model": "gemma4:e2b", "measure": "q47_1"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q47_2", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q47_3", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q47_4", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q47_5", "model": "gemma4:e2b", "measure": "q47_5"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q47_6", "model": "gemma4:e2b", "measure": "q47_6"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q47_7", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q47_8", "model": "gemma4:e2b", "measure": "q47_8"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q47_9", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q53_1", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q54_2", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q54_3", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q54_5", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q54_6", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q54_7", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q54_8", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "ar_pedestrian_outdoor_2024", "file": "Supplementary material/Data/Questionnaires-Interviews/Post-experiment questionnaire.xlsx", "column": "Q54_9", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "av_acceptance_diverse_2025", "file": "supplementary material_data_MuC_DiverseFutureMobility.xlsx", "column": "Perceived Safety_6Items_Mean", "model": "gemma4:e2b", "measure": "perceived_safety_6items_mean"}
+{"study": "av_acceptance_diverse_2025", "file": "supplementary material_data_MuC_DiverseFutureMobility.xlsx", "column": "QAAD_overall Acceptance_17Items_Weighted Mean", "model": "gemma4:e2b", "measure": "qaad_overall_acceptance_17items_weighted_mean"}
+{"study": "coupled_hmd_2022", "file": "Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx", "column": "Assisting/Worthless", "model": "gemma4:e2b", "measure": "assisting_worthless"}
+{"study": "coupled_hmd_2022", "file": "Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx", "column": "Bad/Good", "model": "gemma4:e2b", "measure": "subjective_experience_scale"}
+{"study": "coupled_hmd_2022", "file": "Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx", "column": "Effective/Superfluous", "model": "gemma4:e2b", "measure": "effective_superfluous"}
+{"study": "coupled_hmd_2022", "file": "Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx", "column": "Irritating/Likeable", "model": "gemma4:e2b", "measure": "likeability"}
+{"study": "coupled_hmd_2022", "file": "Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx", "column": "It was clear to you when the vehicle was going to yield.", "model": "gemma4:e2b", "measure": "clarity_of_information"}
+{"study": "coupled_hmd_2022", "file": "Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx", "column": "Nice/Annoying", "model": "gemma4:e2b", "measure": "pleasant_unpleasant"}
+{"study": "coupled_hmd_2022", "file": "Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx", "column": "Pleasant/Unpleasant", "model": "gemma4:e2b", "measure": "pleasant_unpleasant"}
+{"study": "coupled_hmd_2022", "file": "Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx", "column": "Raising Alertness/ Sleep Inducing", "model": "gemma4:e2b", "measure": "alertness_sleep_inducing"}
+{"study": "coupled_hmd_2022", "file": "Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx", "column": "Undesirable/Desirable", "model": "gemma4:e2b", "measure": "pleasant_unpleasant"}
+{"study": "coupled_hmd_2022", "file": "Supplementary material/Supplementary material/Questionnaires/All_questionnaire_results.xlsx", "column": "Usefull/Useless", "model": "gemma4:e2b", "measure": "usefulness_rating"}
+{"study": "coupled_sim_2022", "file": "data/data/interim_questionnaire.xlsx", "column": "Begrijpt u wat de auto van plan is op een schaal van 1 tot 7? ( 1 begrijp het niet - 7 begrijp het)", "model": "gemma4:e2b", "measure": "comprehension_scale"}
+{"study": "coupled_sim_2022", "file": "data/data/interim_questionnaire.xlsx", "column": "Hoe veilig voelde jij je in dit scenario op een schaal van 1 tot 7? Waarin 1 heel onveilig is en 7 heel veilig.", "model": "gemma4:e2b", "measure": "perceived_safety_scale"}
+{"study": "dev_creativity_eyetracking_2026", "file": "post-questionnaire.csv", "column": "15. Mental Demand : How much mental and perceptual activity was required (e.g., thinking, deciding, calculating, remembering, looking, searching, etc)? Was the mission easy or demanding, simple or complex, exacting or forgiving? \n (0 = Very Low –  100 = Very High)", "model": "gemma4:e2b", "measure": "mental_demand"}
+{"study": "dev_creativity_eyetracking_2026", "file": "post-questionnaire.csv", "column": "16. Physical Demand : How much physical activity was required (e.g., pushing, pulling, turning, controlling, activating, etc.)? Was the mission easy or demanding, slow or brisk, slack or strenuous, restful or laborious? \n (0 = Very Low –  100 = Very High)", "model": "gemma4:e2b", "measure": "physical_demand"}
+{"study": "dev_creativity_eyetracking_2026", "file": "post-questionnaire.csv", "column": "17. Temporal Demand : How much time pressure did you feel due to the rate or pace at which the mission occurred? Was the pace slow and leisurely or rapid and frantic? \n (0 = Very Low –  100 = Very High)", "model": "gemma4:e2b", "measure": "temporal_demand"}
+{"study": "dev_creativity_eyetracking_2026", "file": "post-questionnaire.csv", "column": "18. Performance Demand : How successful do you think you were in accomplishing the goals of the mission? How satisfied were you with your performance in accomplishing these goals? \n (0 = Very Low –  100 = Very High)", "model": "gemma4:e2b", "measure": "performance_demand"}
+{"study": "dev_creativity_eyetracking_2026", "file": "post-questionnaire.csv", "column": "19. Effort : How hard did you have to work (mentally and physically) to accomplish your level of performance? \n (0 = Very Low –  100 = Very High)", "model": "gemma4:e2b", "measure": "effort_scale"}
+{"study": "dev_creativity_eyetracking_2026", "file": "post-questionnaire.csv", "column": "20. Frustration : How discouraged, stressed, irritated, and annoyed versus gratified, relaxed, content, and complacent did you feel during your mission? \n (0 = Very Low –  100 = Very High)", "model": "gemma4:e2b", "measure": "frustration_gratification"}
+{"study": "dev_creativity_eyetracking_2026", "file": "task1-final.csv", "column": "Average_duration_of_fixations", "model": "gemma4:e2b", "measure": "average_duration_of_fixations"}
+{"study": "dev_creativity_eyetracking_2026", "file": "task1-final.csv", "column": "Average_pupil_diameter", "model": "gemma4:e2b", "measure": "average_pupil_diameter"}
+{"study": "dev_creativity_eyetracking_2026", "file": "task1-final.csv", "column": "Number_of_fixations", "model": "gemma4:e2b", "measure": "number_of_fixations"}
+{"study": "dev_creativity_eyetracking_2026", "file": "NASA_TLX_Scores.csv", "column": "Raw_TLX", "model": "gemma4:e2b", "measure": "nasa_tlx"}
+{"study": "dev_creativity_eyetracking_2026", "file": "agg_metrics_codeGrits_task1(in).csv", "column": "avg_fixation_duration_s", "model": "gemma4:e2b", "measure": "average_fixation_duration_s"}
+{"study": "dev_creativity_eyetracking_2026", "file": "agg_metrics_codeGrits_task1(in).csv", "column": "n_fixations", "model": "gemma4:e2b", "measure": "n_fixations"}
+{"study": "dev_creativity_eyetracking_2026", "file": "agg_metrics_codeGrits_task1(in).csv", "column": "total_time_s", "model": "gemma4:e2b", "measure": "total_time_s"}
+{"study": "driving_style_takeover_2024", "file": "Supplementary data/Table.xlsx", "column": "A. Hands-on-wheel time (s)*", "model": "gemma4:e2b", "measure": "hands_on_wheel_time"}
+{"study": "driving_style_takeover_2024", "file": "Supplementary data/Table.xlsx", "column": "A. Minimum TTC (s)*", "model": "gemma4:e2b", "measure": "minimum_time_to_collision"}
+{"study": "driving_style_takeover_2024", "file": "Supplementary data/Table.xlsx", "column": "M1. Headway (m)", "model": "gemma4:e2b", "measure": "headway"}
+{"study": "driving_style_takeover_2024", "file": "Supplementary data/Table.xlsx", "column": "M2. Headway (m)", "model": "gemma4:e2b", "measure": "headway"}
+{"study": "ehmi_infrastructure_2024", "file": "Supplementary material/Open data.xlsx", "column": "Arousal (1 to 9)", "model": "gemma4:e2b", "measure": "arousal"}
+{"study": "ehmi_infrastructure_2024", "file": "Supplementary material/Open data.xlsx", "column": "Dominance (1 to 9)", "model": "gemma4:e2b", "measure": "dominance"}
+{"study": "ehmi_infrastructure_2024", "file": "Supplementary material/Open data.xlsx", "column": "Effort (1 to 10)", "model": "gemma4:e2b", "measure": "effort"}
+{"study": "ehmi_infrastructure_2024", "file": "Supplementary material/Open data.xlsx", "column": "Frustration (1 to 10)", "model": "gemma4:e2b", "measure": "frustration"}
+{"study": "ehmi_infrastructure_2024", "file": "Supplementary material/Open data.xlsx", "column": "Mental demand (1 to 10)", "model": "gemma4:e2b", "measure": "mental_demand"}
+{"study": "ehmi_infrastructure_2024", "file": "Supplementary material/Open data.xlsx", "column": "Perceived criticality of the interaction, from 1 (harmless) to 10 (uncontrollable)", "model": "gemma4:e2b", "measure": "interaction_criticality"}
+{"study": "ehmi_infrastructure_2024", "file": "Supplementary material/Open data.xlsx", "column": "Performance (1 to 10)", "model": "gemma4:e2b", "measure": "performance_rating"}
+{"study": "ehmi_infrastructure_2024", "file": "Supplementary material/Open data.xlsx", "column": "Physical demand (1 to 10)", "model": "gemma4:e2b", "measure": "physical_demand"}
+{"study": "ehmi_infrastructure_2024", "file": "Supplementary material/Open data.xlsx", "column": "Pleasure (1 to 9)", "model": "gemma4:e2b", "measure": "subjective_pleasure"}
+{"study": "ehmi_infrastructure_2024", "file": "Supplementary material/Open data.xlsx", "column": "Satisfaction (-2 to 2)", "model": "gemma4:e2b", "measure": "satisfaction"}
+{"study": "ehmi_infrastructure_2024", "file": "Supplementary material/Open data.xlsx", "column": "Temporal demand (1 to 10)", "model": "gemma4:e2b", "measure": "temporal_demand"}
+{"study": "ehmi_infrastructure_2024", "file": "Supplementary material/Open data.xlsx", "column": "Total workload (1 to 10)", "model": "gemma4:e2b", "measure": "workload"}
+{"study": "ehmi_infrastructure_2024", "file": "Supplementary material/Open data.xlsx", "column": "Trust in the interacting vehicle, from 1 (no trust) to 10 (extremely)", "model": "gemma4:e2b", "measure": "trust_in_vehicle"}
+{"study": "ehmi_infrastructure_2024", "file": "Supplementary material/Open data.xlsx", "column": "Usefulness (-2 to 2)", "model": "gemma4:e2b", "measure": "usefulness"}
+{"study": "function_allocation_hrc_2026", "file": "data/data_fitts/Impact+of+roles+in+HRC.xlsx", "column": "NASA_Effort_1", "model": "gemma4:e2b", "measure": "nasa_effort"}
+{"study": "function_allocation_hrc_2026", "file": "data/data_fitts/Impact+of+roles+in+HRC.xlsx", "column": "NASA_Frustration_1", "model": "gemma4:e2b", "measure": "nasa_frustration_1"}
+{"study": "function_allocation_hrc_2026", "file": "data/data_fitts/Impact+of+roles+in+HRC.xlsx", "column": "NASA_Mental_Demand_1", "model": "gemma4:e2b", "measure": "nasa_mental_demand_1"}
+{"study": "function_allocation_hrc_2026", "file": "data/data_fitts/Impact+of+roles+in+HRC.xlsx", "column": "NASA_Performance_1", "model": "gemma4:e2b", "measure": "nasa_performance_1"}
+{"study": "function_allocation_hrc_2026", "file": "data/data_fitts/Impact+of+roles+in+HRC.xlsx", "column": "NASA_Physical_Demand_1", "model": "gemma4:e2b", "measure": "nasa_physical_demand_1"}
+{"study": "function_allocation_hrc_2026", "file": "data/data_fitts/Impact+of+roles+in+HRC.xlsx", "column": "NASA_Temporal_Demand_1", "model": "gemma4:e2b", "measure": "nasa_temporal_demand_1"}
+{"study": "function_allocation_hrc_2026", "file": "data/data_fitts/Impact+of+roles+in+HRC.xlsx", "column": "VDL_Assisting_1", "model": "gemma4:e2b", "measure": "vdl_assisting_1"}
+{"study": "function_allocation_hrc_2026", "file": "data/data_fitts/Impact+of+roles+in+HRC.xlsx", "column": "VDL_Bad_1", "model": "gemma4:e2b", "measure": "vdl_bad_1"}
+{"study": "function_allocation_hrc_2026", "file": "data/data_fitts/Impact+of+roles+in+HRC.xlsx", "column": "VDL_Effective_1", "model": "gemma4:e2b", "measure": "vd_effective_1"}
+{"study": "function_allocation_hrc_2026", "file": "data/data_fitts/Impact+of+roles+in+HRC.xlsx", "column": "VDL_Irritating_1", "model": "gemma4:e2b", "measure": "vd_irritating_1"}
+{"study": "function_allocation_hrc_2026", "file": "data/data_fitts/Impact+of+roles+in+HRC.xlsx", "column": "VDL_Nice_1", "model": "gemma4:e2b", "measure": "vdl_nice_1"}
+{"study": "function_allocation_hrc_2026", "file": "data/data_fitts/Impact+of+roles+in+HRC.xlsx", "column": "VDL_Pleasant_1", "model": "gemma4:e2b", "measure": "vd_pleasantness_1"}
+{"study": "function_allocation_hrc_2026", "file": "data/data_fitts/Impact+of+roles+in+HRC.xlsx", "column": "VDL_Raising_Alertnes_1", "model": "gemma4:e2b", "measure": "vd_raising_alertness_1"}
+{"study": "function_allocation_hrc_2026", "file": "data/data_fitts/Impact+of+roles+in+HRC.xlsx", "column": "VDL_Undesirable_1", "model": "gemma4:e2b", "measure": "vdl_undesirable_1"}
+{"study": "function_allocation_hrc_2026", "file": "data/data_fitts/Impact+of+roles+in+HRC.xlsx", "column": "VDL_Useful_1", "model": "gemma4:e2b", "measure": "vd_useful_1"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Mid-Air Gesture_Q1", "model": "gemma4:e2b", "measure": "mid_air_gesture_q1"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Mid-Air Gesture_Q10", "model": "gemma4:e2b", "measure": "mid_air_gesture_q10"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Mid-Air Gesture_Q2", "model": "gemma4:e2b", "measure": "mid_air_gesture_q2"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Mid-Air Gesture_Q3", "model": "gemma4:e2b", "measure": "mid_air_gesture_q3"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Mid-Air Gesture_Q4", "model": "gemma4:e2b", "measure": "mid_air_gesture_q4"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Mid-Air Gesture_Q5", "model": "gemma4:e2b", "measure": "mid_air_gesture_q5"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Mid-Air Gesture_Q6", "model": "gemma4:e2b", "measure": "mid_air_gesture_q6"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Mid-Air Gesture_Q7", "model": "gemma4:e2b", "measure": "mid_air_gesture_q7"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Mid-Air Gesture_Q8", "model": "gemma4:e2b", "measure": "mid_air_gesture_q8"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Mid-Air Gesture_Q9", "model": "gemma4:e2b", "measure": "mid_air_gesture_q9"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Touch_Q1", "model": "gemma4:e2b", "measure": "touch_q1"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Touch_Q10", "model": "gemma4:e2b", "measure": "touch_q10"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Touch_Q2", "model": "gemma4:e2b", "measure": "touch_q2"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Touch_Q3", "model": "gemma4:e2b", "measure": "touch_q3"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Touch_Q4", "model": "gemma4:e2b", "measure": "touch_q4"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Touch_Q5", "model": "gemma4:e2b", "measure": "touch_q5"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Touch_Q6", "model": "gemma4:e2b", "measure": "touch_q6"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Touch_Q7", "model": "gemma4:e2b", "measure": "touch_q7"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Touch_Q8", "model": "gemma4:e2b", "measure": "touch_q8"}
+{"study": "midair_map_making_2026", "file": "SUS_item_scores_by_participant_MidAir-Touch_15participants_10items.csv.csv", "column": "Touch_Q9", "model": "gemma4:e2b", "measure": "touch_q9"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Attractiveness.A[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "attractiveness_a[-3.worst-3.best]"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Attractiveness.B[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "attractiveness"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Attractiveness.C[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "attractiveness"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Dependability.A[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "dependability_a"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Dependability.B[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "dependability"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Dependability.C[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "dependability"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Efficiency.A[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "efficiency_a"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Efficiency.B[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "efficiency_b[-3.worst-3.best]"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Efficiency.C[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "efficiency"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Novelty.A[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "novelty"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Novelty.B[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "novelty"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Novelty.C[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "novelty"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Perspicuity.A[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "perspicuity_a"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Perspicuity.B[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "perspicuity"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Perspicuity.C[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "perspicuity"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Stimulation.A[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "stimulation_a"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Stimulation.B[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "stimulation_b"}
+{"study": "multiscale_teleport_2024", "file": "ueq.csv", "column": "Stimulation.C[-3.worst-3.best]", "model": "gemma4:e2b", "measure": "stimulation_c[-3.worst-3.best]"}
+{"study": "multiscale_teleport_2024", "file": "tlx.csv", "column": "TLX.A.Route[0.best-100.worst]", "model": "gemma4:e2b", "measure": "tlx_a_route"}
+{"study": "multiscale_teleport_2024", "file": "tlx.csv", "column": "TLX.A.Search[0.best-100.worst]", "model": "gemma4:e2b", "measure": "tlx_a_search"}
+{"study": "multiscale_teleport_2024", "file": "tlx.csv", "column": "TLX.B.Route[0.best-100.worst]", "model": "gemma4:e2b", "measure": "tlx_b_route"}
+{"study": "multiscale_teleport_2024", "file": "tlx.csv", "column": "TLX.B.Search[0.best-100.worst]", "model": "gemma4:e2b", "measure": "tlx_b_search"}
+{"study": "multiscale_teleport_2024", "file": "tlx.csv", "column": "TLX.C.Route[0.best-100.worst]", "model": "gemma4:e2b", "measure": "tlx_c_route"}
+{"study": "multiscale_teleport_2024", "file": "tlx.csv", "column": "TLX.C.Search[0.best-100.worst]", "model": "gemma4:e2b", "measure": "tlx_c_search"}
+{"study": "multiscale_teleport_2024", "file": "logging-route-task.csv", "column": "TaskCompletionTime.A", "model": "gemma4:e2b", "measure": "task_completion_time"}
+{"study": "multiscale_teleport_2024", "file": "logging-route-task.csv", "column": "TaskCompletionTime.B", "model": "gemma4:e2b", "measure": "task_completion_time_b"}
+{"study": "multiscale_teleport_2024", "file": "logging-route-task.csv", "column": "TaskCompletionTime.C", "model": "gemma4:e2b", "measure": "task_completion_time_c"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "ConTalkEff", "model": "gemma4:e2b", "measure": "contalk_effort"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "ConTalkMeanHR", "model": "gemma4:e2b", "measure": "contalk_mean_hr"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "ConTalkNASA2", "model": "gemma4:e2b", "measure": "contalk_nasa2"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "ConTalkNASA3", "model": "gemma4:e2b", "measure": "contalknasa3"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "ConTalkNASA4", "model": "gemma4:e2b", "measure": "contalk_nasa4"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "ConTalkNASA6", "model": "gemma4:e2b", "measure": "contalknasa6"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "ConTalkNASAScore", "model": "gemma4:e2b", "measure": "contalknasascore"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "ConTalkRMSSD", "model": "gemma4:e2b", "measure": "contalkrmssd"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "ConUrbNASA3", "model": "gemma4:e2b", "measure": "conurbnasa3"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "ConUrbNASA5", "model": "gemma4:e2b", "measure": "conurbnasa5"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "ConUrbNASAScore", "model": "gemma4:e2b", "measure": "conurbnasascore"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "ConUrbValence", "model": "gemma4:e2b", "measure": "conurb_valence"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "LyrLouAGArousal", "model": "gemma4:e2b", "measure": "lyrlou_agarousal"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "LyrLouAGValence", "model": "gemma4:e2b", "measure": "lyrlouagvalence"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "LyrLouMentEff", "model": "gemma4:e2b", "measure": "lyr_lumen_eff"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "LyrLouNASA4", "model": "gemma4:e2b", "measure": "lyrlou_nasa4"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "LyrLouNASA5", "model": "gemma4:e2b", "measure": "lyrlou_nasa5"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "LyrLouRMSSD", "model": "gemma4:e2b", "measure": "lyrlourmssd"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "LyrSofMeanHR", "model": "gemma4:e2b", "measure": "lyrsofmeanhr"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "LyrSofMentEff", "model": "gemma4:e2b", "measure": "lyr_sof_ment_eff"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "LyrSofNASA2", "model": "gemma4:e2b", "measure": "lyrsofnasa2"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "LyrSofNASA6", "model": "gemma4:e2b", "measure": "lyrsofnasa6"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "LyrSofNASAScore", "model": "gemma4:e2b", "measure": "lyrsof_nasa_score"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "LyrSofRMSSD", "model": "gemma4:e2b", "measure": "lyr_sof_rmssd"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "NonLyrLouNASA2", "model": "gemma4:e2b", "measure": "nonly_lou_nasa2"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "NonLyrLouNASA4", "model": "gemma4:e2b", "measure": "nonlylounasa4"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "NonLyrLouNASAScore", "model": "gemma4:e2b", "measure": "nonly_lou_nasa_score"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "NonLyrLouValence", "model": "gemma4:e2b", "measure": "nonly_lou_valence"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "NonLyrSofArousal", "model": "gemma4:e2b", "measure": "nonlyr_sofarousal"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "NonLyrSofEff", "model": "gemma4:e2b", "measure": "non_lyr_sof_effort"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "NonLyrSofMeanHR", "model": "gemma4:e2b", "measure": "nonlyrsofmeanhr"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "NonLyrSofNASA1", "model": "gemma4:e2b", "measure": "nonlyrsofnasa1"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "NonLyrSofNASA2", "model": "gemma4:e2b", "measure": "nonlyrsofnasa2"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "NonLyrSofNASA3", "model": "gemma4:e2b", "measure": "nonlyrsofnasa3"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "NonLyrSofNASA4", "model": "gemma4:e2b", "measure": "nonlyrsofnasa4"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "NonLyrSofNASA5", "model": "gemma4:e2b", "measure": "nonlyrsofnasa5"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "NonLyrSofNASA6", "model": "gemma4:e2b", "measure": "nonlyrsofnasa6"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "NonLyrSofNASAScore", "model": "gemma4:e2b", "measure": "nonlyrsofnasasscore"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "NonLyrSofValence", "model": "gemma4:e2b", "measure": "nonlyrsof_valence"}
+{"study": "music_intensity_driving_2021", "file": "Music and Simulated Urban Driving Dataset.sav", "column": "SSQTotalScore", "model": "gemma4:e2b", "measure": "ssq_total_score"}
+{"study": "ndrt_takeover_l3_2025", "file": "data_Zenodo.xlsx", "column": "NDTR 1", "model": "gemma4:e2b", "measure": "ndtr_1"}
+{"study": "ndrt_takeover_l3_2025", "file": "data_Zenodo.xlsx", "column": "NDTR 2", "model": "gemma4:e2b", "measure": "ndtr_2"}
+{"study": "ndrt_takeover_l3_2025", "file": "data_Zenodo.xlsx", "column": "NDTR 3", "model": "gemma4:e2b", "measure": "ndtr_3"}
+{"study": "ndrt_takeover_l3_2025", "file": "data_Zenodo.xlsx", "column": "NDTR 4", "model": "gemma4:e2b", "measure": "ndtr_4"}
+{"study": "ndrt_takeover_l3_2025", "file": "data_Zenodo.xlsx", "column": "NDTR 5", "model": "gemma4:e2b", "measure": "ndtr_5"}
+{"study": "ndrt_takeover_l3_2025", "file": "data_Zenodo.xlsx", "column": "NDTR 6", "model": "gemma4:e2b", "measure": "ndtr_6"}
+{"study": "ndrt_takeover_l3_2025", "file": "data_Zenodo.xlsx", "column": "baseline 2", "model": "gemma4:e2b", "measure": "baseline_2"}
+{"study": "ndrt_takeover_l3_2025", "file": "data_Zenodo.xlsx", "column": "baseline 3", "model": "gemma4:e2b", "measure": "baseline_3"}
+{"study": "ndrt_takeover_l3_2025", "file": "data_Zenodo.xlsx", "column": "baseline1", "model": "gemma4:e2b", "measure": "baseline_score"}
+{"study": "physio_hrc_2025", "file": "PhysioHRC_1.0/Experiment3_LeggedRobot_Simulation/questionnaires/performance.csv", "column": "collisions_per_run", "model": "gemma4:e2b", "measure": "collisions_per_run"}
+{"study": "physio_hrc_2025", "file": "PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/performance.csv", "column": "completion_time_s", "model": "gemma4:e2b", "measure": "completion_time_s"}
+{"study": "physio_hrc_2025", "file": "PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/nasa_tlx.csv", "column": "effort", "model": "gemma4:e2b", "measure": "effort"}
+{"study": "physio_hrc_2025", "file": "PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/nasa_tlx.csv", "column": "frustration", "model": "gemma4:e2b", "measure": "frustration"}
+{"study": "physio_hrc_2025", "file": "PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/nasa_tlx.csv", "column": "mental_demand", "model": "gemma4:e2b", "measure": "mental_demand"}
+{"study": "physio_hrc_2025", "file": "PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/nasa_tlx.csv", "column": "overall_score", "model": "gemma4:e2b", "measure": "tlx_score"}
+{"study": "physio_hrc_2025", "file": "PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/trust_hrts.csv", "column": "overall_trust", "model": "gemma4:e2b", "measure": "overall_trust"}
+{"study": "physio_hrc_2025", "file": "PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/nasa_tlx.csv", "column": "performance", "model": "gemma4:e2b", "measure": "nasa_tlx_performance"}
+{"study": "physio_hrc_2025", "file": "PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/nasa_tlx.csv", "column": "physical_demand", "model": "gemma4:e2b", "measure": "physical_demand"}
+{"study": "physio_hrc_2025", "file": "PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/performance.csv", "column": "task_success", "model": "gemma4:e2b", "measure": "task_success"}
+{"study": "physio_hrc_2025", "file": "PhysioHRC_1.0/Experiment1_UR5Husky_MobileManipulation/questionnaires/nasa_tlx.csv", "column": "temporal_demand", "model": "gemma4:e2b", "measure": "temporal_demand"}
+{"study": "physio_hrc_2025", "file": "PhysioHRC_1.0/Experiment3_LeggedRobot_Simulation/questionnaires/performance.csv", "column": "total_completion_time_s", "model": "gemma4:e2b", "measure": "completion_time_s"}
+{"study": "physio_hrc_2025", "file": "PhysioHRC_1.0/Experiment3_LeggedRobot_Simulation/questionnaires/trust_index.csv", "column": "trust_index", "model": "gemma4:e2b", "measure": "trust_index"}
+{"study": "proxemics_ar_agent_2022", "file": "df_holo_eda.csv", "column": "SCR_metric_mean", "model": "gemma4:e2b", "measure": "scr_metric_mean"}
+{"study": "robot_feeding_2025", "file": "Study 2 Data/Quantitative/Subjective/NASA_TLX.csv", "column": "How hard did you have to work to accomplish your level of performance? (0 very low, 100 very high, increments of 10)", "model": "gemma4:e2b", "measure": "mental_demand"}
+{"study": "robot_feeding_2025", "file": "Study 2 Data/Quantitative/Subjective/NASA_TLX.csv", "column": "How hurried or rushed was the pace of the task? (0 very low, 100 very high, increments of 10)", "model": "gemma4:e2b", "measure": "task_difficulty"}
+{"study": "robot_feeding_2025", "file": "Study 2 Data/Quantitative/Subjective/NASA_TLX.csv", "column": "How insecure, discouraged, irritated, stressed, or annoyed were you? (0 very low, 100 very high, increments of 10)", "model": "gemma4:e2b", "measure": "nassatlx_total"}
+{"study": "robot_feeding_2025", "file": "Study 2 Data/Quantitative/Subjective/NASA_TLX.csv", "column": "How mentally demanding was the task? (0 very low, 100 very high, increments of 10)", "model": "gemma4:e2b", "measure": "nasa_tlx_total"}
+{"study": "robot_feeding_2025", "file": "Study 2 Data/Quantitative/Subjective/NASA_TLX.csv", "column": "How physically demanding was the task? (0 very low, 100 very high, increments of 10)", "model": "gemma4:e2b", "measure": "nasa_tlx_physical_demand"}
+{"study": "robot_feeding_2025", "file": "Study 2 Data/Quantitative/Subjective/NASA_TLX.csv", "column": "How successful were you at accomplishing the task? (0 perfect, 100 failure, increments of 10)", "model": "gemma4:e2b", "measure": "nasa_tlx_total"}
+{"study": "robot_feeding_2025", "file": "Study 2 Data/Quantitative/Subjective/NASA_TLX.csv", "column": "NASA-TLX Total", "model": "gemma4:e2b", "measure": "nasa_tlx_total"}
+{"study": "robot_teaching_2023", "file": "Multimodal-Human-Robot-Teaching-Dataset/analysis_dataset_deidentified.csv", "column": "CompletionTime_s", "model": "gemma4:e2b", "measure": "completion_time_s"}
+{"study": "robot_teaching_2023", "file": "Multimodal-Human-Robot-Teaching-Dataset/analysis_dataset_deidentified.csv", "column": "FixationDuration_ms", "model": "gemma4:e2b", "measure": "fixation_duration_ms"}
+{"study": "robot_teaching_2023", "file": "Multimodal-Human-Robot-Teaching-Dataset/analysis_dataset_deidentified.csv", "column": "PupilDiameter_mm", "model": "gemma4:e2b", "measure": "pupil_diameter_mm"}
+{"study": "robot_teaching_2023", "file": "Multimodal-Human-Robot-Teaching-Dataset/analysis_dataset_deidentified.csv", "column": "VisitDuration_ms", "model": "gemma4:e2b", "measure": "visit_duration_ms"}
+{"study": "shared_autonomy_2026", "file": "ds_qs_zen.csv", "column": "NASA_TLX_RAW_C_1", "model": "gemma4:e2b", "measure": "nasa_tlx_raw_c_1"}
+{"study": "shared_autonomy_2026", "file": "ds_qs_zen.csv", "column": "NASA_TLX_RAW_C_2", "model": "gemma4:e2b", "measure": "nasa_tlx_raw_c_2"}
+{"study": "shared_autonomy_2026", "file": "ds_qs_zen.csv", "column": "NASA_TLX_RAW_C_3", "model": "gemma4:e2b", "measure": "nasa_tlx_raw_c_3"}
+{"study": "shared_autonomy_2026", "file": "ds_qs_zen.csv", "column": "NASA_TLX_RAW_C_4", "model": "gemma4:e2b", "measure": "nasa_tlx_raw_c_4"}
+{"study": "shared_autonomy_2026", "file": "ds_qs_zen.csv", "column": "NASA_TLX_RAW_C_5", "model": "gemma4:e2b", "measure": "nasa_tlx_raw_c_5"}
+{"study": "shared_autonomy_2026", "file": "ds_qs_zen.csv", "column": "NASA_TLX_RAW_C_6", "model": "gemma4:e2b", "measure": "nasa_tlx_raw_c_6"}
+{"study": "shared_autonomy_2026", "file": "ds_qs_zen.csv", "column": "NASA_TLX_SCORE", "model": "gemma4:e2b", "measure": "nasa_tlx_score"}
+{"study": "shared_autonomy_2026", "file": "ds_qs_zen.csv", "column": "SUS_SCORE", "model": "gemma4:e2b", "measure": "system_usability_scale"}
+{"study": "shared_autonomy_2026", "file": "ds_run_info_zen.csv", "column": "combined_efficiency", "model": "gemma4:e2b", "measure": "combined_efficiency"}
+{"study": "shared_autonomy_2026", "file": "ds_run_info_zen.csv", "column": "succeeded", "model": "gemma4:e2b", "measure": "success"}
+{"study": "shared_autonomy_2026", "file": "ds_run_info_zen.csv", "column": "time_run", "model": "gemma4:e2b", "measure": "time_run"}
+{"study": "tool_embodiment_2025", "file": "Tools_AR_Embodiement_TaskLoad_Performance_Datasets.csv", "column": "Effort", "model": "gemma4:e2b", "measure": "effort"}
+{"study": "tool_embodiment_2025", "file": "Tools_AR_Embodiement_TaskLoad_Performance_Datasets.csv", "column": "Frustration", "model": "gemma4:e2b", "measure": "frustration"}
+{"study": "tool_embodiment_2025", "file": "Tools_AR_Embodiement_TaskLoad_Performance_Datasets.csv", "column": "Mental", "model": "gemma4:e2b", "measure": "mental_load"}
+{"study": "tool_embodiment_2025", "file": "Tools_AR_Embodiement_TaskLoad_Performance_Datasets.csv", "column": "Performance", "model": "gemma4:e2b", "measure": "task_load"}
+{"study": "tool_embodiment_2025", "file": "Tools_AR_Embodiement_TaskLoad_Performance_Datasets.csv", "column": "Physical", "model": "gemma4:e2b", "measure": "physical_load"}
+{"study": "tool_embodiment_2025", "file": "Tools_AR_Embodiement_TaskLoad_Performance_Datasets.csv", "column": "Temporal", "model": "gemma4:e2b", "measure": "time_reduction"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "A1", "model": "gemma4:e2b", "measure": "blocks_count"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "A2", "model": "gemma4:e2b", "measure": "blocks_count"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "A3", "model": "gemma4:e2b", "measure": "blocks_count"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "B1", "model": "gemma4:e2b", "measure": "blocks_count"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "B2", "model": "gemma4:e2b", "measure": "system_usability_scale"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "B3", "model": "gemma4:e2b", "measure": "system_usability_scale"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "C1", "model": "gemma4:e2b", "measure": "likert_scale"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "C2", "model": "gemma4:e2b", "measure": "blocks_count"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "C3", "model": "gemma4:e2b", "measure": "blocks_count"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "D1", "model": "gemma4:e2b", "measure": "blocks_count"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "D2", "model": "gemma4:e2b", "measure": "system_usability_scale"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "D3", "model": "gemma4:e2b", "measure": "blocks_count"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "E1", "model": "gemma4:e2b", "measure": "system_usability_scale"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "E2", "model": "gemma4:e2b", "measure": "blocks_count"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "E3", "model": "gemma4:e2b", "measure": "blocks_count"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "F1", "model": "gemma4:e2b", "measure": "f1"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "F2", "model": "gemma4:e2b", "measure": "blocks_count"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/blocks_count.csv", "column": "F3", "model": "gemma4:e2b", "measure": "blocks_count"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/responses.csv", "column": "umux1", "model": "gemma4:e2b", "measure": "umux1"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/responses.csv", "column": "umux2", "model": "gemma4:e2b", "measure": "umux2"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/responses.csv", "column": "umux3", "model": "gemma4:e2b", "measure": "umux3"}
+{"study": "ar_telepresence_arm_2023", "file": "Supplementary Material/Data/responses.csv", "column": "umux4", "model": "gemma4:e2b", "measure": "umux4"}
+{"study": "build_3d_mr_2025", "file": "Data_NASA-TLX.xlsx", "column": "EF", "model": "gemma4:e2b", "measure": "ef_score"}
+{"study": "build_3d_mr_2025", "file": "Data_NASA-TLX.xlsx", "column": "FL", "model": "gemma4:e2b", "measure": "fl_score"}
+{"study": "build_3d_mr_2025", "file": "Data_NASA-TLX.xlsx", "column": "MD", "model": "gemma4:e2b", "measure": "nasa_tlx"}
+{"study": "build_3d_mr_2025", "file": "Data_NASA-TLX.xlsx", "column": "PD", "model": "gemma4:e2b", "measure": "pd"}
+{"study": "build_3d_mr_2025", "file": "Data_NASA-TLX.xlsx", "column": "PE", "model": "gemma4:e2b", "measure": "pe_score"}
+{"study": "build_3d_mr_2025", "file": "Data_NASA-TLX.xlsx", "column": "TD", "model": "gemma4:e2b", "measure": "td_score"}
+{"study": "build_pc_mar_2026", "file": "NASA_MAR.xlsx", "column": "EF", "model": "gemma4:e2b", "measure": "effort_score"}
+{"study": "build_pc_mar_2026", "file": "NASA_MAR.xlsx", "column": "FL", "model": "gemma4:e2b", "measure": "nasa_task_load"}
+{"study": "build_pc_mar_2026", "file": "NASA_MAR.xlsx", "column": "MD", "model": "gemma4:e2b", "measure": "nasa_task_load"}
+{"study": "build_pc_mar_2026", "file": "NASA_MAR.xlsx", "column": "PD", "model": "gemma4:e2b", "measure": "pd"}
+{"study": "build_pc_mar_2026", "file": "NASA_MAR.xlsx", "column": "PE", "model": "gemma4:e2b", "measure": "nasa_pe"}
+{"study": "build_pc_mar_2026", "file": "NASA_MAR.xlsx", "column": "TD", "model": "gemma4:e2b", "measure": "td_score"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "I am satisfied with it", "model": "gemma4:e2b", "measure": "system_usability_scale"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "I feel I need to have it", "model": "gemma4:e2b", "measure": "need_for_it"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "I felt very confident using the platform", "model": "gemma4:e2b", "measure": "system_confidence"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "I found the platform unnecessarily complex", "model": "gemma4:e2b", "measure": "usability_satisfaction"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "I found the platform very cumbersome to use", "model": "gemma4:e2b", "measure": "system_usability"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "I found the various functions in this platform were well integrated", "model": "gemma4:e2b", "measure": "system_integration"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "I needed to learn a lot of things before I could get going with this platform", "model": "gemma4:e2b", "measure": "learning_difficulty"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "I think that I would like to use this platform frequently", "model": "gemma4:e2b", "measure": "frequency_of_use_intention"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "I think that I would need the support of a technical person to be able to use this platform", "model": "gemma4:e2b", "measure": "technology_support_need"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "I thought the platform was easy to use", "model": "gemma4:e2b", "measure": "system_usability_scale"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "I thought there was too much inconsistency in the platform", "model": "gemma4:e2b", "measure": "system_inconsistency"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "I would imagine that most people would learn to use this platform very quickly", "model": "gemma4:e2b", "measure": "ease_of_use"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "I would recommend it to a friend", "model": "gemma4:e2b", "measure": "system_usability_scale"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "It is fun to use", "model": "gemma4:e2b", "measure": "system_usability_scale"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "It is pleasant to use", "model": "gemma4:e2b", "measure": "system_usability_scale"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "It is wonderful", "model": "gemma4:e2b", "measure": "satisfaction_with_usefulness"}
+{"study": "chatgpt_roleplay_2025", "file": "Usability of ChatGPT(1-20).xlsx", "column": "It works the way I want it to work", "model": "gemma4:e2b", "measure": "system_satisfaction"}
+{"study": "citizen_science_tutorial_2021", "file": "ORIGINALDATA_JAMZ20200527_Artenvielfalt_Tutorialstudie.csv", "column": "TLX_effort_1", "model": "gemma4:e2b", "measure": "tlx_effort_1"}
+{"study": "citizen_science_tutorial_2021", "file": "ORIGINALDATA_JAMZ20200527_Artenvielfalt_Tutorialstudie.csv", "column": "TLX_frustration_1", "model": "gemma4:e2b", "measure": "tlx_frustration_1"}
+{"study": "citizen_science_tutorial_2021", "file": "ORIGINALDATA_JAMZ20200527_Artenvielfalt_Tutorialstudie.csv", "column": "TLX_mental_1", "model": "gemma4:e2b", "measure": "tlx_mental_1"}
+{"study": "citizen_science_tutorial_2021", "file": "ORIGINALDATA_JAMZ20200527_Artenvielfalt_Tutorialstudie.csv", "column": "TLX_time_1", "model": "gemma4:e2b", "measure": "tlx_time_1"}
+{"study": "debugging_cps_ar_vr_2026", "file": "ismar26a-sub1461-i9.csv", "column": "defect_resolved", "model": "gemma4:e2b", "measure": "defect_resolved"}
+{"study": "debugging_cps_ar_vr_2026", "file": "ismar26a-sub1461-i9.csv", "column": "failure_identified", "model": "gemma4:e2b", "measure": "failure_identified"}
+{"study": "debugging_cps_ar_vr_2026", "file": "ismar26a-sub1461-i9.csv", "column": "numruns", "model": "gemma4:e2b", "measure": "num_runs"}
+{"study": "debugging_cps_ar_vr_2026", "file": "ismar26a-sub1461-i9.csv", "column": "sus", "model": "gemma4:e2b", "measure": "usability_score"}
+{"study": "debugging_cps_ar_vr_2026", "file": "ismar26a-sub1461-i9.csv", "column": "tasktime", "model": "gemma4:e2b", "measure": "task_time"}
+{"study": "debugging_cps_ar_vr_2026", "file": "ismar26a-sub1461-i9.csv", "column": "tlx", "model": "gemma4:e2b", "measure": "tlx"}
+{"study": "debugging_cps_ar_vr_2026", "file": "ismar26a-sub1461-i9.csv", "column": "ueqs_hed", "model": "gemma4:e2b", "measure": "ueqs_hed"}
+{"study": "debugging_cps_ar_vr_2026", "file": "ismar26a-sub1461-i9.csv", "column": "ueqs_prag", "model": "gemma4:e2b", "measure": "ueqs_prag"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq01", "model": "gemma4:e2b", "measure": "ueq01"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq03", "model": "gemma4:e2b", "measure": "ueq03"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq04", "model": "gemma4:e2b", "measure": "ueq04"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq05", "model": "gemma4:e2b", "measure": "ueq05"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq06", "model": "gemma4:e2b", "measure": "ueq06"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq07", "model": "gemma4:e2b", "measure": "ueq07"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq08", "model": "gemma4:e2b", "measure": "ueq08"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq09", "model": "gemma4:e2b", "measure": "ueq09"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq10", "model": "gemma4:e2b", "measure": "ueq10"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq11", "model": "gemma4:e2b", "measure": "ueq11"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq12", "model": "gemma4:e2b", "measure": "ueq12"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq13", "model": "gemma4:e2b", "measure": "ueq13"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq14", "model": "gemma4:e2b", "measure": "ueq14"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq15", "model": "gemma4:e2b", "measure": "ueq15"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq16", "model": "gemma4:e2b", "measure": "ueq16"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq17", "model": "gemma4:e2b", "measure": "ueq17"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq18", "model": "gemma4:e2b", "measure": "ueq18"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq19", "model": "gemma4:e2b", "measure": "ueq19"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq20", "model": "gemma4:e2b", "measure": "ueq20"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq21", "model": "gemma4:e2b", "measure": "ueq21"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq22", "model": "gemma4:e2b", "measure": "ueq22"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq23", "model": "gemma4:e2b", "measure": "ueq23"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq24", "model": "gemma4:e2b", "measure": "ueq24"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq25", "model": "gemma4:e2b", "measure": "ueq25"}
+{"study": "developers_prompt_docgen_2024", "file": "kruse-icsme-2024-replication-package-v130/kruse-icsme-2024-replication-package/results/RQ2/UEQ/UEQ-results-all.xlsx", "column": "ueq26", "model": "gemma4:e2b", "measure": "ueq26"}
+{"study": "exergame_children_2025", "file": "Processed_Data/NASA-TLX.csv", "column": "effort", "model": "gemma4:e2b", "measure": "nasa_tlx"}
+{"study": "exergame_children_2025", "file": "Processed_Data/NASA-TLX.csv", "column": "frustration", "model": "gemma4:e2b", "measure": "nasa_tlx_frustration"}
+{"study": "exergame_children_2025", "file": "Processed_Data/NASA-TLX.csv", "column": "mental", "model": "gemma4:e2b", "measure": "nasa_tlx"}
+{"study": "exergame_children_2025", "file": "Processed_Data/NASA-TLX.csv", "column": "physical", "model": "gemma4:e2b", "measure": "nasa_tlx"}
+{"study": "exergame_children_2025", "file": "Processed_Data/NASA-TLX.csv", "column": "temporal", "model": "gemma4:e2b", "measure": "nasa_tlx"}
+{"study": "handover_reaction_time_2025", "file": "03_evaluation/export/data_Questions.csv", "column": "fluency", "model": "gemma4:e2b", "measure": "fluency"}
+{"study": "handover_reaction_time_2025", "file": "03_evaluation/export/data_Questions.csv", "column": "trust", "model": "gemma4:e2b", "measure": "trust-trustworthy"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "a1", "model": "gemma4:e2b", "measure": "scl"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "a10", "model": "gemma4:e2b", "measure": "agreement_scale"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "a2", "model": "gemma4:e2b", "measure": "scl_score"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "a4", "model": "gemma4:e2b", "measure": "likert_scale"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "a5", "model": "gemma4:e2b", "measure": "5_point_likert_scale"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "a6", "model": "gemma4:e2b", "measure": "system_usability_scale"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "a7", "model": "gemma4:e2b", "measure": "scl_score"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "a8", "model": "gemma4:e2b", "measure": "agreement_scale"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "a9", "model": "gemma4:e2b", "measure": "likert_scale"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "ef", "model": "gemma4:e2b", "measure": "ef"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "fr", "model": "gemma4:e2b", "measure": "fr"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "j10", "model": "gemma4:e2b", "measure": "j10"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "j11", "model": "gemma4:e2b", "measure": "j11"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "j12", "model": "gemma4:e2b", "measure": "j12"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "j13", "model": "gemma4:e2b", "measure": "scl_score"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "j6", "model": "gemma4:e2b", "measure": "j6"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "j8", "model": "gemma4:e2b", "measure": "j8"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "j9", "model": "gemma4:e2b", "measure": "j9"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "md", "model": "gemma4:e2b", "measure": "scl"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "pd", "model": "gemma4:e2b", "measure": "pain_discomfort_scale"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "pf", "model": "gemma4:e2b", "measure": "pf"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "td", "model": "gemma4:e2b", "measure": "td"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "u1", "model": "gemma4:e2b", "measure": "scale_of_satisfaction"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "u10", "model": "gemma4:e2b", "measure": "us_10"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "u2", "model": "gemma4:e2b", "measure": "usability_score"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "u3", "model": "gemma4:e2b", "measure": "usability_score"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "u4", "model": "gemma4:e2b", "measure": "u4"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "u5", "model": "gemma4:e2b", "measure": "us5"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "u6", "model": "gemma4:e2b", "measure": "usability_score"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "u7", "model": "gemma4:e2b", "measure": "usability_score"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "u8", "model": "gemma4:e2b", "measure": "rating_scale"}
+{"study": "human_swarm_pfm_2025", "file": "form_data_e1.csv", "column": "u9", "model": "gemma4:e2b", "measure": "usability_score"}
+{"study": "layer_interaction_elastic_2022", "file": "reflex-avi2022-results-1.1/reflex-avi2022-results-1.1/data/questionnaires/NASA_RTLX_complete.tsv", "column": "effort", "model": "gemma4:e2b", "measure": "nasa_tlx_effort"}
+{"study": "layer_interaction_elastic_2022", "file": "reflex-avi2022-results-1.1/reflex-avi2022-results-1.1/data/questionnaires/NASA_RTLX_complete.tsv", "column": "frustration", "model": "gemma4:e2b", "measure": "nasa_tlx_frustration"}
+{"study": "layer_interaction_elastic_2022", "file": "reflex-avi2022-results-1.1/reflex-avi2022-results-1.1/data/questionnaires/NASA_RTLX_complete.tsv", "column": "mental effort", "model": "gemma4:e2b", "measure": "nasa_tlx_mental_effort"}
+{"study": "layer_interaction_elastic_2022", "file": "reflex-avi2022-results-1.1/reflex-avi2022-results-1.1/data/questionnaires/NASA_RTLX_complete.tsv", "column": "performance", "model": "gemma4:e2b", "measure": "nasa_tlx"}
+{"study": "layer_interaction_elastic_2022", "file": "reflex-avi2022-results-1.1/reflex-avi2022-results-1.1/data/questionnaires/NASA_RTLX_complete.tsv", "column": "physical effort", "model": "gemma4:e2b", "measure": "physical_effort"}
+{"study": "layer_interaction_elastic_2022", "file": "reflex-avi2022-results-1.1/reflex-avi2022-results-1.1/data/questionnaires/NASA_RTLX_complete.tsv", "column": "temporal effort", "model": "gemma4:e2b", "measure": "nasa_tlx_temporal_effort"}
+{"study": "mr_airplane_layouts_2021", "file": "dataForR.csv", "column": "copresence", "model": "gemma4:e2b", "measure": "copresence"}
+{"study": "mr_airplane_layouts_2021", "file": "dataForR.csv", "column": "effort", "model": "gemma4:e2b", "measure": "effort"}
+{"study": "mr_airplane_layouts_2021", "file": "dataForR.csv", "column": "mentaldemand", "model": "gemma4:e2b", "measure": "mentaldemand"}
+{"study": "mr_airplane_layouts_2021", "file": "dataForR.csv", "column": "physicaldemand", "model": "gemma4:e2b", "measure": "physicaldemand"}
+{"study": "mr_airplane_layouts_2021", "file": "dataForR.csv", "column": "planeusage", "model": "gemma4:e2b", "measure": "planeusage"}
+{"study": "mr_airplane_layouts_2021", "file": "dataForR.csv", "column": "tlxscore", "model": "gemma4:e2b", "measure": "tlxscore"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "ef", "model": "gemma4:e2b", "measure": "ef"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "fr", "model": "gemma4:e2b", "measure": "sus6"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "ipq03", "model": "gemma4:e2b", "measure": "ipq03"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "ipq06", "model": "gemma4:e2b", "measure": "ipq06"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "ipq07", "model": "gemma4:e2b", "measure": "ipq07"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "ipq08", "model": "gemma4:e2b", "measure": "ipq08"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "ipq09", "model": "gemma4:e2b", "measure": "ipq09"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "ipq10", "model": "gemma4:e2b", "measure": "ipq10"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "ipq11", "model": "gemma4:e2b", "measure": "ipq11"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "ipq13", "model": "gemma4:e2b", "measure": "ipq13"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "ipq14", "model": "gemma4:e2b", "measure": "ipq14"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "md", "model": "gemma4:e2b", "measure": "md"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "pd", "model": "gemma4:e2b", "measure": "pain_disability"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "pf", "model": "gemma4:e2b", "measure": "pf"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "sus1", "model": "gemma4:e2b", "measure": "sus1"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "sus10", "model": "gemma4:e2b", "measure": "sus10"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "sus2", "model": "gemma4:e2b", "measure": "sus2"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "sus3", "model": "gemma4:e2b", "measure": "sus3"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "sus4", "model": "gemma4:e2b", "measure": "sus4"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "sus5", "model": "gemma4:e2b", "measure": "sus5"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "sus6", "model": "gemma4:e2b", "measure": "sus6"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "sus7", "model": "gemma4:e2b", "measure": "sus7"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "sus8", "model": "gemma4:e2b", "measure": "sus8"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "sus9", "model": "gemma4:e2b", "measure": "sus9"}
+{"study": "navigable_wim_2026", "file": "Study_Data/Study_Data/Questionnaires/Fragebogen_Daten.csv", "column": "td", "model": "gemma4:e2b", "measure": "td"}
+{"study": "p300_attention_bci_2024", "file": "Questionnaire scores.csv", "column": "Effort (NASA TLX)", "model": "gemma4:e2b", "measure": "effort_nasa_tlx"}
+{"study": "p300_attention_bci_2024", "file": "Questionnaire scores.csv", "column": "Frustration (NASA TLX)", "model": "gemma4:e2b", "measure": "frustration_nasa_tlx"}
+{"study": "p300_attention_bci_2024", "file": "Questionnaire scores.csv", "column": "Mental Demand (NASA TLX)", "model": "gemma4:e2b", "measure": "mental_demand_nasa_tlx"}
+{"study": "p300_attention_bci_2024", "file": "Questionnaire scores.csv", "column": "Performance (NASA TLX)", "model": "gemma4:e2b", "measure": "nasa_tlx"}
+{"study": "p300_attention_bci_2024", "file": "Questionnaire scores.csv", "column": "Physical Demand (NASA TLX)", "model": "gemma4:e2b", "measure": "physical_demand_nasa_tlx"}
+{"study": "p300_attention_bci_2024", "file": "Questionnaire scores.csv", "column": "Temporal Demand (NASA TLX)", "model": "gemma4:e2b", "measure": "temporal_demand_nasa_tlx"}
+{"study": "pipeblocks_cicd_2025", "file": "reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv", "column": "Effort \nHow hard did you have to work (mentally and physically) to achieve your performance level?\n\nScale: 0 (Low) – 20 (High).", "model": "gemma4:e2b", "measure": "nasa_tlx"}
+{"study": "pipeblocks_cicd_2025", "file": "reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv", "column": "Frustration\nHow insecure, irritated, or stressed did you feel during the task?\n\nScale: 0 (Low) – 20 (High).", "model": "gemma4:e2b", "measure": "nasa_tlx"}
+{"study": "pipeblocks_cicd_2025", "file": "reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv", "column": "I felt very confident using the system.", "model": "gemma4:e2b", "measure": "system_confidence"}
+{"study": "pipeblocks_cicd_2025", "file": "reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv", "column": "I found the system unnecessarily complex.", "model": "gemma4:e2b", "measure": "system_complexity"}
+{"study": "pipeblocks_cicd_2025", "file": "reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv", "column": "I found the system very cumbersome to use.", "model": "gemma4:e2b", "measure": "system_cumbersomeness"}
+{"study": "pipeblocks_cicd_2025", "file": "reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv", "column": "I found the various functions in this system were well integrated.", "model": "gemma4:e2b", "measure": "system_integration_satisfaction"}
+{"study": "pipeblocks_cicd_2025", "file": "reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv", "column": "I needed to learn a lot of things before I could get going with this system.", "model": "gemma4:e2b", "measure": "system_learning_difficulty"}
+{"study": "pipeblocks_cicd_2025", "file": "reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv", "column": "I think that I would like to use this system frequently.", "model": "gemma4:e2b", "measure": "frequency_of_use"}
+{"study": "pipeblocks_cicd_2025", "file": "reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv", "column": "I think that I would need the support of a technical person to be able to use this\nsystem.", "model": "gemma4:e2b", "measure": "system_complexity_support_need"}
+{"study": "pipeblocks_cicd_2025", "file": "reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv", "column": "I thought the system was easy to use.", "model": "gemma4:e2b", "measure": "system_usability_scale"}
+{"study": "pipeblocks_cicd_2025", "file": "reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv", "column": "I thought there was too much inconsistency in this system.", "model": "gemma4:e2b", "measure": "system_inconsistency"}
+{"study": "pipeblocks_cicd_2025", "file": "reproducibility/reproducibility/datasetsvisualcicd/SUS questionnaire- CICD.csv/sus.csv", "column": "I would imagine that most people would learn to use this system very quickly.", "model": "gemma4:e2b", "measure": "ease_of_learning"}
+{"study": "pipeblocks_cicd_2025", "file": "reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv", "column": "Mental Demand\nHow much mental and perceptual activity was required (e.g., thinking, deciding, calculating, remembering, looking, searching, etc.)? Was the task easy or demanding, simple or complex?\nScale: 0 (Low) – 20 (High).", "model": "gemma4:e2b", "measure": "mental_demand"}
+{"study": "pipeblocks_cicd_2025", "file": "reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv", "column": "Performance\nHow successful were you in accomplishing the task’s goals? How satisfied were you with your performance?\n\nScale: 0 (Low) – 20 (High).", "model": "gemma4:e2b", "measure": "nasa_tlx"}
+{"study": "pipeblocks_cicd_2025", "file": "reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv", "column": "Physical Demand \nHow much physical activity was required (e.g., pushing, pulling, turning, controlling, activating, etc.)? Was the task easy or demanding, slow or brisk, slack or strenuous?\nScale: 0 (Low) – 20 (High).", "model": "gemma4:e2b", "measure": "physical_demand"}
+{"study": "pipeblocks_cicd_2025", "file": "reproducibility/reproducibility/datasetsvisualcicd/NASA TLX.csv/NASA TLX.csv", "column": "Temporal Demand \nHow much time pressure did you feel due to the pace of the task? Was the pace slow and leisurely or rapid and frantic?\nScale: 0 (Low) – 20 (High).", "model": "gemma4:e2b", "measure": "temporal_demand"}
+{"study": "remote_takeover_replay_2026", "file": "02_data/bayesian-RMANOVA.csv", "column": "NASA TLX", "model": "gemma4:e2b", "measure": "nasa_tlx"}
+{"study": "remote_takeover_replay_2026", "file": "02_data/bayesian-RMANOVA.csv", "column": "SART", "model": "gemma4:e2b", "measure": "sart"}
+{"study": "remote_takeover_replay_2026", "file": "02_data/bayesian-RMANOVA.csv", "column": "ToT (s)", "model": "gemma4:e2b", "measure": "task_on_task_time"}
+{"study": "risky_driving_age_2017", "file": "Dataset_Highway_Scenario.xlsx", "column": "Crash", "model": "gemma4:e2b", "measure": "crash_severity"}
+{"study": "risky_driving_age_2017", "file": "Dataset_Highway_Scenario.xlsx", "column": "SDLP", "model": "gemma4:e2b", "measure": "sdlp"}
+{"study": "simulst_subtitles_2026", "file": "de-identified questionnaire data.xlsx", "column": "mental_effort", "model": "gemma4:e2b", "measure": "cognitive_load"}
+{"study": "simulst_subtitles_2026", "file": "de-identified questionnaire data.xlsx", "column": "satisfaction", "model": "gemma4:e2b", "measure": "satisfaction_scale"}
+{"study": "spot_voice_gesture_2025", "file": "MATLAB scripts and data/Data per participant and measure.xlsx", "column": "dup_mistakes", "model": "gemma4:e2b", "measure": "duplicate_mistakes"}
+{"study": "spot_voice_gesture_2025", "file": "MATLAB scripts and data/Data per participant and measure.xlsx", "column": "inter_command_time", "model": "gemma4:e2b", "measure": "inter_command_time"}
+{"study": "spot_voice_gesture_2025", "file": "MATLAB scripts and data/Data per participant and measure.xlsx", "column": "lr_mistakes", "model": "gemma4:e2b", "measure": "learning_rate_mistakes"}
+{"study": "spot_voice_gesture_2025", "file": "MATLAB scripts and data/Data per participant and measure.xlsx", "column": "n_commands", "model": "gemma4:e2b", "measure": "number_of_commands"}
+{"study": "spot_voice_gesture_2025", "file": "MATLAB scripts and data/Data per participant and measure.xlsx", "column": "other_mistakes", "model": "gemma4:e2b", "measure": "other_mistakes"}
+{"study": "steering_gain_2022", "file": "Supplementary Material/Supplementary Material/Questionnaires.xlsx", "column": "ef", "model": "gemma4:e2b", "measure": "ef"}
+{"study": "steering_gain_2022", "file": "Supplementary Material/Supplementary Material/Questionnaires.xlsx", "column": "fr", "model": "gemma4:e2b", "measure": "fr_score"}
+{"study": "steering_gain_2022", "file": "Supplementary Material/Supplementary Material/Questionnaires.xlsx", "column": "md", "model": "gemma4:e2b", "measure": "md"}
+{"study": "steering_gain_2022", "file": "Supplementary Material/Supplementary Material/Questionnaires.xlsx", "column": "overall", "model": "gemma4:e2b", "measure": "overall"}
+{"study": "steering_gain_2022", "file": "Supplementary Material/Supplementary Material/Questionnaires.xlsx", "column": "pd", "model": "gemma4:e2b", "measure": "pain_discomfort_scale"}
+{"study": "steering_gain_2022", "file": "Supplementary Material/Supplementary Material/Questionnaires.xlsx", "column": "pf", "model": "gemma4:e2b", "measure": "pf"}
+{"study": "steering_gain_2022", "file": "Supplementary Material/Supplementary Material/Questionnaires.xlsx", "column": "td", "model": "gemma4:e2b", "measure": "td"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_att_02", "model": "gemma4:e2b", "measure": "useq_att_02"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_att_03", "model": "gemma4:e2b", "measure": "usability_questionnaire_att_03"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_att_04", "model": "gemma4:e2b", "measure": "user_experience_questionnaire_att_04"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_att_05", "model": "gemma4:e2b", "measure": "ueq_att_05"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_att_06", "model": "gemma4:e2b", "measure": "us_att_06"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_dep_01", "model": "gemma4:e2b", "measure": "ueq_dep_01"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_dep_02", "model": "gemma4:e2b", "measure": "usability_questionnaire_dep_02"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_dep_04", "model": "gemma4:e2b", "measure": "us_scale_dep_04"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_eff_01", "model": "gemma4:e2b", "measure": "ueq_effectiveness_01"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_eff_03", "model": "gemma4:e2b", "measure": "ueq_effective_03"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_eff_04", "model": "gemma4:e2b", "measure": "ueq_effective_04"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_nov_01", "model": "gemma4:e2b", "measure": "ueq_nov_01"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_nov_02", "model": "gemma4:e2b", "measure": "ueq_nov_02"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_nov_03", "model": "gemma4:e2b", "measure": "us_score"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_nov_04", "model": "gemma4:e2b", "measure": "ueq_nov_04"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_persp_01", "model": "gemma4:e2b", "measure": "ueq_persp_01"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_persp_02", "model": "gemma4:e2b", "measure": "ueq_persp_02"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_persp_03", "model": "gemma4:e2b", "measure": "ueq_persp_03"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_persp_04", "model": "gemma4:e2b", "measure": "ueq_persp_04"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_stim_01", "model": "gemma4:e2b", "measure": "ueq_stim_01"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_stim_02", "model": "gemma4:e2b", "measure": "ueq_stim_02"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "UEQ_stim_03", "model": "gemma4:e2b", "measure": "ueq_stim_03"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "gao_01", "model": "gemma4:e2b", "measure": "gao_01"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "gao_02_R", "model": "gemma4:e2b", "measure": "gao_02_r"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "gao_03", "model": "gemma4:e2b", "measure": "gao_03"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "gao_04_R", "model": "gemma4:e2b", "measure": "gao_04_r"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "gao_05", "model": "gemma4:e2b", "measure": "gao_05"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "gao_06_R", "model": "gemma4:e2b", "measure": "gao_06_r"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "gao_08_R", "model": "gemma4:e2b", "measure": "gao_08_r"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "gao_09", "model": "gemma4:e2b", "measure": "gao_09"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "gao_10_R", "model": "gemma4:e2b", "measure": "gao_10_r"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "rummel_01", "model": "gemma4:e2b", "measure": "sus_score"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "rummel_03", "model": "gemma4:e2b", "measure": "sus_scale"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "rummel_04_R", "model": "gemma4:e2b", "measure": "rummel_04_r"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "rummel_05", "model": "gemma4:e2b", "measure": "sus_scale"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "rummel_06_R", "model": "gemma4:e2b", "measure": "rummel_06_r"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "rummel_07", "model": "gemma4:e2b", "measure": "sus_score"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "rummel_08_R", "model": "gemma4:e2b", "measure": "sus_scale_subscale"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "rummel_09", "model": "gemma4:e2b", "measure": "sus_score"}
+{"study": "sus_de_pos_2025", "file": "Study 2/SUS_DE_pos_study_2_data.xlsx", "column": "rummel_10_R", "model": "gemma4:e2b", "measure": "rummel_10_r"}
+{"study": "teleoperation_latency_2026", "file": "latency_teleoperation_user_study_data.tsv", "column": "BBT", "model": "gemma4:e2b", "measure": "bbt"}
+{"study": "teleoperation_latency_2026", "file": "latency_teleoperation_user_study_data.tsv", "column": "JTHFT", "model": "gemma4:e2b", "measure": "jthft"}
+{"study": "teleport_distance_accuracy_2025", "file": "data_user_platform_velocity.csv", "column": "AverageJumpSpecificationTime", "model": "gemma4:e2b", "measure": "average_jump_specification_time"}
+{"study": "teleport_distance_accuracy_2025", "file": "data_user_platform_velocity.csv", "column": "FailedJumps", "model": "gemma4:e2b", "measure": "failed_jumps"}
+{"study": "turn_by_turn_wayfinding_2010", "file": "Fenech_2010_acoustic_GPS_final.sav", "column": "PercentOverall2", "model": "gemma4:e2b", "measure": "percent_overall2"}
+{"study": "turn_by_turn_wayfinding_2010", "file": "Fenech_2010_acoustic_GPS_final.sav", "column": "Time1secs", "model": "gemma4:e2b", "measure": "response_time_seconds"}
+{"study": "turn_by_turn_wayfinding_2010", "file": "Fenech_2010_acoustic_GPS_final.sav", "column": "Time2secs", "model": "gemma4:e2b", "measure": "response_time_seconds"}
+{"study": "vibrotactile_elastic_2023", "file": "reflex-muc-2023-1.1/reflex-muc-2023-1.1/export/data/results_experiment.csv", "column": "DurationMS_Cleaned", "model": "gemma4:e2b", "measure": "duration_ms"}
+{"study": "vibrotactile_elastic_2023", "file": "reflex-muc-2023-1.1/reflex-muc-2023-1.1/export/data/results_experiment.csv", "column": "ResultLayerCorrect", "model": "gemma4:e2b", "measure": "result_layer_correct"}
+{"study": "vibrotactile_elastic_2023", "file": "reflex-muc-2023-1.1/reflex-muc-2023-1.1/export/data/results_experiment.csv", "column": "ResultNumberCorrect", "model": "gemma4:e2b", "measure": "result_number_correct"}
+{"study": "vr_classroom_asa_2022", "file": "dataEvaluation_asaVRpoc/dataEvaluation_asaVRpoc/asaExperiment_rawData/asaVRpoc_0_allResultsRaw.xlsx", "column": "RT", "model": "gemma4:e2b", "measure": "reaction_time"}
+{"study": "vr_classroom_noise_2025", "file": "questionnaireEvaluation_avASANoise/questionnaireEvaluation_avASANoise/raw/avASA_noise_NASA_TLX_raw.xlsx", "column": "q1", "model": "gemma4:e2b", "measure": "nasa_tlx"}
+{"study": "vr_classroom_noise_2025", "file": "questionnaireEvaluation_avASANoise/questionnaireEvaluation_avASANoise/raw/avASA_noise_NASA_TLX_raw.xlsx", "column": "q2", "model": "gemma4:e2b", "measure": "nasa_tlx"}
+{"study": "vr_classroom_noise_2025", "file": "questionnaireEvaluation_avASANoise/questionnaireEvaluation_avASANoise/raw/avASA_noise_NASA_TLX_raw.xlsx", "column": "q4", "model": "gemma4:e2b", "measure": "nasa_tlx"}
+{"study": "vr_classroom_noise_2025", "file": "questionnaireEvaluation_avASANoise/questionnaireEvaluation_avASANoise/raw/avASA_noise_NASA_TLX_raw.xlsx", "column": "q5", "model": "gemma4:e2b", "measure": "nasa_tlx"}
+{"study": "vr_propaganda_retention_2024", "file": "data_CHB.csv", "column": "ArousalRating", "model": "gemma4:e2b", "measure": "arousal_rating"}
+{"study": "vr_propaganda_retention_2024", "file": "data_CHB.csv", "column": "VRV2", "model": "gemma4:e2b", "measure": "vrv2"}
+{"study": "vr_propaganda_retention_2024", "file": "data_CHB.csv", "column": "ValenceRating", "model": "gemma4:e2b", "measure": "valence_rating"}
+{"study": "vr_shopping_demands_2026", "file": "3_Nasa-TLX_data/Nasa-TLX/nasa-tlx-results.xlsx", "column": "effort", "model": "gemma4:e2b", "measure": "effort"}
+{"study": "vr_shopping_demands_2026", "file": "3_Nasa-TLX_data/Nasa-TLX/nasa-tlx-results.xlsx", "column": "frustration", "model": "gemma4:e2b", "measure": "frustration"}
+{"study": "vr_shopping_demands_2026", "file": "3_Nasa-TLX_data/Nasa-TLX/nasa-tlx-results.xlsx", "column": "mental", "model": "gemma4:e2b", "measure": "mental"}
+{"study": "vr_shopping_demands_2026", "file": "3_Nasa-TLX_data/Nasa-TLX/nasa-tlx-results.xlsx", "column": "performance", "model": "gemma4:e2b", "measure": "performance"}
+{"study": "vr_shopping_demands_2026", "file": "3_Nasa-TLX_data/Nasa-TLX/nasa-tlx-results.xlsx", "column": "physical", "model": "gemma4:e2b", "measure": "physical"}
+{"study": "vr_shopping_demands_2026", "file": "3_Nasa-TLX_data/Nasa-TLX/nasa-tlx-results.xlsx", "column": "temporal", "model": "gemma4:e2b", "measure": "temporal"}
+{"study": "vr_spirit_ataxia_2023", "file": "Zenodo_Malerbaetal2023.xlsx", "column": "Sum", "model": "gemma4:e2b", "measure": "sum"}
+{"study": "vr_spirit_ataxia_2023", "file": "Zenodo_Malerbaetal2023.xlsx", "column": "disorientation", "model": "gemma4:e2b", "measure": "disorientation"}
+{"study": "vr_spirit_ataxia_2023", "file": "Zenodo_Malerbaetal2023.xlsx", "column": "nausea", "model": "gemma4:e2b", "measure": "nausea"}
+{"study": "vr_spirit_ataxia_2023", "file": "Zenodo_Malerbaetal2023.xlsx", "column": "oculomotor disturbancies", "model": "gemma4:e2b", "measure": "oculomotor_disturbancies"}

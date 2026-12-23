@@ -5,10 +5,17 @@ The tool is a layered pipeline. Each layer has one entry script and can be used 
 
 1. **Schema layer** (`schemas/`). YAML files describe canonical DV names, sensor streams, object-detection fields, and metadata/process columns. `opendv/schema_utils.py` flattens and validates them; `opendv/validate_schema.py` is a standalone sanity check.
 2. **Single-file conversion** (`opendv/convert_dv.py`). Reads a `.csv`/`.xlsx`, classifies the dataset type, applies the relevant schema family, and writes a standardized file (+ optional sidecars: `_metadata.json`, `_schema_suggestions.yaml`, `*-quality.json`).
-3. **Batch standardization** (`opendv/run_batch_standardization.py`). Iterates a manifest of sources (`local_path`, `github_repo`, `osf_project`, `web_dataset`), downloads/extracts archives, runs conversion per dataset, and writes cross-source artifacts: `meta_view.csv/json`, `run_summary.json`, `unknown_alias_summary.json`, `mapping_debug_summary.json`. Survey answer codes (LimeSurvey `negN`/`Nneg`, `A1`..`An` in array sub-questions, yes/no) are recoded to numbers first (`opendv/value_labels.py`). With assisted mapping on, question-text headers are then matched to DVs by a cleaned alias or a registered item's wording (`opendv/header_matching.py`), and the local LLM (`opendv/llm_utils.py`) is the last fallback for the remaining columns. Every table is also checked for registered instrument items that run against their keying (`opendv.instruments.keying_check`); findings go to the quality JSON and `run_summary.json` (`instrument_keying_warnings`).
+3. **Batch standardization** (`opendv/run_batch_standardization.py`). Iterates a manifest of sources (`local_path`, `github_repo`, `osf_project`, `web_dataset`), downloads/extracts archives, runs conversion per dataset, and writes cross-source artifacts: `meta_view.csv/json`, `run_summary.json`, `unknown_alias_summary.json`, `mapping_debug_summary.json`. Survey answer codes (LimeSurvey `negN`/`Nneg`, `A1`..`An` in array sub-questions, yes/no) are recoded to numbers first (`opendv/value_labels.py`). With assisted mapping on, question-text headers are then matched to DVs by a cleaned alias or a registered item's wording (`opendv/header_matching.py`), and the suggestion step (`--llm-backend`) is the last fallback for the remaining columns. Every table is also checked for registered instrument items that run against their keying (`opendv.instruments.keying_check`); findings go to the quality JSON and `run_summary.json` (`instrument_keying_warnings`).
 4. **Catalog orchestrator** (`opendv/run_catalog_meta_analysis.py`). Reads a CSV/Excel catalog of dataset URLs, deduplicates, generates a manifest, invokes batch standardization, then runs the cross-study meta-analysis.
-5. **Multi-study analysis** (`opendv/analysis/multi_study_analysis.py`). Consumes the `standardized/` tree produced above. Computes DV overlap, harmonized per-(study, DV) summaries, random-effects pooled estimates, standardized study-vs-pool deviations, a cross-study composite, and LiNGAM causal discovery. Uses `meta_view.csv` for mapping-provenance categories (`schema` / `repo_mapping` / `header_match` / `llm_deduced` / `blocked` / `unknown`) and supports sensitivity passes via `--exclude-llm-deduced`.
-6. **UI layer** (`ui/`). Streamlit app covering single-file standardization and catalog-driven exploration of overlap/meta-analysis artifacts.
+5. **Multi-study analysis** (`opendv/analysis/multi_study_analysis.py`). Consumes the `standardized/` tree produced above. Computes DV overlap, harmonized per-(study, DV) summaries, random-effects pooled estimates and standardized study-vs-pool deviations. Uses `meta_view.csv` for mapping-provenance categories (`schema` / `repo_mapping` / `header_match` / `llm_deduced` / `blocked` / `unknown`) and supports sensitivity passes via `--exclude-llm-deduced`.
+6. **Interfaces.** `opendv/mcp_server.py` serves the vocabulary, the mapping check and the human reference values to LLM agents. `opendv/ui/app.py` is a Streamlit app for single files and for a catalog of links.
+
+Four modules support a person who maps or checks data. They run without the batch:
+
+- `opendv/decision_mapping.py` (`opendv suggest`) drafts a mapping for one table.
+- `opendv/mapping_check.py` (`opendv check-mapping`) checks a mapping against the schema.
+- `opendv/data_checks.py` (`opendv check-data`) looks for summary rows, undeclared scales, wrong units, contradictory totals and unusual values in a batch.
+- `opendv/human_reference.py` (`opendv reference`) describes a measure, plans a sample and compares a table with the human studies.
 
 ## Package layout and extension points
 
@@ -21,10 +28,9 @@ Extension without forking happens through entry points (`opendv/plugins.py`): `o
 ## Provenance and fallbacks
 At every boundary the pipeline records *why* each value exists:
 
-- **Alias resolution**: `mapping_source` per (source_id, canonical_dv) in `meta_view.csv` — `schema`, `repo_mapping`, `header_match`, `llm_deduced`, or `blocked`.
+- **Alias resolution**: `mapping_source` per (source_id, canonical_dv) in `meta_view.csv` — `schema`, `repo_mapping`, `header_match`, `llm_deduced` (the suggestion step), or `blocked`.
 - **Source availability**: `run_summary.json` statuses include `ok`, `not_available`, `access_restricted` (e.g. Cloudflare-blocked ACM downloads), and `failed`.
 - **Meta-analysis pool membership**: `meta_analysis_summary.csv` columns `mapping_source_categories`, `k_llm_deduced`, `includes_llm_deduced` flag pooled estimates that lean on LLM inference.
-- **Causal discovery**: `discover_causal_structure` reports `used_method` ∈ {`complete_case`, `clique_complete_case`, `synthetic_cholesky`} and a `synthetic_fallback` flag.
 
 ## Batch execution model
 `run_batch` materializes one source at a time; within a source, every dataset file becomes a `_DatasetTask` handled by `_process_dataset` (load → classify → map → standardize → compose → summarize).
@@ -35,19 +41,22 @@ At every boundary the pipeline records *why* each value exists:
 
 Extension points: dataset types (and their schema family, `llm_deduction`, `item_composition`) live in `schemas/dataset_type_profiles.yaml`; source types are registered with `@register_source_type("<name>")` in `opendv/run_batch_standardization.py`.
 
-## LLM plausibility layer
-`opendv/llm_plausibility.py` screens what the local LLM sees and what it may return, using the rules in `schemas/llm_plausibility_rules.yaml`.
+## Suggestion step
+`--llm-backend` selects the mapper for the columns that nothing else maps. `names` (default) and `decision` use `opendv/decision_mapping.py`: a conditional logit combines the similarity of the names with the probabilities of a decision model, and a DV is accepted from a probability of .5. `generative` uses `opendv/llm_utils.py`, which asks a generative model to choose among eight DVs. It is kept for the published benchmark. All three record `mapping_method: llm`.
+
+## Plausibility layer
+`opendv/llm_plausibility.py` screens which columns a mapper sees and which answers it may return, using the rules in `schemas/llm_plausibility_rules.yaml`.
 
 - **Before the call:** name rules (demographics, identifiers, seeds, timestamps, survey timings, coordinates, conditions, rankings) and a numeric-data rule.
 - **After the call:** a range rule that compares observed values with the canonical DV's range and standard response scales, and an indicator rule: a column holding only 0 and 1 (for example a recoded yes/no answer) is never accepted for a rating-scale DV (measurement category Likert or Score).
 
-Column profiles are computed in the worker that loaded the data. The parent process only sees the surviving candidate columns. Rejections are aggregated into `llm_rejected_suggestions.json`, and the rules version is recorded in `run_summary.json`. `opendv/analysis/evaluate_llm_mapping.py` measures the layer against curated mappings (leave-alias-out).
+Column profiles are computed in the worker that loaded the data. The parent process only sees the surviving candidate columns. Rejections are aggregated into `llm_rejected_suggestions.json`, and the rules version is recorded in `run_summary.json`. `opendv/analysis/evaluate_llm_mapping.py` measures the layer against curated mappings (leave-alias-out), and `opendv/analysis/decision_benchmark.py` compares the mappers.
 
 ## Question-text headers
-`opendv/header_matching.py` runs before the LLM on the columns no alias maps (only when LLM deduction is on; `--no-header-matching` turns it off). A header is first cleaned of HTML, a leading item number and parenthesized anchors and looked up among the aliases again ("Mental Demand (0 = Low, 100 = High)" → `mental_demand`). Then, for every registered instrument whose items carry a `wording` in `schemas/instruments.yaml` (SUS, NASA-TLX), the table's question-like headers are embedded with `intfloat/multilingual-e5-small` and assigned one to one to the items (Hungarian assignment). A block is accepted only when at least four headers are each the best header for their item and lie in a compact run of columns, because questionnaire items are adjacent and stray questions that resemble an item are not. Matches are recorded as `mapping_method: header_match`, neither curated mappings (gold labels) nor LLM deductions.
+`opendv/header_matching.py` runs before the suggestion step on the columns no alias maps (only when that step is on; `--no-header-matching` turns it off). A header is first cleaned of HTML, a leading item number and parenthesized anchors and looked up among the aliases again ("Mental Demand (0 = Low, 100 = High)" → `mental_demand`). Then, for every registered instrument whose items carry a `wording` in `schemas/instruments.yaml` (SUS, NASA-TLX), the table's question-like headers are embedded with `intfloat/multilingual-e5-small` and assigned one to one to the items (Hungarian assignment). A block is accepted only when at least four headers are each the best header for their item and lie in a compact run of columns, because questionnaire items are adjacent and stray questions that resemble an item are not. Matches are recorded as `mapping_method: header_match`, neither curated mappings (gold labels) nor LLM deductions.
 
-## Candidate retrieval for the LLM
-`opendv/dv_retrieval.py` ranks canonical DVs for an unmapped column by TF-IDF similarity to their definitions in `standard_dv_mapping.yaml`. The LLM then chooses among the top 8. The fuzzy alias score is still used to decide whether to ask the LLM at all. `--llm-shortlist fuzzy` switches back to alias-string candidates.
+## Candidate retrieval
+`opendv/dv_retrieval.py` ranks canonical DVs for an unmapped column by TF-IDF similarity to their definitions in `standard_dv_mapping.yaml`. The mappers of `decision_mapping.py` consider the top 15, and the generative model chooses among the top 8. For the generative model, the fuzzy alias score decides whether to ask it at all, and `--llm-shortlist fuzzy` switches back to alias-string candidates.
 
 ## Response recoding before standardization
 Before any numeric step, `_process_dataset` applies two recodings (`opendv/value_labels.py`), and every recoded cell is counted in the dataset's `-quality.json`:
@@ -60,7 +69,7 @@ Before any numeric step, `_process_dataset` applies two recodings (`opendv/value
 After the run summary is written, `opendv/fair_export.py` adds a Frictionless Data Package (`datapackage.json`) to every source directory and an RO-Crate (`ro-crate-metadata.json`) to the run directory, using the `frictionless` and `rocrate` libraries. Column types and row counts are recorded in each file's quality JSON when the table is written, so the export does not read the tables again (about 8 s for the 11-study run). Field metadata comes from `meta_view.csv` (raw names, mapping source), the DV schema (label, range, direction, unit) and the quality JSON (value-label and negative-code recoding). Mapping files appear by file name only, so no local paths are published. The exporter also runs on older runs, which lack the recorded types: it then reads each table.
 
 ## Validation of the statistics
-`tests/test_meta_analysis_reference.py` checks DerSimonian-Laird pooling, REML, Egger's regression test, trim-and-fill (L0/R0, FE/DL) and Hartung-Knapp-Sidik-Jonkman intervals against R's `metafor` 5.2.1. It uses two published datasets (Hackshaw 1998; Colditz et al. 1994), stored with metafor's results in `tests/fixtures/metafor_reference.json`. `opendv/analysis/multiverse_analysis.py` quantifies how much pooled estimates depend on harmonization choices.
+`tests/test_meta_analysis_reference.py` checks DerSimonian-Laird pooling, REML, Egger's regression test, trim-and-fill (L0/R0, FE/DL) and Hartung-Knapp-Sidik-Jonkman intervals (with and without a factor of at least 1) against R's `metafor` 5.2.1. It uses two published datasets (Hackshaw 1998; Colditz et al. 1994), stored with metafor's results in `tests/fixtures/metafor_reference.json`. `opendv/analysis/multiverse_analysis.py` quantifies how much pooled estimates depend on harmonization choices.
 
 ## Configuration files and their validation
 
@@ -69,8 +78,9 @@ After the run summary is written, `opendv/fair_export.py` adds a Frictionless Da
 ## Technologies Used
 - YAML for schema and manifest representation
 - Python (pandas, numpy, matplotlib, seaborn, pydantic) for transformation and analysis
-- Optional `transformers` + `torch` for local LLM deduction (`requirements-llm.txt`)
-- Optional `streamlit` for the UI (`requirements-ui.txt`)
+- Optional [Ollama](https://ollama.com) for `opendv suggest` (extra `llm`), and `transformers` with `torch` for the generative model of the published benchmark (extra `transformers`)
+- Optional `mcp` for the agent interface (extra `mcp`)
+- Optional `streamlit` for the UI (extra `ui`)
 - Unittest / pytest suite under `tests/`
 
 ## Example end-to-end flow

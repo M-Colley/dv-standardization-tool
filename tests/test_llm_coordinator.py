@@ -88,16 +88,15 @@ class AugmentMappingTests(unittest.TestCase):
             "duration": "task_completion_time",
             "task_completion_time": "task_completion_time",
         }
-        with tempfile.TemporaryDirectory() as tmp:
-            with mock.patch(
-                "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
-                return_value="task_completion_time",
-            ) as mocked:
-                augmented = _augment_mapping_with_llm_deductions(
-                    mapping,
-                    columns=["task_time", "NovelDuration"],
-                    source_root=Path(tmp),
-                )
+        with tempfile.TemporaryDirectory() as tmp, mock.patch(
+            "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
+            return_value="task_completion_time",
+        ) as mocked:
+            augmented = _augment_mapping_with_llm_deductions(
+                mapping,
+                columns=["task_time", "NovelDuration"],
+                source_root=Path(tmp),
+            )
         # Original key + lowercase variant both get the inferred canonical.
         self.assertEqual(augmented["NovelDuration"], "task_completion_time")
         self.assertEqual(augmented["novelduration"], "task_completion_time")
@@ -111,23 +110,22 @@ class AugmentMappingTests(unittest.TestCase):
             "task_completion_time": "task_completion_time",
         }
         cache: dict[str, str | None] = {}
-        with tempfile.TemporaryDirectory() as tmp:
-            with mock.patch(
-                "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
-                return_value="task_completion_time",
-            ) as mocked:
-                _augment_mapping_with_llm_deductions(
-                    mapping,
-                    columns=["NovelDuration"],
-                    source_root=Path(tmp),
-                    inference_cache=cache,
-                )
-                _augment_mapping_with_llm_deductions(
-                    mapping,
-                    columns=["NovelDuration"],
-                    source_root=Path(tmp),
-                    inference_cache=cache,
-                )
+        with tempfile.TemporaryDirectory() as tmp, mock.patch(
+            "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
+            return_value="task_completion_time",
+        ) as mocked:
+            _augment_mapping_with_llm_deductions(
+                mapping,
+                columns=["NovelDuration"],
+                source_root=Path(tmp),
+                inference_cache=cache,
+            )
+            _augment_mapping_with_llm_deductions(
+                mapping,
+                columns=["NovelDuration"],
+                source_root=Path(tmp),
+                inference_cache=cache,
+            )
         # Second call should be served from cache, not from the LLM.
         self.assertEqual(mocked.call_count, 1)
         self.assertIn("novelduration", cache)
@@ -136,17 +134,16 @@ class AugmentMappingTests(unittest.TestCase):
         # When no candidate scores above min_attempt_score, the LLM is
         # never invoked for that alias.
         mapping = {"foo": "alpha"}  # nothing remotely close to "z9"
-        with tempfile.TemporaryDirectory() as tmp:
-            with mock.patch(
-                "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
-                return_value="alpha",
-            ) as mocked:
-                _augment_mapping_with_llm_deductions(
-                    mapping,
-                    columns=["z9"],
-                    source_root=Path(tmp),
-                    min_attempt_score=99.0,
-                )
+        with tempfile.TemporaryDirectory() as tmp, mock.patch(
+            "scripts.llm_coordinator.deduce_standard_name_with_local_llm",
+            return_value="alpha",
+        ) as mocked:
+            _augment_mapping_with_llm_deductions(
+                mapping,
+                columns=["z9"],
+                source_root=Path(tmp),
+                min_attempt_score=99.0,
+            )
         mocked.assert_not_called()
 
 

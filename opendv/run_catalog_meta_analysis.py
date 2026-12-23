@@ -7,12 +7,14 @@ import argparse
 import json
 import logging
 import re
+import sys
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
 import pandas as pd
 import yaml
+
 from opendv._paths import SCHEMAS_DIR
 
 logger = logging.getLogger(__name__)
@@ -20,8 +22,6 @@ logger = logging.getLogger(__name__)
 
 from opendv.analysis.multi_study_analysis import (
     _canonicalize_studies,
-    build_composite_index,
-    compute_composite_scores,
     compute_dv_presence_matrix,
     compute_overlap,
     compute_overlap_details,
@@ -31,10 +31,10 @@ from opendv.analysis.multi_study_analysis import (
     load_mapping_provenance,
     load_studies,
     meta_analysis_summary,
-    save_composite_plot,
+    participant_level,
     save_plots,
 )
-from opendv.run_batch_standardization import default_worker_count, run_batch
+from opendv.run_batch_standardization import add_batch_arguments, batch_options, exit_code, run_batch
 
 DEFAULT_SCHEMA_PATH = SCHEMAS_DIR / "standard_dv_mapping.yaml"
 REMOTE_DATASET_SUFFIXES = {".csv", ".tsv", ".xlsx", ".xls", ".pkl", ".pickle", ".zip", ".yaml", ".yml"}
@@ -115,9 +115,8 @@ def _parse_bool_cell(value: Any) -> bool | None:
         return None
     if isinstance(value, bool):
         return value
-    if isinstance(value, (int, float)) and not isinstance(value, bool):
-        if value in {0, 1}:
-            return bool(value)
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and value in {0, 1}:
+        return bool(value)
     text = _normalize_string(value).lower()
     if text in {"1", "true", "yes", "y"}:
         return True
@@ -153,7 +152,8 @@ def _infer_source_type(location: str) -> str:
     if Path(location).expanduser().exists():
         return "local_path"
     raise ValueError(
-        f"Could not infer source_type for '{location}'. Provide a source_type column or use a GitHub/OSF/web dataset/local path."
+        f"Could not infer source_type for '{location}'. "
+        "Provide a source_type column or use a GitHub/OSF/web dataset/local path."
     )
 
 
@@ -352,15 +352,12 @@ def run_catalog_meta_analysis(
     source_id_column: str | None = None,
     source_type_column: str | None = None,
     context_columns: list[str] | None = None,
-    llm_deduction_enabled: bool = True,
     cache_dir: str | Path | None = None,
-    refresh_remote_cache: bool = False,
-    preferred_models: list[str] | None = None,
-    debug_mappings: bool = False,
-    workers: int = 1,
-    llm_plausibility_check: bool = True,
-    llm_shortlist: str = "definition",
+    **options: Any,
 ) -> dict[str, Any]:
+    """Standardize the sources of a catalog and pool their shared DVs.
+
+    ``options`` are further arguments of :func:`opendv.run_batch_standardization.run_batch`."""
     catalog_path = Path(catalog_path)
     output_dir = Path(output_dir)
     schema_path = Path(schema_path)
@@ -386,14 +383,8 @@ def run_catalog_meta_analysis(
         manifest_path=manifest_path,
         output_dir=output_dir,
         schema_path=schema_path,
-        llm_deduction_enabled=llm_deduction_enabled,
         cache_root=Path(cache_dir) if cache_dir else None,
-        refresh_remote_cache=refresh_remote_cache,
-        preferred_models=preferred_models,
-        debug_mappings=debug_mappings,
-        workers=workers,
-        llm_plausibility_check=llm_plausibility_check,
-        llm_shortlist=llm_shortlist,
+        **options,
     )
 
     batch_results = pd.DataFrame(batch_summary.get("results", []))
@@ -438,7 +429,6 @@ def run_catalog_meta_analysis(
             "average_pairwise_jaccard": None,
             "meta_analysis_row_count": 0,
             "overlap_pair_count": 0,
-            "composite_index_written": False,
             "batch_run_summary": batch_summary,
             "source_status_counts": (
                 batch_results["status"].value_counts(dropna=False).to_dict()
@@ -459,9 +449,9 @@ def run_catalog_meta_analysis(
     overlap_details = compute_overlap_details(studies, canonical_studies=canonical)
     mapping_provenance = load_mapping_provenance(output_dir / "meta_view.csv")
     summary = harmonized_summary(
-        studies, mapping_provenance=mapping_provenance, canonical_studies=canonical
+        studies, harmonize_scales=True, mapping_provenance=mapping_provenance, canonical_studies=canonical
     )
-    meta_summary = meta_analysis_summary(summary, total_studies=len(studies))
+    meta_summary = meta_analysis_summary(participant_level(summary), total_studies=len(studies))
 
     overlap.to_csv(analysis_dir / "dv_overlap_matrix.csv")
     presence.to_csv(analysis_dir / "dv_presence_matrix.csv")
@@ -485,14 +475,14 @@ def run_catalog_meta_analysis(
         else studies
     )
     summary_clean = (
-        harmonized_summary(clean_studies, mapping_provenance=mapping_provenance)
+        harmonized_summary(clean_studies, harmonize_scales=True, mapping_provenance=mapping_provenance)
         if clean_studies is not studies
         else summary
     )
     summary_clean = summary_clean[summary_clean["mapping_source"] != "llm_deduced"].copy()
     if getattr(clean_studies, "set_aside", None) or len(summary_clean) < len(summary):
         meta_clean = meta_analysis_summary(
-            summary_clean,
+            participant_level(summary_clean),
             total_studies=len(studies),
         )
         meta_clean.to_csv(
@@ -505,16 +495,6 @@ def run_catalog_meta_analysis(
                 analysis_dir / "study_vs_pool_standardized_deviation_llm_excluded.csv",
                 index=False,
             )
-
-    composite_written = False
-    try:
-        composite_scores = compute_composite_scores(studies, canonical_studies=canonical)
-        composite = build_composite_index(studies, scores=composite_scores)
-        composite.to_csv(analysis_dir / "cross_study_composite_summary.csv", index=False)
-        save_composite_plot(studies, analysis_dir, scores=composite_scores)
-        composite_written = True
-    except ValueError:
-        composite = pd.DataFrame()
 
     average_pairwise_jaccard = (
         float(overlap_details["jaccard_overlap"].mean())
@@ -530,7 +510,6 @@ def run_catalog_meta_analysis(
         "average_pairwise_jaccard": average_pairwise_jaccard,
         "meta_analysis_row_count": int(len(meta_summary)),
         "overlap_pair_count": int(len(overlap_details)),
-        "composite_index_written": composite_written,
         "batch_run_summary": batch_summary,
         "source_status_counts": (
             batch_results["status"].value_counts(dropna=False).to_dict()
@@ -558,7 +537,7 @@ def _parse_context_columns(value: str | None) -> list[str]:
     return [item.strip() for item in value.split(",") if item.strip()]
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser(
         description="Use a catalog CSV/Excel URL column to run mapping and cross-study meta-analysis."
     )
@@ -566,7 +545,6 @@ def main() -> None:
     parser.add_argument("--url-column", required=True, help="Column containing dataset URLs or local paths.")
     parser.add_argument("--output-dir", required=True, help="Output directory for batch and analysis artifacts.")
     parser.add_argument("--sheet-name", default="0", help="Excel sheet name or index (default: 0).")
-    parser.add_argument("--schema", default=str(DEFAULT_SCHEMA_PATH), help="DV schema YAML path.")
     parser.add_argument("--source-id-column", default=None, help="Optional column to use for source_id.")
     parser.add_argument("--source-type-column", default=None, help="Optional column to use for source_type.")
     parser.add_argument(
@@ -574,73 +552,25 @@ def main() -> None:
         default=None,
         help="Optional comma-separated catalog columns to fold into llm_context per source.",
     )
-    parser.add_argument(
-        "--disable-llm-deduction",
-        action="store_true",
-        help="Disable local LLM-based alias deduction during batch mapping.",
-    )
-    parser.add_argument(
-        "--llm-models",
-        default="",
-        help="Comma-separated local model ids for LLM deduction priority.",
-    )
-    parser.add_argument(
-        "--cache-dir",
-        default=None,
-        help="Optional directory for caching downloaded remote sources (OSF/GitHub/web datasets).",
-    )
-    parser.add_argument(
-        "--refresh-remote-cache",
-        action="store_true",
-        help="Force re-download of remote sources instead of using the cache.",
-    )
-    parser.add_argument(
-        "--debug-mappings",
-        action="store_true",
-        help="Write per-dataset mapping debug artifacts during batch standardization.",
-    )
-    parser.add_argument(
-        "--workers",
-        type=int,
-        default=default_worker_count(),
-        help="Worker processes for batch standardization (default: %(default)s; 1 = sequential).",
-    )
-    parser.add_argument(
-        "--no-llm-plausibility-check",
-        dest="llm_plausibility_check",
-        action="store_false",
-        help="Disable the LLM plausibility check (schemas/llm_plausibility_rules.yaml); for ablation only.",
-    )
-    parser.add_argument(
-        "--llm-shortlist",
-        choices=["fuzzy", "definition", "dense", "mixed", "hierarchical"],
-        default="definition",
-        help="Candidate retrieval for the LLM (default: %(default)s).",
-    )
+    add_batch_arguments(parser)
     args = parser.parse_args()
 
-    preferred_models = [item.strip() for item in args.llm_models.split(",") if item.strip()] or None
+    options = batch_options(args)
     summary = run_catalog_meta_analysis(
         catalog_path=args.catalog,
         url_column=args.url_column,
         output_dir=args.output_dir,
         sheet_name=_coerce_sheet_name(args.sheet_name),
-        schema_path=args.schema,
         source_id_column=args.source_id_column,
         source_type_column=args.source_type_column,
         context_columns=_parse_context_columns(args.context_columns),
-        llm_deduction_enabled=not args.disable_llm_deduction,
-        cache_dir=args.cache_dir,
-        refresh_remote_cache=args.refresh_remote_cache,
-        preferred_models=preferred_models,
-        debug_mappings=args.debug_mappings,
-        workers=args.workers,
-        llm_plausibility_check=args.llm_plausibility_check,
-        llm_shortlist=args.llm_shortlist,
+        cache_dir=options.pop("cache_root"),
+        **options,
     )
 
     print(json.dumps(summary, indent=2))
+    return exit_code(summary["batch_run_summary"])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

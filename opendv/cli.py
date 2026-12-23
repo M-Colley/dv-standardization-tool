@@ -12,6 +12,10 @@ batch        Batch standardization across multiple studies (opendv.run_batch_sta
 analyze      Multi-study meta-analysis (opendv.analysis.multi_study_analysis)
 validate     Schema validation (opendv.validate_schema)
 check-mapping  Check a study mapping file against the schema (opendv.mapping_check)
+check-data   Check a standardized batch for summary rows, mixed scales and unusual values (opendv.data_checks)
+suggest      Suggest a mapping for one file with a local decision model (opendv.decision_mapping)
+reference    What human studies found on a measure, sample planning, comparison (opendv.human_reference)
+mcp          Serve the schema, the checks and the reference to LLM agents (opendv.mcp_server)
 review       Review LLM and unmapped column mappings (opendv.mapping_review)
 ui           Start the Streamlit interface (opendv/ui/app.py)
 plugins      List installed plugins (opendv.plugins)
@@ -20,6 +24,7 @@ plugins      List installed plugins (opendv.plugins)
 from __future__ import annotations
 
 import argparse
+import functools
 import sys
 
 from opendv import __version__
@@ -31,8 +36,20 @@ examples:
   opendv analyze --output-dir results/
   opendv validate schemas/standard_dv_mapping.yaml
   opendv check-mapping schemas/roads_chi25_mapping.yaml
+  opendv check-data data/processed/catalog_meta_analysis
   opendv review queue --batch-dir data/processed/catalog_meta_analysis
+  opendv suggest answers.csv
+  opendv reference plan mental_demand --difference 2
 """
+
+
+#: Commands whose module has a ``main(argv) -> exit code``: name -> (module, help, extra that it needs).
+_MODULE_COMMANDS = {
+    "check-data": ("opendv.data_checks", "Check a standardized batch for rows, scales and values that look wrong", ""),
+    "suggest": ("opendv.decision_mapping", "Suggest a mapping for one file with a local decision model", "llm"),
+    "reference": ("opendv.human_reference", "Human reference values: describe, plan, compare", ""),
+    "mcp": ("opendv.mcp_server", "Serve the schema, the checks and the reference to LLM agents (MCP)", "mcp"),
+}
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -85,6 +102,8 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Check a study mapping file against the schema before running the batch",
         add_help=False,
     )
+    for name, text in _MODULE_COMMANDS.items():
+        subparsers.add_parser(name, help=text[1], add_help=False)
     subparsers.add_parser("plugins", help="List installed OpenDV plugins")
     subparsers.add_parser(
         "review",
@@ -120,7 +139,7 @@ def _run_batch(argv: list[str]) -> None:
         )
         sys.exit(1)
     sys.argv = ["opendv-batch", *argv]
-    main()
+    sys.exit(main())
 
 
 def _run_analyze(argv: list[str]) -> None:
@@ -207,7 +226,21 @@ def _run_plugins(argv: list[str]) -> None:
     print(json.dumps(load_plugins(), indent=2))
 
 
+def _run_module(name: str, argv: list[str]) -> None:
+    import importlib
+
+    module, _, extra = _MODULE_COMMANDS[name]
+    try:
+        run = importlib.import_module(module).main
+    except ImportError as exc:
+        if not extra:
+            raise
+        sys.exit(f"opendv {name} needs an optional package ({exc}). Install it with: pip install 'opendv-hci[{extra}]'")
+    sys.exit(run(argv))
+
+
 _DISPATCH = {
+    **{name: functools.partial(_run_module, name) for name in _MODULE_COMMANDS},
     "standardize": _run_standardize,
     "batch": _run_batch,
     "analyze": _run_analyze,

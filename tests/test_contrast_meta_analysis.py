@@ -319,3 +319,14 @@ def test_declared_design_is_checked_against_data(designs_path, caplog):
     assert "declared between but the data look within" in caplog.text
     assert effects["design_observed"].unique().tolist() == ["within"]
     assert effects["measure"].unique().tolist() == ["SMCRPH"]
+
+
+@pytest.mark.parametrize(("first", "second", "people"), [
+    (["P01", "P02", "P10"], ["p-1", "p 2", "p10"], 3),  # one person per number
+    (["P01", "P1", "P2"], ["p-1", "p2", "p3"], 6),  # two people of the first file would become one
+    (["A1", "B1"], ["A1", "B1"], 2),
+    (["1-2", "12"], ["12", "1-2"], 2),
+])
+def test_files_can_spell_a_participant_differently(first, second, people):
+    df = pd.DataFrame({"id": first + second, cma.SOURCE_FILE_COLUMN: ["a.csv"] * len(first) + ["b.csv"] * len(second)})
+    assert cma.StudyDesign("s", ("id",)).participant_series(df).nunique() == people

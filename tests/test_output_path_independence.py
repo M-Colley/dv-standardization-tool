@@ -102,14 +102,12 @@ def test_shortened_names_lose_the_id_but_participants_resolve(two_runs, monkeypa
     # File-scoped ids are qualified by the source path, the same for both runs.
     assert "participantdata_round_one/u_10/QuestionnaireData_10/QuestionnaireResponses.csv::10" in set(ids["file"])
 
-    # Participant-level unit (``--repeated-measures``): same participants, same means.
+    # The participants' estimates, which the pools use, do not depend on the path either.
     registry = cma.DesignRegistry("t", {}, {"st": designs["study"]})
     monkeypatch.setattr(msa, "_study_designs", lambda: registry)
-    means = {label: msa.load_studies(root, repeated_measures_studies={"st"})["st"]
-             for label, root in (("short", short), ("long", long))}
-    assert len(means["short"]) == len(means["long"]) == 3
-    pd.testing.assert_frame_equal(means["short"], means["long"])
-    assert means["long"]["mental_demand"].notna().all()
+    summaries = {label: msa.harmonized_summary({"st": frame}) for label, frame in frames.items()}
+    pd.testing.assert_frame_equal(summaries["short"], summaries["long"])
+    assert summaries["long"].set_index("dv").loc["mental_demand", "n_participants"] == 3
 
 
 def test_source_file_is_the_dataset_id_recorded_by_the_batch(two_runs):

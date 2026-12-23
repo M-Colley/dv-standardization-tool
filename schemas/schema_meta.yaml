@@ -1,8 +1,8 @@
 schema_name: OpenDV-HCI standard DV schema
-version: '3.4'
-last_updated: '2026-11-15'
-description: Standardized names, measurement metadata (unit, range, direction, scale type)
-  and aliases for the dependent variables of HCI studies, so that open datasets from CHI and
+version: '3.5'
+last_updated: '2026-12-22'
+description: Standardized names, definitions, measurement metadata (unit, range, direction,
+  scale type) and aliases for the dependent variables of HCI studies, so that open datasets from CHI and
   other SIGCHI venues can be mapped to one vocabulary, pooled and compared. The DVs are in
   standard_dv_mapping.yaml; schema_changelog.yaml lists every change; instruments.yaml scores
   questionnaires from their items.

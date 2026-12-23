@@ -14,14 +14,16 @@ import logging
 import os
 import re
 from collections import Counter
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Callable, Iterable
+from typing import Any
 from urllib.parse import urljoin
 
 import httpx
 import yaml
+
 from opendv._paths import SCHEMAS_DIR
 
 logger = logging.getLogger(__name__)
@@ -992,11 +994,15 @@ def build_mapping_prompt(
         "Decision rules:\n"
         "1. Match the measured human outcome or construct, not superficial token overlap.\n"
         "2. Use README, DOI, PDF, questionnaire, and instrument evidence when available.\n"
-        "3. Prefer construct-level outcomes such as trust, workload, usability, safety, time, accuracy, or acceptance.\n"
-        "4. Treat identifiers, timestamps, frame counters, coordinates, raw sensor channels, scenario codes, and logging fields as weak evidence. "
+        "3. Prefer construct-level outcomes such as trust, workload, usability, safety, time, accuracy, "
+        "or acceptance.\n"
+        "4. Treat identifiers, timestamps, frame counters, coordinates, raw sensor channels, scenario codes, "
+        "and logging fields as weak evidence. "
         "Do not map them to a candidate unless the source context clearly says they operationalize that construct.\n"
-        "5. A clock timestamp is not a task duration unless the study context explicitly says it is an outcome measure.\n"
-        "6. If multiple candidates seem plausible, choose the one best supported by construct wording, instrument names, and manuscript context.\n\n"
+        "5. A clock timestamp is not a task duration unless the study context explicitly says it is an "
+        "outcome measure.\n"
+        "6. If multiple candidates seem plausible, choose the one best supported by construct wording, "
+        "instrument names, and manuscript context.\n\n"
         f"Raw column name: {raw_column_name}\n"
         "Candidate reference:\n"
         f"{candidate_reference}\n"

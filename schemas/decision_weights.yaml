@@ -1,0 +1,5 @@
+# Weights of opendv/decision_mapping.py (class Weights), fitted on the development studies with
+#   python -m opendv.analysis.decision_benchmark fit
+# One entry per model; `none` uses the column names alone. A model without an entry is used as it is.
+none: {match: 11.2, model: 0.0, none: 5.087}
+tev1:0.8b: {match: 5.134, model: 0.415, none: 2.729}
