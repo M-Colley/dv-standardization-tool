@@ -138,5 +138,5 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
-# Every spreadsheet is opened with a named engine (opendv.data_loaders.spreadsheet_engine).
-filterwarnings = ["error:The default engine for reading"]
+# A call that pandas 4 removes or changes fails the tests, if it is in the code of this repository.
+filterwarnings = ["error::pandas.errors.Pandas4Warning:(opendv|analyses|scripts|test)"]

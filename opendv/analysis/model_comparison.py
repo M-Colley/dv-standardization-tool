@@ -175,7 +175,7 @@ def cluster_sums(reference: pd.DataFrame, candidate: pd.DataFrame) -> pd.DataFra
     """Per cluster, both models' summed numerators and denominators (num_ref, den_ref, num_cand, den_cand)."""
     ref = reference.groupby("cluster")[["num", "den"]].sum()
     cand = candidate.groupby("cluster")[["num", "den"]].sum()
-    joined = ref.join(cand, how="outer", lsuffix="_ref", rsuffix="_cand").fillna(0.0)
+    joined = ref.join(cand, how="outer", suffixes=("_ref", "_cand")).fillna(0.0)
     return joined.sort_index()
 
 
@@ -454,7 +454,7 @@ def shortlists_by_model(
                 rows.append({"answer": answer, "outcome": outcome, "contrast": f"dense_h - definition, {model}",
                              "difference": paired_difference(sums[model]), "ci_low": low, "ci_high": high,
                              "p_unadjusted": paired_permutation_p(sums[model], n_perm, seed)})
-            joined = sums[CANDIDATE].join(sums[REFERENCE], how="outer", lsuffix="_c", rsuffix="_r").fillna(0.0)
+            joined = sums[CANDIDATE].join(sums[REFERENCE], how="outer", suffixes=("_c", "_r")).fillna(0.0)
             arrays = {name: joined[name].to_numpy(dtype=float) for name in joined}
             picks = np.random.default_rng(seed).integers(0, len(joined), size=(n_boot, len(joined)))
             boot = _shortlist_gain(arrays, "c", picks) - _shortlist_gain(arrays, "r", picks)

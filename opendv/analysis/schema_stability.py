@@ -690,7 +690,7 @@ def flip_table(
     key = ITEM_KEY
     base = answers[answers["perturbation"] == "base"].set_index(key)
     rows = answers[answers["perturbation"] != "base"].join(
-        base[[answer, "prompt_sha256", "shortlist", "llm_error"]], on=key, rsuffix="_base"
+        base[[answer, "prompt_sha256", "shortlist", "llm_error"]], on=key, suffixes=("", "_base")
     )
     out = rows[key + ["perturbation", "label_kind", "gold"]].copy()
     # Plain lists with None for "no DV" (pandas would turn None into NaN, and NaN != NaN).
