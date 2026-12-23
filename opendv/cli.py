@@ -236,10 +236,11 @@ def _run_module(name: str, argv: list[str]) -> None:
     module, _, extra = _MODULE_COMMANDS[name]
     try:
         run = importlib.import_module(module).main
-    except ModuleNotFoundError as exc:
+    except ImportError as exc:
         if not extra:
             raise
-        sys.exit(f"opendv {name}: {install_hint(exc.name, extra)}")
+        package = (exc.name or extra).partition(".")[0]
+        sys.exit(f"opendv {name}: {exc}. {install_hint(package, extra)}")
     sys.exit(run(argv))
 
 

@@ -6,6 +6,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from types import ModuleType
 
 import pandas as pd
 import pytest
@@ -58,6 +59,13 @@ def test_a_command_names_the_extra_that_it_needs(folder, monkeypatch, capsys, pa
     message = f"{opendv(monkeypatch, *argv)}{capsys.readouterr().err}"
     assert f"The extra {extra} installs it" in message and f"opendv-hci[{extra}] @ git+https://" in message
     assert not (folder / "out" / "run_summary.json").exists()
+
+
+def test_an_old_version_of_a_package_is_named(monkeypatch):
+    monkeypatch.setitem(sys.modules, "mcp.server", ModuleType("mcp.server"))  # without MCPServer, as in mcp 1.x
+    monkeypatch.delitem(sys.modules, "opendv.mcp_server", raising=False)
+    message = opendv(monkeypatch, "mcp")
+    assert "MCPServer" in message and "The package mcp is missing or too old." in message
 
 
 def test_question_texts_without_the_sentence_model_name_the_extra_and_the_option(monkeypatch):
