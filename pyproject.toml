@@ -43,6 +43,7 @@ dependencies = [
     "pyarrow>=26.0.0",
     "ruamel.yaml>=0.19.1",
     "pyreadstat>=1.3.9",  # SPSS (.sav) tables
+    "python-calamine>=0.11.0",  # .xls and .ods tables
     "statsmodels>=0.15.0",  # power analysis
 ]
 

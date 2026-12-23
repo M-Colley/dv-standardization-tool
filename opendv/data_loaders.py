@@ -265,6 +265,11 @@ def _load_text_table(path: Path, **read_kwargs: Any) -> pd.DataFrame:
         ) from exc
 
 
+def spreadsheet_engine(name: str | Path) -> str | None:
+    """The pandas engine for a spreadsheet: calamine for .xls and .ods, else the default of pandas."""
+    return "calamine" if Path(name).suffix.lower() in {".xls", ".ods"} else None
+
+
 @_register_format(".xlsx", ".xls", ".xlsm", ".ods")
 def _load_excel(path: Path, **parse_kwargs: Any) -> pd.DataFrame:
     """Load an Excel workbook, auto-selecting the most data-rich sheet.
@@ -272,15 +277,8 @@ def _load_excel(path: Path, **parse_kwargs: Any) -> pd.DataFrame:
     *parse_kwargs* go to ``pandas.ExcelFile.parse`` for every sheet (the
     ``skip_rows`` table option passes ``skiprows``).
     """
-    try:
-        xl = pd.ExcelFile(path)
-    except ImportError as exc:
-        raise ImportError(
-            "Reading Excel files requires openpyxl: pip install openpyxl"
-        ) from exc
-
     # Closed on exit: an open workbook stays locked on Windows.
-    with xl:
+    with pd.ExcelFile(path, engine=spreadsheet_engine(path)) as xl:
         if len(xl.sheet_names) == 1:
             return xl.parse(xl.sheet_names[0], **parse_kwargs)
 
@@ -807,16 +805,16 @@ def load_input_file(
     if "sheet" in options or "header" in options:
         if suffix not in _SPREADSHEET_SUFFIXES:
             raise ValueError(f"'sheet' and 'header' apply to spreadsheets, not '{path.name}'")
-        sheet = options.get("sheet", 0)
+        sheet, engine = options.get("sheet", 0), spreadsheet_engine(path)
         if isinstance(sheet, list):
             # Several sheets of one layout (e.g. one per subscale), stacked with their name.
-            frames = pd.read_excel(path, sheet_name=sheet, header=header, **read_kwargs)
+            frames = pd.read_excel(path, sheet_name=sheet, header=header, engine=engine, **read_kwargs)
             if SHEET_COLUMN in {str(c).strip() for frame in frames.values() for c in frame.columns}:
                 raise ValueError(f"'{path.name}' already has a '{SHEET_COLUMN}' column")
             df = pd.concat([frame.assign(**{SHEET_COLUMN: name}) for name, frame in frames.items()],
                            ignore_index=True)
         else:
-            df = pd.read_excel(path, sheet_name=sheet, header=header, **read_kwargs)
+            df = pd.read_excel(path, sheet_name=sheet, header=header, engine=engine, **read_kwargs)
     elif read_kwargs and suffix in _SPREADSHEET_SUFFIXES:
         df = _load_excel(path, **read_kwargs)
     elif read_kwargs and suffix in _TEXT_TABLE_SUFFIXES:

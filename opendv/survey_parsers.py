@@ -31,6 +31,7 @@ import pandas as pd
 # and the SurveyParser ABC. Re-exported here so existing imports
 # (``from opendv.survey_parsers import SurveyParser`` etc.) continue to
 # work after the Wave C extraction.
+from opendv.data_loaders import spreadsheet_engine
 from opendv.survey_parser_base import (
     SurveyParser,
     _detect_delimiter,
@@ -265,7 +266,7 @@ class LimeSurveyParser(SurveyParser):
         # ------------------------------------------------------------------
         suffix = file_path.suffix.lower()
         if suffix in (".xlsx", ".xls"):
-            df = pd.read_excel(file_path)
+            df = pd.read_excel(file_path, engine=spreadsheet_engine(file_path))
         else:
             encoding = _detect_encoding(file_path)
             with file_path.open("r", encoding=encoding, errors="replace") as fh:

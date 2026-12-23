@@ -10,6 +10,7 @@ This document logs human-readable updates to the repo's functionality, structure
 
 - **A study fails if its mapping cannot be read.** The batch had continued without the mapping that the manifest names, and it ended with exit code 0. The study lost its declared scales, reversed items and excluded rows.
 - **A missing package is named together with the extra that installs it.** This concerns `suggest`, `ui`, `batch --llm-backend decision`, `batch --llm-backend generative`, and tables whose column names are question texts.
+- **`.xls` and `.ods` tables can be read.** No package for these formats had been installed, and the message recommended one that does not read them. The new dependency `python-calamine` (MIT licence) reads both.
 - **`mapping_path` works outside the repository.** A relative path starts at the source, at the current folder or at the package, which contains the mappings of the corpus.
 - **The example in the README runs after the installation.** It combines three studies, downloads 20 MB and takes about a minute. The old `sources_manifest_example.yaml` downloaded 6.3 GB. Six of its 12 studies did not name their curated mapping, the 4TU record had no mapping, and the ACM Digital Library blocks the download of another. `analyses/opendv_corpus/sources_manifest.yaml` lists the other ten studies with their mappings.
 - **Another `max_file_mb` fetches a record again.** The cache had kept the old selection of files.

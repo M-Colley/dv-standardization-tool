@@ -15,6 +15,7 @@ import yaml
 from opendv import cli
 from opendv import header_matching as hm
 from opendv import run_batch_standardization as rb
+from opendv.convert_dv import load_input_file
 from opendv.mapping_check import read_mapping
 
 REPO = Path(__file__).resolve().parents[1]
@@ -74,6 +75,16 @@ def test_question_texts_without_the_sentence_model_name_the_extra_and_the_option
     questions = [f"How much did you like part {i} of it?" for i in range(6)]
     with pytest.raises(ModuleNotFoundError, match=r"opendv-hci\[transformers\].*--no-header-matching"):
         hm.match_headers(questions, questions, {})
+
+
+# ── file types ───────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("name", ["table.xls", "table.ods"])
+def test_the_installation_reads_older_excel_and_opendocument_tables(name):
+    table = load_input_file(str(REPO / "tests" / "fixtures" / name))
+    assert table.to_dict("list") == {
+        "participant_id": [1, 2, 3], "Größe": [4.5, 5.0, 6.0], "condition": ["A", "B", "A"]}
+    assert len(load_input_file(str(REPO / "tests" / "fixtures" / name), options={"sheet": 0, "skip_rows": [0]})) == 2
 
 
 # ── the study mapping ────────────────────────────────────────────────────────
