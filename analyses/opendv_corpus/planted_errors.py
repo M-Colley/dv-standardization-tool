@@ -5,14 +5,18 @@ once in every study and measure where it can occur, and the checks of ``opendv.d
 data. An error counts as found when a check names the changed measure and did not name it before.
 
 * ``shorter scale``: the study used a shorter rating scale than the measure has, and the mapping does not say so.
-  Only scales that the analysis then reads wrongly are planted. It recognises the others by itself.
+  Only scales that the analysis then reads wrongly are planted. It recognises the others by itself. Scales that end
+  at 5, 7, 10 or 20 and scales that end at 4, 6 or 8 are planted separately, because the checks know the first ones.
 * ``shorter scale in one part``: the same in one file or column of the study.
-* ``reversed item``: one item of a questionnaire runs in the opposite direction.
-* ``swapped measures``: the columns of two measures on the same scale are exchanged.
+* ``reversed item``: one item of a questionnaire runs in the opposite direction. The items of the SUS and the
+  performance item of the NASA-TLX correlate less with the others, so they are counted separately.
+* ``swapped measures``: the columns of two measures on the same scale are exchanged. Every measure is in one pair
+  at most.
 * ``wrong time unit``: milliseconds instead of seconds or the reverse, with a header that names no unit.
-* ``summary rows``: the column means and standard deviations stand below the participants, with two decimals,
-  in one table per study.
+* ``summary rows``: the column means and standard deviations stand below the participants in one table per study,
+  with two decimals, with one, and as whole numbers.
 
+Scores that the analysis computes from their items are no columns of a study, so no error is planted in them.
 ``planted_errors.csv`` holds the shares with 95% bootstrap intervals over studies.
 
     python -m analyses.opendv_corpus.planted_errors --batch data/processed/corpus88
@@ -40,11 +44,12 @@ from opendv import human_reference as reference
 from opendv.analysis import multi_study_analysis as msa
 from opendv.analysis.contrast_meta_analysis import StudyDesign, load_study_designs
 from opendv.instruments import KEYING_MIN_ITEMS, keying_check, load_instruments
-from opendv.value_labels import answers_near_the_end, find_summary_rows
+from opendv.value_labels import find_summary_rows, highest_answers
 
 OUT = Path(__file__).resolve().parent / "planted_errors.csv"
-#: Rating scales that a study can use without saying so.
-SCALES = ((1, 5), (1, 7), (0, 10), (1, 10), (0, 20))
+#: Rating scales that a study can use without saying so, by their highest answer.
+SCALES = {"to 5, 7, 10 or 20": ((1, 5), (1, 7), (0, 10), (1, 10), (0, 20)),
+          "to 4, 6 or 8": ((0, 4), (1, 4), (0, 6), (1, 6), (1, 8))}
 FILE = msa.SOURCE_FILE_COLUMN
 Change = Callable[[pd.Series], pd.Series]
 
@@ -61,9 +66,13 @@ class Study:
         for column in map(str, df.columns):
             base = re.sub(r"__(dup|item)_\d+$", "", column)
             dv = msa._canonicalize_dv_name(base)
-            if dv and dv in info and column not in averaged and column not in msa._computed_scores() \
-                    and msa._dv_numbers(df[column], dv) is not None and df[column].count() >= 5:
+            if dv and dv in info and column not in averaged and msa._dv_numbers(df[column], dv) is not None \
+                    and df[column].count() >= 5:
                 self.columns.setdefault(dv, []).append(column)
+        scores = [c for i in load_instruments() for score in i.scores for c in self.columns.get(score.dv, [])]
+        raw = df.drop(columns=scores)
+        for column in set(msa.add_derived_scale_scores(raw)) - set(raw):
+            self.columns.pop(msa._canonicalize_dv_name(column), None)
         self.before = self.flags(df, list(self.columns))
         self.checks = self.compared(df)
 
@@ -74,11 +83,10 @@ class Study:
             for column in self.columns.get(dv, []):
                 numbers = msa._dv_numbers(df[column], dv)
                 for file, values in numbers.dropna().groupby(df[FILE]):
-                    n_highest, n_near = answers_near_the_end(values)
                     rows.append((self.name, file, dv, "value", len(values), values.mean(), values.std(), values.min(),
-                                 values.max(), n_highest, n_near))
+                                 values.max(), highest_answers(values)))
         return pd.DataFrame(rows, columns=["source_id", "dataset_id", "canonical_dv", "original_alias", "n", "mean",
-                                           "sd", "min", "max", "n_highest", "n_near_highest"])
+                                           "sd", "min", "max", "highest_answers"])
 
     def flags(self, df: pd.DataFrame, dvs: list[str]) -> set[tuple[str, str]]:
         """``(check, measure)`` of the scale and unit checks."""
@@ -108,7 +116,7 @@ class Study:
         """The first check that names a changed measure and did not name it before."""
         related = {dv for dv in self.columns for group in [checks._QUESTIONNAIRE.get(dv, dv)]
                    if group in {checks._QUESTIONNAIRE.get(d, d) for d in dvs}} | dvs
-        new = {check for check, dv in self.flags(df, sorted(related)) - self.before if dv in related}
+        new = {check for check, dv in self.flags(df, sorted(related)) - self.before if dv in dvs}
         if new:
             return min(new)
 
@@ -162,20 +170,20 @@ def plant(study: Study, rng: np.random.Generator) -> Iterator[dict]:
 
     scaled = list(groups(study))
     for dvs, used, scale, answers in scaled:
-        columns = [c for dv in dvs for c in study.columns[dv]]
-        wrong = [new for new in SCALES if new[1] - new[0] < used[1] - used[0]
-                 and msa._detect_scale_range(rescaled(answers, used, new), scale) != new]
-        if not wrong:
-            continue
-        new = wrong[rng.integers(len(wrong))]
-        yield case("shorter scale", dvs, changed(study, columns, lambda x, a=used, b=new: rescaled(x, a, b)))
-        parts = sorted({(str(file), column) for column in columns
-                        for file in study.df.loc[study.df[column].notna(), FILE].unique()})
-        files = sorted({file for file, _ in parts})
-        if len(parts) > len(dvs):  # more than one file, or conditions side by side
-            file = files[rng.integers(len(files))]
-            part = columns if len(files) > 1 else [columns[rng.integers(len(columns))]]
-            yield case("shorter scale in one part", dvs, changed(
+        columns = {c: dv for dv in dvs for c in study.columns[dv]}
+        files = sorted({str(file) for c in columns for file in study.df.loc[study.df[c].notna(), FILE].unique()})
+        for ends, scales in SCALES.items():
+            shorter = [new for new in scales if new[1] - new[0] < used[1] - used[0]]
+            misread = [new for new in shorter if msa._detect_scale_range(rescaled(answers, used, new), scale) != new]
+            if misread:
+                new = misread[rng.integers(len(misread))]
+                yield case(f"shorter scale {ends}", dvs, changed(
+                    study, list(columns), lambda x, a=used, b=new: rescaled(x, a, b)))
+            if not shorter or (len(files) == 1 and len(columns) == len(dvs)):
+                continue  # neither several files nor conditions side by side
+            new, file = shorter[rng.integers(len(shorter))], files[rng.integers(len(files))]
+            part = list(columns) if len(files) > 1 else [list(columns)[rng.integers(len(columns))]]
+            yield case(f"shorter scale {ends} in one part", sorted({columns[c] for c in part}), changed(
                 study, part, lambda x, a=used, b=new: rescaled(x, a, b), study.df[FILE].astype(str) == file))
 
     for instrument in load_instruments():
@@ -183,25 +191,25 @@ def plant(study: Study, rng: np.random.Generator) -> Iterator[dict]:
         used = next((used for dvs, used, _, _ in scaled if items and items[0] in dvs), None)
         if len(items) < KEYING_MIN_ITEMS or used is None:
             continue
-        item = items[rng.integers(len(items))]
-        df = changed(study, study.columns[item], lambda x, scale=used: scale[0] + scale[1] - x)
+        for item in items:
+            df = changed(study, study.columns[item], lambda x, scale=used: scale[0] + scale[1] - x)
+            before, after = ({str(file) for file, rows in table.groupby(FILE)
+                              if any(hit["item"] == item for hit in keying_check(rows, [instrument]))}
+                             for table in (study.df, df))
+            kind = {"performance": "performance item", "sus": "SUS item"}
+            yield case(f"reversed {kind.get(item) or kind.get(instrument.id, 'item')}", [item], df,
+                       "item direction" if after - before else None)
 
-        before, after = ({str(file) for file, rows in table.groupby(FILE)
-                          if any(hit["item"] == item for hit in keying_check(rows, [instrument]))}
-                         for table in (study.df, df))
-        yield case("reversed item", [item], df, "item direction" if after - before else None)
-
-    alone = [(dv, used) for dvs, used, _, _ in scaled for dv in dvs
-             if len(study.columns[dv]) == 1 and dv in set(study.checks["measure"])]
-    order = rng.permutation(len(alone))
-    pairs = [(alone[i], alone[j]) for i, j in zip(order[::2], order[1::2], strict=False)]
-    for (x, used), (y, other) in pairs:
-        if used != other:
-            continue
-        a, b = study.columns[x][0], study.columns[y][0]
-        df = study.df.copy(deep=False)
-        df[a], df[b] = study.df[b], study.df[a]
-        yield case("swapped measures", [x, y], msa.add_derived_scale_scores(df))
+    alike: dict[tuple[float, float], list[str]] = {}
+    for dvs, used, _, _ in scaled:
+        alike.setdefault(used, []).extend(dv for dv in dvs if len(study.columns[dv]) == 1)
+    for dvs in alike.values():
+        order = [dvs[i] for i in rng.permutation(len(dvs))]
+        for x, y in zip(order[::2], order[1::2], strict=False):
+            a, b = study.columns[x][0], study.columns[y][0]
+            df = study.df.copy(deep=False)
+            df[a], df[b] = study.df[b], study.df[a]
+            yield case("swapped measures", [x, y], msa.add_derived_scale_scores(df))
 
     unit_of = {dv: info["primary_unit"] for dv, info in msa._load_dv_measurement_metadata().items()}
     for dv, columns in study.columns.items():
@@ -217,10 +225,12 @@ def plant(study: Study, rng: np.random.Generator) -> Iterator[dict]:
             tables.append((str(file), table))
     if tables:
         file, table = tables[rng.integers(len(tables))]
-        below = pd.concat([table, pd.DataFrame([table.mean().round(2), table.std().round(2)])], ignore_index=True)
-        hits = {hit["row"] for hit in find_summary_rows(below)} & {len(table), len(table) + 1}
-        yield {"error": "summary rows", "study": study.name, "measure": file,
-               "found_by": "summary rows" if hits else ""}
+        for decimals, precision in ((2, "two decimals"), (1, "one decimal"), (0, "whole numbers")):
+            below = pd.concat([table, pd.DataFrame([table.mean().round(decimals), table.std().round(decimals)])],
+                              ignore_index=True)
+            hits = {hit["row"] for hit in find_summary_rows(below)} & {len(table), len(table) + 1}
+            yield {"error": f"summary rows, {precision}", "study": study.name, "measure": file,
+                   "found_by": "summary rows" if hits else ""}
 
 
 def run_study(task: tuple[int, str, pd.DataFrame]) -> tuple[list[dict], int]:

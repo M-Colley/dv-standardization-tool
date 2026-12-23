@@ -19,7 +19,7 @@ import stat
 import subprocess
 import sys
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Container
 from concurrent.futures import Future, ProcessPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -233,7 +233,6 @@ from opendv.sources.osf import (
     _iter_osf_node_ids,
 )
 from opendv.value_labels import (
-    answers_near_the_end,
     apply_missing_values,
     apply_reverse_keying,
     apply_row_exclusions,
@@ -241,6 +240,7 @@ from opendv.value_labels import (
     apply_unit_conversions,
     apply_value_labels,
     find_summary_rows,
+    highest_answers,
     recode_negative_answer_codes,
     recode_survey_answer_codes,
 )
@@ -1245,6 +1245,7 @@ def _summarize_dataset(
     mapping_debug_records: list[dict[str, Any]],
     dataset_type: str,
     composite_records: list[dict[str, Any]] | None = None,
+    rated: Container[str] = (),
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     # build_original_column_lookup only reads df.columns — no copy needed.
     original_lookup = build_original_column_lookup(original_df, mapping)
@@ -1299,7 +1300,6 @@ def _summarize_dataset(
         else:
             numeric_series = pd.to_numeric(series, errors="coerce")
         n_valid = int(numeric_series.count())
-        n_highest, n_near_highest = answers_near_the_end(numeric_series)
 
         records.append(
             {
@@ -1320,8 +1320,7 @@ def _summarize_dataset(
                 # Observed range, shown to reviewers next to the DV's canonical range.
                 "min": float(numeric_series.min()) if n_valid else None,
                 "max": float(numeric_series.max()) if n_valid else None,
-                "n_highest": n_highest,
-                "n_near_highest": n_near_highest,
+                "highest_answers": highest_answers(numeric_series) if base_canonical in rated else None,
                 # LLM rows are unreviewed suggestions, not high-confidence mappings.
                 "review_flag": (
                     mapping_record.get("mapping_method") == "llm" or base_canonical in unknown_column_set
@@ -1956,6 +1955,7 @@ def _process_dataset(
             mapping_debug_records,
             dataset_type,
             composite_records=composite_records,
+            rated=families.canonical_ranges,
         )
         if row_exclusion_report:
             quality["rows_excluded"] = row_exclusion_report

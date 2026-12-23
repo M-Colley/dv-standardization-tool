@@ -193,16 +193,20 @@ def study_relations(study: str, df: pd.DataFrame, participant: pd.Series) -> lis
     return rows
 
 
-def batch_tables(input_dir: Path, only: Iterable[str] | None = None,
-                 with_relations: bool = True) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """The measures and relations tables of a standardized batch (*input_dir* holds one folder per study)."""
-    studies = msa.load_studies(input_dir, skip_files_without_dvs=True, llm_columns="exclude",
-                               column_provenance=msa.load_column_provenance(input_dir.parent / "meta_view.csv"))
+def load_batch(input_dir: Path) -> dict[str, pd.DataFrame]:
+    """The studies of a standardized batch as the analysis reads them, without the columns that a model mapped
+    (*input_dir* holds one folder per study)."""
+    return msa.load_studies(input_dir, skip_files_without_dvs=True, llm_columns="exclude",
+                            column_provenance=msa.load_column_provenance(input_dir.parent / "meta_view.csv"))
+
+
+def study_tables(studies: Mapping[str, pd.DataFrame], with_relations: bool = True) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The measures and relations tables of the loaded *studies*."""
     registry = load_study_designs(DEFAULT_DESIGNS_PATH)
     measures: list[dict] = []
     pairs: list[dict] = []
     for study, df in sorted(studies.items()):
-        participant = None if only and study not in only else msa._participant_ids(study, df)
+        participant = msa._participant_ids(study, df)
         if participant is not None:
             design = registry.studies.get(study) or StudyDesign(study, ())
             measures += study_measures(study, df, participant, design)
@@ -212,7 +216,7 @@ def batch_tables(input_dir: Path, only: Iterable[str] | None = None,
 
 def build(input_dir: Path, relations_csv: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     """The two reference tables from a standardized corpus and its cross-study relations."""
-    measures, _ = batch_tables(input_dir, with_relations=False)
+    measures, _ = study_tables(load_batch(input_dir), with_relations=False)
     pairs = pd.read_csv(relations_csv)
     pairs = pairs[(pairs["level"] == "curated") & (pairs["association"] == "between_person")
                   & pairs["dv_x"].isin(_scales().keys()) & pairs["dv_y"].isin(_scales().keys())]

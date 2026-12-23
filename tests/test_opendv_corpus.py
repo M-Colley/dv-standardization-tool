@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import yaml
 
@@ -110,3 +111,32 @@ def test_corpus_manifest_points_at_corrected_copies():
     for sid, spec in corrections.CORRECTIONS.items():
         assert by_id[sid]["mapping_path"].startswith("analyses/opendv_corpus/mappings/")
         assert by_id[sid]["mapping_corrected_from"] == spec["frozen"]
+
+
+# ── planted errors ───────────────────────────────────────────────────────────
+
+def test_errors_are_planted_in_every_measure_that_a_study_recorded():
+    from analyses.opendv_corpus import planted_errors as pe
+    from opendv import human_reference as hr
+    from opendv.analysis.contrast_meta_analysis import StudyDesign
+
+    rng = np.random.default_rng(2)
+    level = rng.integers(3, 15, 40)
+    items = ["mental_demand", "physical_demand", "temporal_demand", "performance", "effort", "frustration"]
+    table = pd.DataFrame({item: np.clip(level + rng.integers(-3, 6, 40), 0, 20) for item in items})
+    table = table.assign(TLX_SCORE=table[items].mean(axis=1), trust_rating=rng.integers(1, 8, 40),
+                         aesthetics_rating=rng.integers(1, 8, 40), **{pe.FILE: "a.csv"})
+    study = pe.Study("s", pe.msa.add_derived_scale_scores(table), pd.Series(range(40)), StudyDesign("s", ()),
+                     hr.load_reference())
+    cases = pd.DataFrame(pe.plant(study, rng))
+    planted = {error: set(", ".join(rows["measure"]).split(", ")) for error, rows in cases.groupby("error")}
+    # The analysis computes the total from the items and ignores the study's own.
+    assert not {"TLX_SCORE", "nasa_tlx_score"} & set().union(*planted.values())
+    assert planted["reversed item"] | planted["reversed performance item"] == set(items)
+    assert planted["shorter scale to 4, 6 or 8"] == {*items, "trust_rating", "aesthetics_rating"}
+    assert {f"summary rows, {kind}" for kind in ("two decimals", "one decimal", "whole numbers")} < set(planted)
+    assert not any("one part" in error for error in planted)  # one file, one column per measure
+    assert planted["swapped measures"] == {*items, "trust_rating", "aesthetics_rating"}  # pairs on the same scale
+    assert "trust_rating" in cases.loc[cases["measure"].str.contains("aesthetics") & (
+        cases["error"] == "swapped measures"), "measure"].item()
+    assert (cases.loc[cases["error"] == "summary rows, two decimals", "found_by"] != "").all()

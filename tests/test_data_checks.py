@@ -11,7 +11,7 @@ import pytest
 from opendv import data_checks as dc
 from opendv import human_reference as hr
 from opendv.instruments import load_instruments, total_check
-from opendv.value_labels import answers_near_the_end, find_summary_rows
+from opendv.value_labels import find_summary_rows, highest_answers
 
 
 def _answers(rows=24, columns=5, seed=0):
@@ -92,15 +92,15 @@ def test_answers_that_end_at_a_shorter_scale_are_found():
 def _column(dv, values, file="a.csv", alias="x"):
     """The row of meta_view.csv for one column."""
     values = pd.Series(values, dtype=float)
-    n_highest, n_near_highest = answers_near_the_end(values)
     return {"source_id": "s", "dataset_id": file, "canonical_dv": dv, "original_alias": alias, "n": values.count(),
             "min": values.min(), "max": values.max(), "mean": values.mean(), "sd": values.std(),
-            "n_highest": n_highest, "n_near_highest": n_near_highest}
+            "highest_answers": highest_answers(values)}
 
 
-def test_answers_near_the_end_counts_the_three_highest_values():
-    assert answers_near_the_end(pd.Series([1, 2, 3, 3, 3, 4, 5, 5, None])) == (2, 3)
-    assert answers_near_the_end(pd.Series([1, 2, 2])) == (None, None)
+def test_the_highest_answers_are_counted():
+    assert highest_answers(pd.Series([1, 2, 3, 3, 3, 4, 5, 5, None])) == "5:2 4:1 3:3 2:1 1:1"
+    assert highest_answers(pd.Series([-3, 0.5, 0.5]), shown=1) == "0.5:2"
+    assert highest_answers(pd.Series([], dtype=float)) is None
 
 
 def test_a_scale_that_ends_where_many_participants_answered_is_found():
@@ -120,9 +120,37 @@ def test_a_file_that_stops_at_the_end_of_a_shorter_scale_is_found():
     assert [(hit["where"], "b.csv" in hit["finding"]) for hit in found] == [("trust_rating", True)]
     few = _column("trust_rating", [1, 2, 2, 3, 3, 3, 4, 4, 5], "b.csv")
     assert dc.mixed_scales(pd.DataFrame([long, few])) == []
+    # The end of the shorter scale does not matter, and one of several columns can have it.
+    columns = [_column("trust_rating", [2, 4, 5, 6, 7] * 16), _column("trust_rating", [1, 2, 3, 4, 6] * 16, alias="y")]
+    assert "'y'" in dc.mixed_scales(pd.DataFrame(columns))[0]["finding"]
+    # Two items differ by nature.
+    items = [_column("AOA1", [1, 2, 3, 4, 5] * 8), _column("AOA2", [1, 2, 3, 3, 3] * 8)]
+    assert dc.mixed_scales(pd.DataFrame(items)) == []
     # One file per participant: a participant can stay in a part of the scale.
     participants = [_column("trust_rating", [1, 2, 3, 4, 5] * 8, f"p{i}.csv") for i in range(11)]
     assert dc.mixed_scales(pd.DataFrame([long, *participants])) == []
+
+
+def test_answers_that_fit_no_common_scale_are_found():
+    parts = [_column("perceived_safety", [-3, 0, 1, 3] * 8), _column("perceived_safety", [1, 2, 4, 5] * 8, "b.csv")]
+    assert "no common scale" in dc.mixed_scales(pd.DataFrame(parts))[0]["finding"]
+
+
+def test_a_measure_from_minus_3_to_3_can_be_asked_on_a_shorter_scale():
+    # The analysis reads answers from 1 to 6 on a scale from 1 to 7.
+    found = dc.short_scales(pd.DataFrame([_column("perceived_safety", [1, 2, 3, 4, 5, 6] * 20)]))
+    assert "no answer above 6 on a scale from 1 to 7" in found[0]["finding"]
+
+
+def test_a_total_in_another_file_than_its_items_is_found():
+    items = _questionnaire("nasa_tlx_raw", 100)
+    file = dc.msa.SOURCE_FILE_COLUMN
+    raw = items.assign(participant_id=[f"P{i:03}" for i in range(30)], **{file: "items.csv"})
+    for total, findings in ((items.mean(axis=1), 0), (items["effort"], 1)):
+        own = pd.DataFrame({"TLX_SCORE": total, "participant_id": [f"p-{i}" for i in range(30)], file: "totals.csv"})
+        found = dc.totals_across_files({"s": pd.concat([raw, own], ignore_index=True)})
+        assert len(found) == findings
+    assert "30 participants" in found[0]["finding"]
 
 
 def _questionnaire(instrument, high, rows=30, seed=3):
@@ -159,7 +187,7 @@ def test_check_batch_collects_the_findings_of_every_check(tmp_path, monkeypatch)
                                         "original_column": "perf"}],
         "questionnaire_total_warnings": [
             {"instrument": "nasa_tlx_raw", "score": "TLX_SCORE", "problem": "other formula", "n": 9, "own_mean": 50.0,
-             "items_mean": 45.0},
+             "items_mean": 45.0, "r": 0.9},
             {"instrument": "ssq", "score": "ssq_nausea", "problem": "impossible values", "n": 9, "step": 9.54,
              "example": 14.29}],
     }), encoding="utf-8")
@@ -168,7 +196,8 @@ def test_check_batch_collects_the_findings_of_every_check(tmp_path, monkeypatch)
     others = pd.DataFrame([[f"o{i}", "effort", 30, 60, 9.0 + i / 5, 4.0, 4.5 + i / 9, 0.4, 0, 0, ""] for i in range(8)],
                           columns=hr.MEASURE_COLUMNS)
     pairs = pd.DataFrame(columns=hr.RELATION_COLUMNS)
-    monkeypatch.setattr(hr, "batch_tables", lambda *_: (measures, pairs))
+    monkeypatch.setattr(hr, "load_batch", lambda _: {"s": pd.DataFrame({"effort": [1.0]})})
+    monkeypatch.setattr(hr, "study_tables", lambda studies: (measures[measures["study"].isin(list(studies))], pairs))
     monkeypatch.setattr(hr, "load_reference", lambda: (others, pairs))
     table = dc.check_batch(tmp_path)
     assert set(table["check"]) == {"summary rows", "item direction", "questionnaire totals", "mixed scales",
@@ -201,6 +230,11 @@ def test_a_header_that_names_another_unit_is_found_unless_the_mapping_converts_i
     assert [(hit["where"], hit["finding"]) for hit in found] == [
         ("task_completion_time", "the header names ms, the measure is in s: 'Duration (ms)'")]
     assert dc.units(table, {"s": {"Duration (ms)"}}) == []
+
+
+def test_the_smallest_time_gap_is_no_time_in_minutes():
+    assert dc.units(pd.DataFrame([_timed("ttc", "TTC.min", 4), _timed("headway", "THW_min", 4)]), {}) == []
+    assert len(dc.units(pd.DataFrame([_timed("task_completion_time", "Duration_min", 4)]), {})) == 1
 
 
 def test_a_time_of_more_than_four_hours_is_found():

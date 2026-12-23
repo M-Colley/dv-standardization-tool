@@ -7,15 +7,17 @@
 - **summary rows**: rows below the participants that hold the column means, standard deviations or
   sums. They would count as participants. Remedy: ``exclude_rows`` in the study mapping.
 - **mixed scales**: files or columns of one study hold the same measure on different scales. The
-  analysis detects one scale per study and measure, so the others end up too small. Remedy:
-  ``scale_conversions``, with ``files`` when the column names are the same.
+  analysis detects one scale per study and measure, so the others end up too small, or no scale fits
+  and the measure is not pooled. A part is reported if it fits a scale of half the length, or if chance
+  would hardly place all the higher answers in the other parts. Remedy: ``scale_conversions``, with
+  ``files`` when the column names are the same.
 - **short scales**: no answer exceeds a value that ends a shorter common scale (5 on a measure from 1
   to 7) or that many participants chose. On a longer scale, some of them would have chosen the next
   value. The analysis pools the answers as if the study had used the longer scale.
   Remedy: ``scale_conversions``, when the study's documentation confirms the shorter scale.
 - **questionnaire totals**: a study's own total differs from the total of its items, or its values are
   impossible for whole answers. The study then used weights, percentages or another formula, or an
-  item runs in the opposite direction.
+  item runs in the opposite direction. The items can stand in another file than the total.
 - **units**: the header of a column names another unit than the measure has, a time in seconds lasts for
   hours, or a time in milliseconds is too short. Remedy: ``unit_conversions``, or no label when the column
   holds something else.
@@ -33,7 +35,8 @@
   measure, an undeclared scale and an item that runs in the opposite direction. A study can also
   simply be unusual, so every finding needs a look at the data.
 
-The checks miss some errors: a shorter scale stays hidden when few participants chose its highest value.
+The checks miss some errors: a scale that is one step shorter stays hidden when few participants chose its
+highest value, and two exchanged measures mostly have similar values.
 ``analyses/opendv_corpus/planted_errors.py`` measures how many errors they find.
 
 Exit code 1 when there are findings.
@@ -46,14 +49,15 @@ import contextlib
 import json
 import re
 import sys
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 from opendv.analysis import multi_study_analysis as msa
-from opendv.instruments import load_instruments
+from opendv.instruments import item_column_names, load_instruments, normalize_column_name, total_check
 
 FINDING_COLUMNS = ["study", "check", "where", "finding"]
 #: Upper ends of common rating scales.
@@ -81,10 +85,15 @@ def _rated(meta_view: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, tuple[float
     table = _measure_columns(meta_view)
     if "composite_items" in table:
         table = table[table["composite_items"].isna()]
-    for column in ("n_highest", "n_near_highest"):  # batches before 2026-12-22 lack them
-        table[column] = pd.to_numeric(table.get(column, pd.Series(np.nan, table.index)), errors="coerce")
+    table["counts"] = [_counts(text) for text in table.get("highest_answers", [None] * len(table))]
     table["scale_group"] = table["dv"].map(_QUESTIONNAIRE).fillna(table["dv"])
     return table[table["dv"].isin(list(ranges)) & (table["n"] >= 5)].dropna(subset=["min", "max"]), ranges
+
+
+def _counts(text: object) -> list[tuple[float, int]]:
+    """``highest_answers`` of ``meta_view.csv`` as pairs of a value and its number of answers, highest first."""
+    pairs = (pair.rsplit(":", 1) for pair in text.split()) if isinstance(text, str) else ()
+    return [(float(value), int(n)) for value, n in pairs]
 
 
 def answers_above(columns: pd.DataFrame) -> float:
@@ -92,9 +101,9 @@ def answers_above(columns: pd.DataFrame) -> float:
 
     Towards the end of a scale, the values become rarer step by step. The highest value holds a share of the
     answers of its most frequent neighbour, and the next value would hold the same share of the highest one's."""
-    top = columns[columns["max"] == columns["max"].max()]
-    near = top["n_near_highest"].sum()
-    return float(top["n_highest"].sum() ** 2 / near) if near > 0 else 0.0
+    top = columns.loc[columns["max"] == columns["max"].max(), "counts"]
+    ends = [[n for _, n in counts[:3]] for counts in top if len(counts) >= 3]
+    return sum(end[0] for end in ends) ** 2 / sum(map(max, ends)) if ends else 0.0
 
 
 def ends_short(lowest: float, highest: float, scale: tuple[float, float]) -> bool:
@@ -111,36 +120,53 @@ def short_scales(meta_view: pd.DataFrame, min_answers: int = 10, expected: float
     found: dict[tuple, list[str]] = {}
     for (study, _), group in table.groupby(["source_id", "scale_group"]):
         dvs = sorted(set(group["dv"]))
-        low, high = ranges[dvs[0]]
-        highest = group["max"].max()
-        if group["n"].sum() < min_answers or not highest < high:
+        lowest, highest = group["min"].min(), group["max"].max()
+        read = _scale(lowest, highest, ranges[dvs[0]])  # the analysis reads answers from 1 to 6 on 1 to 7
+        if read is None or group["n"].sum() < min_answers or not highest < read[1]:
             continue
-        if ends_short(group["min"].min(), highest, (low, high)) or answers_above(group) >= expected:
-            found.setdefault((study, highest, low, high), []).extend(dvs)
+        if ends_short(lowest, highest, read) or answers_above(group) >= expected:
+            found.setdefault((study, highest, *read), []).extend(dvs)
     return [{"study": study, "check": "short scales", "where": ", ".join(sorted(dvs)), "finding": (
         f"no answer above {highest:g} on a scale from {low:g} to {high:g}; declare the scale if the study used "
         f"a shorter one")} for (study, highest, low, high), dvs in found.items()]
 
 
-def mixed_scales(meta_view: pd.DataFrame, expected: float = 2) -> list[dict[str, str]]:
+def _parts(group: pd.DataFrame, most_files: int = 10) -> Iterator[tuple[pd.DataFrame, pd.DataFrame]]:
+    """What can have a scale of its own, and what it is compared with: a file with the other files, and one of
+    several columns of a measure with the others. Different items are not compared, because their answers differ."""
+    files = group.groupby("dataset_id")
+    if 1 < files.ngroups <= most_files:  # a file of many holds one participant or trial, and one person can
+        for file, mine in files:         # use a part of the scale
+            yield mine, group[(group["dataset_id"] != file) & group["dv"].isin(mine["dv"])]
+    for _, same in group.groupby(["dataset_id", "dv"]):
+        for index in same.index if len(same) > 1 else ():
+            yield same.loc[[index]], same.drop(index)
+
+
+def _none_above(mine: pd.DataFrame, others: pd.DataFrame) -> float:
+    """The probability that chance places every answer above the highest one of *mine* in *others*."""
+    highest = max((counts[0][0] for counts in mine["counts"] if counts), default=np.inf)
+    above = sum(n for counts in others["counts"] for value, n in counts if value > highest)
+    n = int(mine["n"].sum())
+    return float(stats.hypergeom.pmf(0, n + int(others["n"].sum()), above, n))
+
+
+def mixed_scales(meta_view: pd.DataFrame, chance: float = 1e-4) -> list[dict[str, str]]:
     """Measures that the files or columns of one study hold on different scales."""
     table, ranges = _rated(meta_view)
     found = []
     for (study, _), group in table.groupby(["source_id", "scale_group"]):
-        scale = ranges[group["dv"].iloc[0]]
-        whole = _scale(group["min"].min(), group["max"].max(), scale)
+        scale, lowest, highest = ranges[group["dv"].iloc[0]], group["min"].min(), group["max"].max()
+        whole = _scale(lowest, highest, scale)
         if whole is None:
+            found.append({"study": study, "check": "mixed scales", "where": ", ".join(sorted(set(group["dv"]))),
+                          "finding": f"no common scale holds all answers ({lowest:g} to {highest:g}), so the pooled "
+                                     "means leave the measure out"})
             continue
-        # A column can use a part of the study's scale. It is on another scale if it fits one of half the length,
-        # or if it stops at the end of a common scale although many participants chose this value.
         fits = [_scale(low, high, scale) for low, high in zip(group["min"], group["max"], strict=True)]
-        half = pd.Series([fit is not None and (fit[1] - fit[0]) * 2 <= whole[1] - whole[0] for fit in fits],
-                         group.index)
-        # With many files, a file holds one participant or trial, and one person can use a part of the scale.
-        stops = (group["max"].isin(SCALE_ENDS) & (group["max"] < group["max"].max())
-                 & (group["n_highest"] ** 2 / group["n_near_highest"] >= expected)
-                 & (group.groupby("original_alias")["dataset_id"].transform("nunique") <= 10))
-        short = group[(group["max"] > group["min"]) & (half | stops)]
+        half = [fit is not None and (fit[1] - fit[0]) * 2 <= whole[1] - whole[0] for fit in fits]
+        ends = {i for mine, others in _parts(group) if _none_above(mine, others) < chance for i in mine.index}
+        short = group[(half | group.index.isin(ends)) & (group["max"] > group["min"])]
         if 0 < len(short) < len(group):
             example = short.iloc[0]
             found.append({"study": study, "check": "mixed scales", "where": ", ".join(sorted(set(short["dv"]))),
@@ -161,6 +187,8 @@ _UNITS = {"msec": "ms", "milliseconds": "ms", "sec": "s", "secs": "s", "seconds"
 LONGEST_TIME = {"s": 4 * 3600, "ms": 4 * 3600 * 1000}
 #: The measures in milliseconds describe eyes and heartbeats. Ten or more of their values exceed this limit.
 SHORTEST_TIME = {"ms": 20}
+#: Time gaps between road users, whose "TTC_min" is the smallest value and no time in minutes.
+_TIME_GAPS = {"ttc", "headway"}
 
 
 def header_unit(name: str) -> str | None:
@@ -185,6 +213,8 @@ def units(meta_view: pd.DataFrame, converted: Mapping[str, set[str]]) -> list[di
     for row in table.itertuples(index=False):
         name, unit = str(row.original_alias), unit_of[row.dv]
         named = header_unit(name)
+        if named == "min" and row.dv in _TIME_GAPS:
+            named = None
         if named and named != unit and name not in converted.get(row.source_id, set()):
             text = f"the header names {named}, the measure is in {unit}"
         elif row.max > LONGEST_TIME.get(unit, float("inf")):
@@ -264,21 +294,41 @@ def recorded_warnings(batch_dir: Path) -> list[dict[str, str]]:
                   for hit in quality.get("instrument_keying_warnings") or []]
         for hit in quality.get("questionnaire_total_warnings") or []:
             found.append({**table, "check": "questionnaire totals", "finding": (
-                f"{hit['score']} has a mean of {hit['own_mean']:.2f}, and the score of its items one of "
-                f"{hit['items_mean']:.2f} ({hit['n']} rows)" if hit["problem"] == "other formula" else
+                _other_formula(hit, "rows") if hit["problem"] == "other formula" else
                 f"{hit['score']} holds values such as {hit['example']:.2f}, and whole answers give multiples of "
                 f"{hit['step']:g}")})
     return found
 
 
-def unusual_values(batch_dir: Path, studies: list[str] | None = None) -> list[dict[str, str]]:
+def _other_formula(hit: Mapping, unit: str) -> str:
+    return (f"{hit['score']} has a mean of {hit['own_mean']:.2f}, and the score of its items one of "
+            f"{hit['items_mean']:.2f} (r = {hit['r']:.2f}, {hit['n']} {unit})")
+
+
+def totals_across_files(studies: Mapping[str, pd.DataFrame]) -> list[dict[str, str]]:
+    """A study's own questionnaire totals against the items that stand in another of its files."""
+    names = item_column_names(load_instruments()) | {
+        normalize_column_name(score.dv) for instrument in load_instruments() for score in instrument.scores}
+    found = []
+    for study, df in studies.items():
+        participant = msa._participant_ids(study, df)
+        columns = [c for c in df if normalize_column_name(str(c)) in names]
+        if participant is None or df[msa.SOURCE_FILE_COLUMN].nunique() < 2 or not columns:
+            continue
+        numbers = df[columns].apply(pd.to_numeric, errors="coerce")
+        in_one_table = {hit["score"] for hit in total_check(numbers)}  # the batch has reported these
+        found += [{"study": study, "check": "questionnaire totals", "where": hit["score"],
+                   "finding": _other_formula(hit, "participants")}
+                  for hit in total_check(numbers.groupby(participant).mean())
+                  if hit["problem"] == "other formula" and hit["score"] not in in_one_table]
+    return found
+
+
+def unusual_values(studies: Mapping[str, pd.DataFrame]) -> list[dict[str, str]]:
     """Measures and correlations outside the prediction from the other studies of the corpus."""
     from opendv import human_reference as hr
 
-    with contextlib.redirect_stdout(sys.stderr):  # the loader lists its files; stdout is for the findings
-        measures, pairs = hr.batch_tables(batch_dir / "standardized", studies)
-    if studies:
-        measures, pairs = (table[table["study"].isin(studies)] for table in (measures, pairs))
+    measures, pairs = hr.study_tables(studies)
     ref_measures, ref_pairs = hr.load_reference()
     found = []
     for study in sorted(set(measures["study"]) | set(pairs["study"])):
@@ -293,15 +343,19 @@ def unusual_values(batch_dir: Path, studies: list[str] | None = None) -> list[di
 
 def check_batch(batch_dir: Path, studies: list[str] | None = None) -> pd.DataFrame:
     """All findings of a batch, one row each."""
+    from opendv import human_reference as hr
+
     meta_view = pd.read_csv(batch_dir / "meta_view.csv", low_memory=False)
     found = (recorded_warnings(batch_dir) + mixed_scales(meta_view) + short_scales(meta_view)
              + units(meta_view, converted_units(batch_dir)) + standardized_values(meta_view) + text_cells(meta_view))
     table = pd.DataFrame(found, columns=FINDING_COLUMNS)
+    with contextlib.redirect_stdout(sys.stderr):  # the loader lists its files; stdout is for the findings
+        loaded = hr.load_batch(batch_dir / "standardized")
     if studies:
         table = table[table["study"].isin(studies)]
-    unusual = pd.DataFrame(unusual_values(batch_dir, studies), columns=FINDING_COLUMNS)
-    return pd.concat([table, unusual], ignore_index=True).sort_values(["study", "check"], kind="stable",
-                                                                      ignore_index=True)
+        loaded = {study: df for study, df in loaded.items() if study in studies}
+    more = pd.DataFrame(totals_across_files(loaded) + unusual_values(loaded), columns=FINDING_COLUMNS)
+    return pd.concat([table, more], ignore_index=True).sort_values(["study", "check"], kind="stable", ignore_index=True)
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -358,18 +358,12 @@ def find_summary_rows(df: pd.DataFrame) -> list[dict[str, Any]]:
     return found
 
 
-def answers_near_the_end(values: pd.Series) -> tuple[int | None, int | None]:
-    """How many answers hold the highest value, and how many the most frequent of the three highest values.
+def highest_answers(values: pd.Series, shown: int = 30) -> str | None:
+    """The highest values and how many answers hold each, highest first: ``7:12 6:30 5:28 3:4``.
 
     ``opendv check-data`` reads from them whether the answers stop at the end of an undeclared scale."""
-    counts = []
-    for _ in range(3):
-        if values.count() == 0:
-            return None, None
-        highest = values.max()
-        counts.append(int((values == highest).sum()))
-        values = values[values < highest]
-    return counts[0], max(counts)
+    counts = values.value_counts().sort_index(ascending=False).iloc[:shown]
+    return " ".join(f"{value:.6g}:{n}" for value, n in counts.items()) or None
 
 
 def unit_factor(source_unit: str, target_unit: str) -> float:
@@ -480,7 +474,7 @@ __all__ = [
     "apply_scale_conversions",
     "apply_unit_conversions",
     "apply_value_labels",
-    "answers_near_the_end",
+    "highest_answers",
     "find_summary_rows",
     "recode_negative_answer_codes",
     "recode_survey_answer_codes",

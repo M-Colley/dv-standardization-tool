@@ -62,11 +62,17 @@ NAMED = {
     "SUS1": "SUS item 1",
 }
 PLANTED = {
-    "summary rows": "Means and standard deviations below the participants",
-    "shorter scale": "A shorter rating scale that the mapping does not declare",
-    "reversed item": "A questionnaire item in the opposite direction",
+    "shorter scale to 5, 7, 10 or 20": "An undeclared shorter scale that ends at 5, 7, 10 or 20",
+    "shorter scale to 4, 6 or 8": "An undeclared shorter scale that ends at 4, 6 or 8",
+    "shorter scale to 5, 7, 10 or 20 in one part": "A scale that ends at 5, 7, 10 or 20 in one file or column",
+    "shorter scale to 4, 6 or 8 in one part": "A scale that ends at 4, 6 or 8 in one file or column",
+    "reversed item": "A questionnaire item in the opposite direction (without the next two)",
+    "reversed performance item": "The performance item of the NASA-TLX in the opposite direction",
+    "reversed SUS item": "An item of the SUS in the opposite direction",
+    "summary rows, two decimals": "Means and standard deviations below the participants, with two decimals",
+    "summary rows, one decimal": "The same with one decimal",
+    "summary rows, whole numbers": "The same as whole numbers",
     "wrong time unit": "Milliseconds instead of seconds or the reverse, and the header names no unit",
-    "shorter scale in one part": "A shorter rating scale in one file or column of a study",
     "swapped measures": "The columns of two measures on the same scale exchanged",
 }
 IDENTIFIERS = {

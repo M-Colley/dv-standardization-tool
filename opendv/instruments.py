@@ -376,7 +376,8 @@ def total_check(df: pd.DataFrame, instruments: Iterable[Instrument] | None = Non
                 differs = (both["own"] - both["items"]).abs() > 0.05 * both["items"].std()
                 if len(both) >= min_rows and differs.mean() > 0.5:
                     findings.append({**record, "problem": "other formula", "n": len(both),
-                                     "own_mean": float(both["own"].mean()), "items_mean": float(both["items"].mean())})
+                                     "own_mean": float(both["own"].mean()), "items_mean": float(both["items"].mean()),
+                                     "r": float(both["own"].corr(both["items"]))})
             if score.aggregate == "sum" and column not in _repeated_columns(df, "item"):  # no average of columns
                 values = own[own.notna() & (own != 0)]
                 between = (values - (values / score.multiplier).round() * score.multiplier).abs() > 0.06
