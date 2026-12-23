@@ -1094,7 +1094,11 @@ def _participant_ids(study: str, df: pd.DataFrame) -> pd.Series | None:
         if series is not None and series.notna().any():
             return series
     id_col = next((col for col in df.columns if col.lower() in ID_LIKE_COLUMNS), None)
-    return None if id_col is None else df[id_col]
+    if id_col is None:
+        return None
+    from opendv.analysis.contrast_meta_analysis import StudyDesign
+
+    return StudyDesign(study, (id_col,)).participant_series(df)
 
 
 def _participant_estimate(values: pd.Series, ids: pd.Series | None) -> tuple[int, float, float]:
@@ -1617,13 +1621,19 @@ def _run_meta_for_dv(
     }
 
 
-def pool_effects(effects: np.ndarray, variances: np.ndarray, estimator: str) -> dict:
+def pool_effects(effects: np.ndarray, variances: np.ndarray, estimator: str, adhoc: bool = True) -> dict:
     """Pool k >= 2 effects with known sampling variances.
 
     Shared by the per-DV mean pooling above and the condition-contrast
     synthesis in :mod:`analyses.contrast_meta_analysis`. Returns the pooled
     estimate with Wald and HKSJ intervals, the prediction interval and the
     heterogeneity statistics (keys as in ``META_ANALYSIS_COLUMNS``).
+
+    With *adhoc*, the HKSJ factor is at least 1 (metafor ``test = "adhoc"``).
+    Studies that agree by chance would otherwise give an interval narrower
+    than their own sampling errors allow (Röver et al., 2015,
+    doi:10.1186/s12874-015-0091-1). The pre-registered tests of this
+    repository use the factor without this limit.
     """
     means = np.asarray(effects, dtype=float)
     variances = np.asarray(variances, dtype=float)
@@ -1655,13 +1665,13 @@ def pool_effects(effects: np.ndarray, variances: np.ndarray, estimator: str) -> 
         random_mean = float(np.sum(w_random * means) / np.sum(w_random))
         random_se = float(np.sqrt(1.0 / np.sum(w_random)))
 
-    # Hartung-Knapp-Sidik-Jonkman small-sample interval (metafor test="knha"):
+    # Hartung-Knapp-Sidik-Jonkman small-sample interval:
     # the SE is rescaled by the weighted residual variance of the pooled model
     # and the interval uses t(k-1). With the k = 2-3 studies typical here the
     # normal-theory interval above is far too narrow (IntHout et al., 2014).
     w_pooled = w_fixed if k < MIN_K_FOR_RANDOM_EFFECTS else w_random
     q_hk = float(np.sum(w_pooled * np.square(means - random_mean))) / df_q
-    hksj_se = float(np.sqrt(q_hk / np.sum(w_pooled)))
+    hksj_se = float(np.sqrt((max(1.0, q_hk) if adhoc else q_hk) / np.sum(w_pooled)))
     hksj_half = float(stats.t.ppf(0.975, df_q)) * hksj_se
 
     # Heterogeneity
@@ -1937,7 +1947,8 @@ def mixed_meta_regression(effects: np.ndarray, variances: np.ndarray, design: np
     meta-regression (Raudenbush 2009; metafor ``method = "DL"``); the
     coefficients are weighted least squares with weights 1 / (v_i + tau^2)
     (``statsmodels`` WLS), and their covariance is scaled by the weighted
-    residual variance and tested against t(k - p) (metafor ``test = "knha"``).
+    residual variance, or by 1 if it is smaller, and tested against t(k - p)
+    (metafor ``test = "adhoc"``).
     With an intercept-only design this is the DL random-effects mean with the
     HKSJ interval of :func:`pool_effects`.
     """
@@ -1957,7 +1968,7 @@ def mixed_meta_regression(effects: np.ndarray, variances: np.ndarray, design: np
     tau2 = max(0.0, (q_e - (k - p)) / trace) if trace > 0 else 0.0
     w_re = 1.0 / (v + tau2)
     fit = sm.WLS(y, X, weights=w_re).fit()
-    s2 = float(np.sum(w_re * fit.resid**2)) / (k - p)
+    s2 = max(1.0, float(np.sum(w_re * fit.resid**2)) / (k - p))
     cov = s2 * np.linalg.inv(X.T @ (w_re[:, None] * X))
     se = np.sqrt(np.diag(cov))
     t = fit.params / se

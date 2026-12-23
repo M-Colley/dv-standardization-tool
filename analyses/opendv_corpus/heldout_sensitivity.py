@@ -1,8 +1,10 @@
-"""Do the data corrections change the decisions of the two pre-registered held-out tests?
+"""Do the data corrections or a stricter interval change the decisions of the two pre-registered held-out tests?
 
 The tests ran on frozen mappings, and their committed results stay as they are. This script repeats
 their decisions on the same studies in the corrected corpus (``corrections.py``) and reports what
-differs. Run it after the corpus batch::
+differs. The registered Hartung-Knapp interval can be too narrow when studies agree by chance, so
+``corrected_adhoc`` repeats the decisions with a factor of at least 1
+(``multi_study_analysis.pool_effects``). Run it after the corpus batch::
 
     python -m analyses.opendv_corpus.heldout_sensitivity --batch-dir data/processed/corpus88
 
@@ -36,7 +38,7 @@ def _corrected_relations(test_dir: Path, batch_dir: Path, work_dir: Path) -> Pat
         meta_view = pd.read_csv(batch_dir / "meta_view.csv", low_memory=False)
         meta_view[meta_view["source_id"].isin([s["source_id"] for s in manifest["sources"]])].to_csv(
             target / "meta_view.csv", index=False)
-        construct_relations.run(batch_dir / "standardized", target, target / "meta_view.csv")
+        construct_relations.run(batch_dir / "standardized", target, target / "meta_view.csv", adhoc=False)
     return target
 
 
@@ -48,18 +50,32 @@ def _curated(relations: Path) -> tuple[pd.DataFrame, set[tuple[str, ...]]]:
             {tuple(row) for row in pooled[KEY[1:]].itertuples(index=False)})
 
 
+def _with_adhoc_interval(relations: Path) -> Path:
+    """The same correlations per study, pooled with a Hartung-Knapp factor of at least 1."""
+    target = relations / "adhoc"
+    target.mkdir(exist_ok=True)
+    by_study = pd.read_csv(relations / "relations_by_study.csv")
+    by_study.to_csv(target / "relations_by_study.csv", index=False)
+    construct_relations.pool_relations(by_study).to_csv(target / "relations_pooled.csv", index=False)
+    return target
+
+
+def _decide(name: str, relations: Path) -> dict[str, Any]:
+    if name == "heldout":
+        return heldout.run(relations, None)
+    return heldout_replication.decide(relations, heldout_replication.OUT_DIR / "targets.csv")
+
+
 def compare(name: str, frozen: Path, corrected: Path) -> dict[str, Any]:
     """Decisions, changed study correlations and changed findings of one test."""
     before = json.loads((REPO_ROOT / "analyses" / name / "results.json").read_text(encoding="utf-8"))
-    if name == "heldout":
-        after = heldout.run(corrected, None)
-    else:
-        after = heldout_replication.decide(corrected, heldout_replication.OUT_DIR / "targets.csv")
+    after, adhoc = _decide(name, corrected), _decide(name, _with_adhoc_interval(corrected))
     (r_before, found_before), (r_after, found_after) = _curated(frozen), _curated(corrected)
     r = pd.concat([r_before.rename("before"), r_after.rename("after")], axis=1)
     changed = r[(r["before"] - r["after"]).abs().fillna(1) > 1e-9].reset_index()
     return {
-        "decisions": {h: {"frozen": before[h]["decision"], "corrected": after[h]["decision"]}
+        "decisions": {h: {"frozen": before[h]["decision"], "corrected": after[h]["decision"],
+                          "corrected_adhoc": adhoc[h]["decision"]}
                       for h in ("H1", "H2", "H2b", "H4") if h in before},
         "studies_with_changed_correlations": {
             study: {"changed": int((g["before"].notna() & g["after"].notna()).sum()),

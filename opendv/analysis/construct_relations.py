@@ -52,8 +52,9 @@ Method
    correlation of the participant-centered values, df = N - P - 1).
 4. **Across studies.** Correlations are pooled per pair on Fisher's z with
    :func:`opendv.analysis.multi_study_analysis.pool_effects` (REML,
-   Hartung-Knapp-Sidik-Jonkman interval, prediction interval) and
-   back-transformed to r.
+   Hartung-Knapp-Sidik-Jonkman interval with a factor of at least 1,
+   prediction interval) and back-transformed to r. ``--no-adhoc`` leaves out
+   the limit of 1, as in the pre-registered tests.
 5. **Findings.** A pooled relation is a *finding* when it rests on at least
    three studies, its HKSJ interval excludes 0 and its Benjamini-Hochberg
    q < .05 among the pairs eligible as findings (k >= 3, not scored from
@@ -834,9 +835,8 @@ def pair_type(x: str, y: str) -> str:
     return "cross_construct"
 
 
-def _pool(group: pd.DataFrame) -> dict:
-    pooled = msa.pool_effects(group["z"].to_numpy(), group["vi"].to_numpy(), "REML")
-    return pooled
+def _pool(group: pd.DataFrame, adhoc: bool = True) -> dict:
+    return msa.pool_effects(group["z"].to_numpy(), group["vi"].to_numpy(), "REML", adhoc)
 
 
 def _p_hksj(pooled: Mapping[str, float], k: int) -> float:
@@ -846,8 +846,11 @@ def _p_hksj(pooled: Mapping[str, float], k: int) -> float:
     return float(2 * stats.t.sf(abs(pooled["random_effects_mean"] / se), k - 1))
 
 
-def pool_relations(study_rows: pd.DataFrame, llm_pairs: set[tuple[str, str, str]] | None = None) -> pd.DataFrame:
-    """Pool every pair measured in >= 2 studies; flag findings per level and association."""
+def pool_relations(study_rows: pd.DataFrame, llm_pairs: set[tuple[str, str, str]] | None = None,
+                   adhoc: bool = True) -> pd.DataFrame:
+    """Pool every pair measured in >= 2 studies; flag findings per level and association.
+
+    *adhoc* is the option of :func:`opendv.analysis.multi_study_analysis.pool_effects`."""
     if study_rows.empty:
         return pd.DataFrame(columns=POOLED_RELATION_COLUMNS)
     llm_pairs = llm_pairs or set()
@@ -857,7 +860,7 @@ def pool_relations(study_rows: pd.DataFrame, llm_pairs: set[tuple[str, str, str]
         k = len(group)
         if k < 2:
             continue
-        pooled = _pool(group)
+        pooled = _pool(group, adhoc)
         tanh = np.tanh
         row = {
             "level": level, "association": association, "dv_x": x, "dv_y": y,
@@ -1193,6 +1196,7 @@ def run(
     designs_path: Path = cma.DEFAULT_DESIGNS_PATH,
     levels: Iterable[str] = LEVELS,
     llm_replay_items: Path | Sequence[Path] | None = None,
+    adhoc: bool = True,
 ) -> dict:
     """Relations per study and pooled, per harmonization level.
 
@@ -1228,7 +1232,7 @@ def run(
                     REPLAY_LEVEL, len(rows), replay_counts, len(frames.set_aside))
     study_rows = pd.concat(all_rows, ignore_index=True)
     set_aside_table = pd.DataFrame(set_aside, columns=SET_ASIDE_COLUMNS)
-    pooled = pool_relations(study_rows)
+    pooled = pool_relations(study_rows, adhoc=adhoc)
     table = ladder(pooled, study_rows)
     attribution = attribute_findings(pooled, provenance)
 
@@ -1249,7 +1253,8 @@ def run(
         "levels": {lvl: LEVEL_LABELS[lvl] for lvl in levels},
         "studies_without_participant_column": skipped_by_level,
         "finding_rule": (
-            f"k >= {FINDING_MIN_K} studies, pair not scored from shared items, HKSJ 95% CI excludes 0, "
+            f"k >= {FINDING_MIN_K} studies, pair not scored from shared items, HKSJ 95% CI "
+            f"({'factor of at least 1' if adhoc else 'factor without a lower limit'}) excludes 0, "
             f"Benjamini-Hochberg q < {ALPHA} over these eligible pairs within level and association"
         ),
         "ladder": table.to_dict(orient="records"),
@@ -1287,12 +1292,17 @@ def main(argv: list[str] | None = None) -> None:
              "sets of studies, are concatenated): also analyse the pipeline with the LLM's leave-alias-out "
              "answers in place of the study mappings and compare the findings",
     )
+    parser.add_argument(
+        "--no-adhoc", dest="adhoc", action="store_false",
+        help="let the HKSJ factor fall below 1, as in the pre-registered tests; the intervals can then be too narrow",
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     summary = run(
         Path(args.input_dir), Path(args.output_dir),
         Path(args.meta_view) if args.meta_view else None, Path(args.designs),
         llm_replay_items=[Path(p) for p in args.llm_replay_items] if args.llm_replay_items else None,
+        adhoc=args.adhoc,
     )
     print(json.dumps(summary["ladder"], indent=2))
 

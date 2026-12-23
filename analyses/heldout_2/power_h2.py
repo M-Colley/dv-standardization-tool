@@ -26,7 +26,7 @@ SIMS = 2000
 
 
 def p_one_sided(z: np.ndarray, v: np.ndarray) -> float:
-    pooled = msa.pool_effects(z, v, "REML")
+    pooled = msa.pool_effects(z, v, "REML", adhoc=False)  # as registered
     return float(stats.t.sf(pooled["random_effects_mean"] / pooled["hksj_se"], len(z) - 1))
 
 
