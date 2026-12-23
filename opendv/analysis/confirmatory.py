@@ -156,11 +156,24 @@ def _fetch_members(client: httpx.Client, spec: dict[str, Any], target_dir: Path,
             target.write_bytes(content)
 
 
+def _matching_member(archive: bytes, spec: dict[str, Any]) -> bytes:
+    """The member of a zip archive that has the file's pinned size and checksum (``b""`` if none has)."""
+    with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
+        for info in bundle.infolist():
+            if info.file_size == int(spec["size"]):
+                content = bundle.read(info)
+                if checksum_ok(content, spec):
+                    return content
+    return b""
+
+
 def fetch(data_dir: Path = DATA_DIR, sources_path: Path = SOURCES_PATH) -> dict[str, list[str]]:
     """Download and verify every listed file; return ``{source_id: [problems]}``.
 
     Sources marked ``dropped`` are skipped. A file with ``members`` is a zip archive of
-    which only those members are written, under ``<source_id>/<archive stem>/``.
+    which only those members are written, under ``<source_id>/<archive stem>/``. A file with
+    ``archive_url`` is read from that zip archive of the whole data set, because the
+    repository serves its single files only to browsers (Mendeley Data).
     """
     problems: dict[str, list[str]] = {}
     with httpx.Client(follow_redirects=True, timeout=120) as client:
@@ -177,7 +190,9 @@ def fetch(data_dir: Path = DATA_DIR, sources_path: Path = SOURCES_PATH) -> dict[
                     target = target_dir / spec["path"]
                     if target.is_file() and checksum_ok(target.read_bytes(), spec):
                         continue
-                    status, content = _download(client, spec["url"])
+                    status, content = _download(client, spec.get("archive_url") or spec["url"])
+                    if status == 200 and spec.get("archive_url"):
+                        content = _matching_member(content, spec)
                 except Exception as error:  # a file that fails is reported, and the others are still fetched
                     issues.append(f"{spec['path']}: {type(error).__name__}: {error}"[:300])
                     continue

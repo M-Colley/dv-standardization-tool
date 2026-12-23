@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
+import zipfile
 
 import pandas as pd
 import pytest
@@ -121,6 +123,30 @@ def test_fetch_writes_only_the_pinned_members_of_a_whole_archive(tmp_path, monke
     assert problems == {"kept": []}
     written = sorted(p.relative_to(tmp_path / "raw").as_posix() for p in (tmp_path / "raw").rglob("*") if p.is_file())
     assert written == ["kept/Supplementary material/data/q.csv"]
+
+
+def test_fetch_reads_a_file_from_the_archive_of_its_data_set(tmp_path, monkeypatch):
+    content, other = b"a,b\n1,2\n", b"x,y\n3,4\n"
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("Data v1/other.csv", other)
+        archive.writestr("Data v1/data.csv", content)
+    asked = []
+
+    def download(client, url):
+        asked.append(url)
+        return 200, buffer.getvalue()
+
+    monkeypatch.setattr(cf, "_download", download)
+    spec = {"path": "data.csv", "size": len(content), "sha256": hashlib.sha256(content).hexdigest(),
+            "url": "https://example.org/file", "archive_url": "https://example.org/all.zip"}
+    changed = {**spec, "path": "changed.csv", "sha256": "0" * 64}
+    sources = tmp_path / "sources.yaml"
+    sources.write_text(yaml.safe_dump({"sources": [{"source_id": "s", "files": [spec, changed]}]}), encoding="utf-8")
+    problems = cf.fetch(tmp_path / "data", sources)
+    assert asked == ["https://example.org/all.zip"] * 2
+    assert (tmp_path / "data" / "s" / "data.csv").read_bytes() == content
+    assert problems == {"s": ["changed.csv: checksum or size mismatch"]}
 
 
 def test_archive_members_cannot_leave_the_source_folder(tmp_path):

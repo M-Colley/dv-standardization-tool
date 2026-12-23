@@ -74,6 +74,7 @@ sources:
     size: 84890
     sha256: a809f7068a3f5e93db203dcb5c5027e75ff0d0806344e96c6235905db5cc5602
     url: https://data.mendeley.com/public-files/datasets/ftvmsf7z8b/files/e5ef977f-e05f-4713-979f-5ef8d5123b95/file_downloaded
+    archive_url: https://data.mendeley.com/public-api/zip/ftvmsf7z8b/download/1
 - source_id: build_pc_mar_2026
   title: 'Build_PC: Mobile Augmented Reality for Supporting PC Hardware Learning with Low Mental Workload'
   venue: Human Behavior and Emerging Technologies 2026
@@ -88,6 +89,7 @@ sources:
     size: 85643
     sha256: 95e99ebb232572a66c48010b20c38eff854534d11df22a1c69e2dd60b2e3ec87
     url: https://data.mendeley.com/public-files/datasets/cmmfhj44zp/files/3a08ba5e-00b2-4d6b-bc4a-6f94f21e0b47/file_downloaded
+    archive_url: https://data.mendeley.com/public-api/zip/cmmfhj44zp/download/1
 - source_id: ceap_360vr_2021
   title: 'CEAP-360VR: A Continuous Physiological and Behavioral Emotion Annotation Dataset for 360 VR Videos'
   venue: IEEE Transactions on Multimedia 2023
@@ -242,6 +244,7 @@ sources:
     size: 197254
     sha256: 3c1ec05082bbb2ff07b461b417db424a48ec5782192d9f8779ff5896619aa56f
     url: https://data.mendeley.com/public-files/datasets/cb2vk768w2/files/aa12a4e4-b636-4116-9650-005ed181d912/file_downloaded
+    archive_url: https://data.mendeley.com/public-api/zip/cb2vk768w2/download/1
 - source_id: citizen_science_tutorial_2021
   title: 'Visualization and perception of data gaps in the context of Citizen Science projects: Video tutorial support'
   venue: KN - Journal of Cartography and Geographic Information 2021
@@ -1283,6 +1286,7 @@ sources:
     size: 12898
     sha256: 94fbf8024880fa3f0d9118a40d54bee5ceaceccfdb336d1373c1efa16e6cc477
     url: https://data.mendeley.com/public-files/datasets/8f6xdd42sc/files/f31b94c2-b6c3-47e0-bfbd-f270467bad9a/file_downloaded
+    archive_url: https://data.mendeley.com/public-api/zip/8f6xdd42sc/download/1
 - source_id: vr_shopping_demands_2026
   title: 'Behavioral and Physiological Responses to Sensory and Cognitive Demands in an Immersive Virtual Reality Shopping
     Task in Unimpaired Young Adults: Within-Subjects Experimental Study'

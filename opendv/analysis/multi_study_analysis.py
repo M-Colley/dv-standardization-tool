@@ -325,6 +325,40 @@ def _llm_columns_to_drop(
     return [{name for name in names if key[name] in curated} for names, key in zip(llm, keys, strict=True)]
 
 
+def reclaim_freed_names(columns: Iterable[Any], removed: Iterable[Any]) -> Dict[str, str]:
+    """``{column: new name}``: each bare name a removed column held goes to
+    the first remaining column of the same DV in the table.
+
+    The batch names a table's columns of one DV in raw column order: the
+    first gets the bare name (``perceived_safety_item_04``), the others
+    ``__dup_N``. Registry scores (:func:`opendv.instruments.score_frame`) read
+    an item by its bare name only. So when the column with the bare name is
+    left out (an LLM-mapped column set aside for a curated column of its DV,
+    or a column above a relations level), the next column takes the bare
+    name, which the batch would have given it without the removed column.
+    Until 2026-11-16 it kept its ``__dup_N`` name and the item was missing
+    from the table: Longitudinal US/DE's web files list ``com_eval_sq004``
+    (LLM-mapped to ``perceived_safety_item_04``) before their curated
+    ``perceived_safety_sq004``, so setting the LLM column aside left them
+    without a perceived-safety score.
+
+    Columns of a DV are averaged per row wherever no score is involved
+    (:func:`_canonical_numeric_frame`), so renaming them changes nothing else.
+    """
+    remaining = [str(c) for c in columns]
+    freed = {
+        str(c) for c in removed if not is_item_suffixed(str(c)) and _strip_dup_suffix(str(c)) == str(c)
+    } - set(remaining)
+    renames: Dict[str, str] = {}
+    for name in remaining:
+        if is_item_suffixed(name):
+            continue
+        base = _strip_dup_suffix(name)
+        if base != name and base in freed and base not in renames.values():
+            renames[name] = base
+    return renames
+
+
 class StudyFrames(dict):
     """``{study: frame}`` as :func:`load_studies` returns it.
 
@@ -544,12 +578,16 @@ def _canonicalize_dv_name(name: str) -> str | None:
 
 # ── Scale harmonization ─────────────────────────────────────────────────────
 
-def _detect_scale_range(series: pd.Series, canonical_range: tuple[float, float]) -> tuple[float, float]:
+def _detect_scale_range(series: pd.Series, canonical_range: tuple[float, float]) -> tuple[float, float] | None:
     """Heuristically detect the actual scale range of a data series.
 
     If the observed data clearly exceeds the canonical range, infer the
     narrowest common scale that holds every value (e.g. 1-7 for 1-7 answers
     when canonical is -3..3), so 1-5 data is never read as a 0-20 scale.
+    Values that fit no common scale return None: the series is on an unknown
+    scale and is not pooled. (Until 2026-11-15 the observed minimum and
+    maximum were taken as the scale, which made the study mean an artifact of
+    its own range, e.g. weighted NASA-TLX sums of 193-1493 read as 0-100.)
     """
     smin, smax = float(series.min()), float(series.max())
     cmin, cmax = canonical_range
@@ -583,7 +621,7 @@ def _detect_scale_range(series: pd.Series, canonical_range: tuple[float, float])
         alt_lo, alt_hi = next(r for r in fitting if r[1] == top)
         return (float(alt_lo), float(alt_hi))
 
-    return (smin, smax)
+    return None
 
 
 def _rescale_to_canonical(
@@ -778,6 +816,9 @@ def load_studies(
         default) leaves one out when the study has a column of the same DV
         mapped by a study mapping, the schema or a header match, and keeps the
         rest; ``"exclude"`` leaves all of them out; ``"keep"`` keeps all.
+        When a column left out held the bare name of its DV, the table's next
+        column of that DV takes the name before scores are computed
+        (:func:`reclaim_freed_names`).
         Design and metadata columns are always kept. Without
         ``column_provenance`` nothing is known about the columns and all are
         kept.
@@ -939,6 +980,13 @@ def _assemble_study(
     for (dataset_id, df, categories), drop in zip(tables, drops, strict=True):
         if drop:
             df = df.drop(columns=[col for col in df.columns if str(col) in drop])
+            # A curated twin of a set-aside column takes its bare name, so
+            # registry scores read it (see reclaim_freed_names).
+            renames = reclaim_freed_names(df.columns, drop)
+            if renames:
+                df = df.rename(columns=renames)
+                categories = {renames.get(name, name): category
+                              for name, category in categories.items() if name not in drop}
             for column in sorted(drop):
                 set_aside.append({
                     "study": project_key,
@@ -1278,7 +1326,11 @@ def harmonized_summary(
                 canonical_range = info.get("canonical_range")
                 if canonical_range is not None and len(s) > 0:
                     detected = _detect_scale_range(s, canonical_range)
-                    if detected != canonical_range:
+                    if detected is None:
+                        scale_note = (f"not pooled: values {float(s.min()):g}-{float(s.max()):g} fit no known "
+                                      f"scale of {canonical_range[0]}-{canonical_range[1]}")
+                        s = s.iloc[0:0]
+                    elif detected != canonical_range:
                         s = _rescale_to_canonical(s, detected, canonical_range)
                         scale_note = f"rescaled {detected[0]}-{detected[1]} -> {canonical_range[0]}-{canonical_range[1]}"
 
@@ -3109,7 +3161,7 @@ def check_ordinal_rescaling_warnings(
                 continue
 
             detected = _detect_scale_range(s, canonical_range)
-            if detected == canonical_range:
+            if detected is None or detected == canonical_range:
                 continue
 
             # Check if this is ordinal data being linearly rescaled
