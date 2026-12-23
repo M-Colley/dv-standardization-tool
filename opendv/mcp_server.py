@@ -1,6 +1,6 @@
 """Model Context Protocol server: the schema, the mapping check and the human reference for LLM agents.
 
-    pip install "opendv-hci[mcp]"
+    pip install "opendv-hci[mcp] @ git+https://github.com/M-Colley/dv-standardization-tool"
     claude mcp add opendv -- opendv mcp
 
 An agent that plans a study, writes its questionnaire or analyses its data otherwise invents names

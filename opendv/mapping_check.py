@@ -89,7 +89,7 @@ def read_mapping(path: Path, text: str | None = None) -> list[tuple[str, Any]]:
     """The (alias, target) pairs of a study mapping, in file order; option keys
     (``scales``, ``reverse_items``, ``exclude_rows``, ...) are not column names.
     *text* replaces the content of the file."""
-    doc = yaml.safe_load(path.read_text(encoding="utf-8") if text is None else text) or {}
+    doc = yaml.safe_load(path.read_bytes() if text is None else text) or {}
     if not isinstance(doc, dict):
         raise ValueError(f"{path}: a study mapping must be a YAML mapping of column name -> target")
     if isinstance(doc.get("dvs"), list):  # a custom schema in the DV-schema format

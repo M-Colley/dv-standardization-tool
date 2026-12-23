@@ -213,6 +213,21 @@ def test_zenodo_source_runs_through_the_batch(tmp_path, monkeypatch):
     assert "mental_demand" in set(meta["canonical_dv"])
 
 
+def test_another_size_limit_fetches_the_record_again(tmp_path, monkeypatch):
+    big = CSV * 50
+    record = repo.RemoteRecord((repo.RemoteFile("a.csv", "u1", len(CSV)), repo.RemoteFile("b.csv", "u2", len(big))), "v")
+    monkeypatch.setattr(repo, "zenodo_record", lambda record_id: record)
+    monkeypatch.setattr(repo, "_download", _fake_downloader({"u1": CSV, "u2": big}))
+    source = {"source_id": "zen", "source_type": "zenodo_record", "location": "https://zenodo.org/records/42"}
+
+    def cached(**limit):
+        folder, _ = rbs._materialize_zenodo_record({**source, **limit}, tmp_path / "zen", False)
+        return sorted(p.name for p in folder.glob("*.csv"))
+
+    assert cached(max_file_mb=2 * len(CSV) / 1024**2) == ["a.csv"]
+    assert cached() == ["a.csv", "b.csv"]
+
+
 def test_unknown_record_is_reported_not_failed(tmp_path, monkeypatch):
     def missing(record_id):
         raise SourceAccessError("not_available", "HTTP 404")

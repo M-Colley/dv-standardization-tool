@@ -225,7 +225,7 @@ def load_schema(
     Returns:
         Dictionary with alias_to_standard mapping and full schema
     """
-    with open(schema_path, encoding="utf-8") as f:
+    with open(schema_path, "rb") as f:  # YAML detects UTF-8 and UTF-16, which Windows PowerShell writes
         schema = yaml.load(f, Loader=_YAML_SAFE_LOADER)
 
     if schema is None:

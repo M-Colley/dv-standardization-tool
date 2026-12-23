@@ -34,6 +34,7 @@ from opendv.analysis.multi_study_analysis import (
     participant_level,
     save_plots,
 )
+from opendv.data_loaders import spreadsheet_engine
 from opendv.run_batch_standardization import add_batch_arguments, batch_options, exit_code, run_batch
 
 DEFAULT_SCHEMA_PATH = SCHEMAS_DIR / "standard_dv_mapping.yaml"
@@ -65,7 +66,7 @@ def _read_catalog_table(catalog_path: Path, sheet_name: str | int = 0) -> pd.Dat
     if suffix == ".csv":
         return pd.read_csv(catalog_path)
     if suffix in {".xlsx", ".xls"}:
-        return pd.read_excel(catalog_path, sheet_name=sheet_name)
+        return pd.read_excel(catalog_path, sheet_name=sheet_name, engine=spreadsheet_engine(catalog_path))
     raise ValueError(
         f"Unsupported catalog format '{suffix or 'no extension'}'. Use .csv, .xlsx, or .xls."
     )

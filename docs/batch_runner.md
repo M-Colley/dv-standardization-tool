@@ -3,8 +3,10 @@
 `opendv batch` fetches the sources of a manifest, maps their columns and writes standardized tables with the provenance of every column. This page lists the manifest fields, the order in which a column is mapped, the declarations of a study mapping, and the outputs. The [mapping guide](sigchi_mapping_guide.md) shows how to map one study step by step.
 
 ```bash
-opendv batch --manifest sources_manifest_example.yaml --output-dir data/processed/my_run --cache-dir data/processed/cache
+opendv batch --manifest studies.yaml --output-dir out
 ```
+
+The [README](https://github.com/M-Colley/dv-standardization-tool#use) has a small manifest to start with. `--cache-dir` sets the folder of the downloads, which several runs can share.
 
 ## Manifest
 
@@ -15,7 +17,7 @@ sources:
     location: data/raw/my_study
     include_globs: ["**/*.csv", "**/*.xlsx"]
     exclude_globs: ["**/pilot/**"]      # optional
-    mapping_path: schemas/my_study_mapping.yaml
+    mapping_path: my_study_mapping.yaml
     publication_doi: 10.1145/xxxxxxx.xxxxxxx
     license: CC-BY-4.0
     table_options:                      # optional, per file (path relative to location, or a glob)
@@ -26,6 +28,18 @@ sources:
       "**/ObservationsPerEvaluation.csv": {drop_columns: [MentalLoad]}
       "**/trust_items.csv": {rename: {item_1: trust_1}}
 ```
+
+A relative `location` starts at the current folder. A relative `mapping_path` starts at the source, at the current folder or at the package, which contains the mappings of the corpus (`schemas/<source_id>_mapping.yaml`). A study fails if its mapping is missing or cannot be read.
+
+These fields are optional as well:
+
+| Field | Effect |
+|---|---|
+| `ref` | branch, tag or commit on GitHub, or version of a figshare or 4TU record |
+| `max_file_mb` | leaves out the larger files of a Zenodo, figshare, 4TU or Dataverse record, such as videos |
+| `extract_archives`, `archive_max_depth` | whether archives are unpacked (default: `true`), and how many levels of nested archives (default: 3) |
+| `override_standard_aliases` | `true`: the study mapping wins when the shared schema knows the same name |
+| `use_llm_deduction` | `false`: columns that no mapping knows stay open (steps 4 and 5 [below](#how-a-column-is-mapped)) |
 
 ### Source types
 
@@ -40,7 +54,7 @@ sources:
 | `fourtu_dataset` | `https://data.4tu.nl/datasets/<uuid>[/<version>]` or a legacy `.../articles/_/<id>` |
 | `dataverse_dataset` | `https://<server>/dataset.xhtml?persistentId=doi:...` |
 
-Archives are extracted, and nested folders are searched. Files from data repositories are checked against the size and checksum that the repository publishes. Each dataset records the version it was read from. A source that is missing or restricted is reported as unavailable, and the run continues.
+Archives are extracted, and nested folders are searched. Files from data repositories are checked against the size and checksum that the repository publishes. Each dataset records the version it was read from. A source that is missing or restricted is reported as unavailable, and the run continues. The ACM Digital Library blocks automated downloads. Download such files by hand and list their folder as `local_path`.
 
 ### File types
 
@@ -65,7 +79,7 @@ Options are applied in this order: reading options, `row_id`, `wide_to_long`, `p
 1. The table is classified as `results_table`, `questionnaire`, `sensor_stream`, `object_detection` or `process_log` (`schemas/dataset_type_profiles.yaml`).
 2. The study mapping applies: the manifest's `mapping_path`, else the nearest mapping YAML in the source.
 3. The shared schemas apply: dependent variables, sensors, object detection, metadata.
-4. Question-text headers are matched to an alias or to the item wordings of a registered questionnaire (`opendv/header_matching.py`; `--no-header-matching` turns this off).
+4. Question-text headers are matched to an alias or to the item wordings of a registered questionnaire (`opendv/header_matching.py`). The item wordings need the extra `transformers`. `--no-header-matching` turns this step off.
 5. The suggestion step maps numeric columns that are still open. By default it compares the column name with the names of the measures and needs no model. `--llm-backend decision` adds a local language model. [Working with language models](llm_use.md#in-a-batch) describes the options and their measured accuracy. `--disable-llm-deduction` turns the step off.
 
 Every column records the step that mapped it. `opendv analyze --exclude-llm-deduced` leaves out the columns of the suggestion step.

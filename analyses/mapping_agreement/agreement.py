@@ -55,7 +55,7 @@ def read_table(path: Path) -> pd.DataFrame:
     """Every cell as text. The answer "None" stays an answer, and line breaks in names are the same on every system."""
     options = {"dtype": str, "keep_default_na": False}
     if path.suffix.lower() == ".xlsx":
-        frame = pd.read_excel(path, **options)
+        frame = pd.read_excel(path, engine="openpyxl", **options)
     else:
         frame = pd.read_csv(path, sep=None, engine="python", encoding="utf-8-sig", **options)
     return frame.replace({"\r\n": "\n"}, regex=True)

@@ -40,6 +40,7 @@ import yaml
 
 from opendv._paths import REPO_ROOT, SCHEMAS_DIR
 from opendv.batch_reporting import categorize_mapping_source
+from opendv.data_loaders import spreadsheet_engine
 
 logger = logging.getLogger(__name__)
 
@@ -83,7 +84,7 @@ def _read_table(path: Path) -> pd.DataFrame:
         return pd.read_csv(path, sep="\t", low_memory=False)
     if suffix == ".parquet":
         return pd.read_parquet(path)
-    return pd.read_excel(path)
+    return pd.read_excel(path, engine=spreadsheet_engine(path))
 
 
 def _dataset_prefixes(output_dir: Path, dataset_ids: Iterable[str], output_format: str = "native") -> dict[str, str]:

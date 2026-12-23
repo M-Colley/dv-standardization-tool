@@ -32,7 +32,7 @@ A larger model probably writes better names. It still cannot know which name ano
 
 ```bash
 ollama pull tev1:0.8b
-opendv suggest answers.csv --yaml > my_study_mapping.yaml
+opendv suggest answers.csv --yaml --output my_study_mapping.yaml
 opendv check-mapping my_study_mapping.yaml
 ```
 

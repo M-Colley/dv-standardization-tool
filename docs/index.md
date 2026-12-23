@@ -13,10 +13,10 @@ pip install "opendv-hci[llm,mcp] @ git+https://github.com/M-Colley/dv-standardiz
 ## Quick start
 
 ```bash
-opendv suggest answers.csv --yaml > my_study_mapping.yaml      # draft a mapping, then correct it
-opendv check-mapping my_study_mapping.yaml                     # check it against the schema
+opendv suggest answers.csv --yaml --output my_study_mapping.yaml   # draft a mapping, then correct it
+opendv check-mapping my_study_mapping.yaml                         # check it against the schema
 opendv reference compare answers.csv --participant participant_id --mapping my_study_mapping.yaml
-opendv reference plan mental_demand --difference 2             # plan the sample of a new study
+opendv reference plan mental_demand --difference 2                 # plan the sample of a new study
 ```
 
 [Usage workflows](usage_workflows.md) continues with many studies, and the [Python API](api.md) covers the same ground.

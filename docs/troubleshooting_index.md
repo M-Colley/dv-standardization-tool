@@ -32,6 +32,10 @@ The [batch runner reference](batch_runner.md#declarations-in-a-study-mapping) sh
 
 The analysis takes the participant column from `schemas/study_designs.yaml`. For a study without an entry, it takes the first column that looks like an identifier, such as a response id. Add the study with its participant and condition columns.
 
+## A package is missing
+
+The message names the extra that installs the package. Tables whose column names are question texts need the extra `transformers`, which compares the texts with the items of known questionnaires. `opendv batch --no-header-matching` leaves this step out.
+
 ## The decision model does nothing or stops
 
 `opendv suggest` and `opendv batch --llm-backend decision` need a running Ollama server and the model. `ollama list` shows the installed models, and `ollama pull tev1:0.8b` installs the model. `opendv suggest --model none` and the default of `opendv batch` work without a model.

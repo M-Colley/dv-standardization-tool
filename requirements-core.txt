@@ -12,6 +12,7 @@ beautifulsoup4>=4.15.0
 charset-normalizer>=3.5.3
 # SPSS (.sav) tables.
 pyreadstat>=1.3.9
+python-calamine>=0.11.0
 
 # Cross-study analysis + figures. analyses/multi_study_analysis.py imports these
 # at module load, so they are runtime (not dev) dependencies — keep in sync with

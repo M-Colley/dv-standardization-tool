@@ -8,6 +8,8 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from opendv.data_loaders import spreadsheet_engine
+
 
 def upload_tabular_file(
     label: str,
@@ -26,7 +28,8 @@ def list_excel_sheets(uploaded_file) -> list[str]:
     suffix = Path(uploaded_file.name).suffix.lower()
     if suffix not in {".xlsx", ".xls"}:
         return []
-    workbook = pd.ExcelFile(io.BytesIO(uploaded_file.getvalue()))
+    raw = io.BytesIO(uploaded_file.getvalue())
+    workbook = pd.ExcelFile(raw, engine=spreadsheet_engine(raw))
     return list(workbook.sheet_names)
 
 
@@ -34,7 +37,7 @@ def load_uploaded_table(uploaded_file, sheet_name: str | int = 0) -> pd.DataFram
     suffix = Path(uploaded_file.name).suffix.lower()
     raw = uploaded_file.getvalue()
     if suffix in {".xlsx", ".xls"}:
-        return pd.read_excel(io.BytesIO(raw), sheet_name=sheet_name)
+        return pd.read_excel(io.BytesIO(raw), sheet_name=sheet_name, engine=spreadsheet_engine(io.BytesIO(raw)))
 
     # Mirror the CLI loader's robustness: detect encoding, delimiter and
     # decimal mark so a semicolon-separated, decimal-comma or latin-1 CSV

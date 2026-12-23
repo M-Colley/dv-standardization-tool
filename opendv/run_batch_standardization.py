@@ -24,6 +24,7 @@ from concurrent.futures import Future, ProcessPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from functools import lru_cache
+from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -35,7 +36,8 @@ import pandas as pd
 import yaml
 from tqdm import tqdm
 
-from opendv._paths import REPO_ROOT, SCHEMAS_DIR
+from opendv._extras import install_hint
+from opendv._paths import SCHEMAS_DIR
 
 logger = logging.getLogger(__name__)
 
@@ -179,6 +181,7 @@ from opendv.decision_mapping import (
     NONE_OPTION,
     ColumnEvidence,
     Decision,
+    DecisionBackendError,
     DecisionMapper,
     column_evidence,
     require_model,
@@ -853,13 +856,14 @@ def _materialize_repository_record(
     The record's revision is stored next to the cache marker so a cached
     source still reports which version it holds.
     """
-    expected_marker = f"{key}|layout=v1"
+    max_mb = source.get("max_file_mb")
+    # A new limit fetches the record again, because the cache lacks the files above the old one.
+    expected_marker = f"{key}|layout=v1" + (f"|max_file_mb={max_mb}" if max_mb else "")
     revision_file = target / ".source_revision"
     if _reuse_marked_cache(target, expected_marker, refresh_remote_cache):
         revision = revision_file.read_text(encoding="utf-8").strip() if revision_file.exists() else key
         return target, revision
     record = fetch()
-    max_mb = source.get("max_file_mb")
     written = repositories.download_record(
         record,
         target,
@@ -1093,26 +1097,14 @@ def _resolve_repository_mapping_path(
     dataset_path: Path | None = None,
 ) -> Path | None:
     if requested_mapping_path:
-        candidate = Path(requested_mapping_path).expanduser()
-        if not candidate.is_absolute():
-            source_relative = (source_root / candidate).resolve()
-            if source_relative.exists() and source_relative.is_file():
-                return source_relative
-            repo_relative = (REPO_ROOT / candidate).resolve()
-            if repo_relative.exists() and repo_relative.is_file():
-                logger.debug(
-                    "mapping_path '%s' not found relative to source root; resolved via project root: %s",
-                    requested_mapping_path, repo_relative,
-                )
-                return repo_relative
-            raise FileNotFoundError(
-                f"Requested mapping_path does not exist: tried '{source_relative}' and '{repo_relative}'"
-            )
-        else:
-            candidate = candidate.resolve()
-        if not candidate.exists() or not candidate.is_file():
-            raise FileNotFoundError(f"Requested mapping_path does not exist: {candidate}")
-        return candidate
+        # A relative path starts at the source, at the current folder (as a relative
+        # `location` does) or at the package, which holds the mappings of the corpus.
+        folders = (source_root, Path.cwd(), SCHEMAS_DIR.parent)
+        tried = dict.fromkeys((folder / Path(requested_mapping_path).expanduser()).resolve() for folder in folders)
+        for candidate in tried:
+            if candidate.is_file():
+                return candidate
+        raise FileNotFoundError(f"mapping_path does not exist. Tried: {', '.join(map(str, tried))}")
 
     if len(mapping_candidates) == 1:
         return mapping_candidates[0]
@@ -2569,17 +2561,18 @@ def run_batch(
                 mapping_candidates = _find_repository_mapping_candidates(base_dir)
                 if requested_mapping_path:
                     try:
-                        _resolve_repository_mapping_path(
+                        # Without the mapping that the manifest names, the study would lose
+                        # its declared scales, reversed items and excluded rows.
+                        load_schema(str(_resolve_repository_mapping_path(
                             base_dir,
                             mapping_candidates,
                             requested_mapping_path=requested_mapping_path,
-                        )
+                        )))
                     except Exception as exc:  # noqa: BLE001
-                        # The mapping path resolution failure is the actual cause
-                        # we want surfaced; logger.exception keeps the traceback
-                        # in the run log even though we recover and continue.
+                        # logger.exception keeps the traceback in the run log even
+                        # though we recover and continue.
                         logger.exception(
-                            "[FAILED] %s: requested mapping_path '%s' could not be resolved: %s",
+                            "[FAILED] %s: the mapping_path '%s' cannot be used: %s",
                             source_id, requested_mapping_path, exc,
                         )
                         prepared.append(
@@ -2910,7 +2903,7 @@ def run_batch(
     with open(output_dir / "run_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
 
-    if fair_export:
+    if fair_export and any(r.processed_files for r in run_results):
         # Frictionless data package per source + RO-Crate for the run.
         try:
             from opendv.fair_export import export_run
@@ -3084,7 +3077,14 @@ def main() -> int:
     manifest_path = Path(args.manifest).resolve()
     output_dir = Path(args.output_dir).resolve()
 
-    summary = run_batch(manifest_path, output_dir, **batch_options(args))
+    if not manifest_path.is_file():
+        sys.exit(f"The manifest {manifest_path} does not exist.")
+    if args.llm_backend == "generative" and not args.disable_llm_deduction and find_spec("transformers") is None:
+        sys.exit(install_hint("transformers", "transformers"))
+    try:
+        summary = run_batch(manifest_path, output_dir, **batch_options(args))
+    except DecisionBackendError as exc:
+        sys.exit(str(exc))
 
     if args.snapshot_manifest:
         shutil.copy2(manifest_path, output_dir / "manifest_snapshot.yaml")

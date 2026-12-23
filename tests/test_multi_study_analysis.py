@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import ModuleType
 from unittest import mock
 
 import numpy as np
@@ -470,7 +471,7 @@ def test_standardized_tsv_files_are_read_as_tab_separated(tmp_path):
 
 
 def test_first_excel_files_can_be_read_by_several_threads(tmp_path):
-    """pandas 3.1 fails when two threads read the first Excel file of a process (openpyxl half imported)."""
+    """pandas 3.1 fails when two threads read the first Excel file of a process (a library is half imported)."""
     for i in range(12):
         folder = tmp_path / f"study_{i:02d}"
         folder.mkdir()
@@ -481,3 +482,16 @@ def test_first_excel_files_can_be_read_by_several_threads(tmp_path):
     result = subprocess.run([sys.executable, "-c", code, str(tmp_path)], capture_output=True, text=True, timeout=300,
                             cwd=Path(__file__).resolve().parents[1])
     assert result.stdout.split()[-1:] == ["12"], result.stderr[-2000:]
+
+
+def test_a_library_that_another_thread_is_importing_does_not_matter(tmp_path, monkeypatch):
+    """The failure above without chance: pandas finds python_calamine without its classes."""
+    from opendv.analysis.multi_study_analysis import _read_file, _read_header
+    from opendv.data_loaders import load_input_file
+    from opendv.fair_export import _read_table
+
+    path = tmp_path / "answers.xlsx"
+    pd.DataFrame({"mental_demand": [1, 2]}).to_excel(path, index=False)
+    monkeypatch.setitem(sys.modules, "python_calamine", ModuleType("python_calamine"))
+    assert _read_header(path) == ["mental_demand"]
+    assert [len(read(path)) for read in (_read_file, _read_table, load_input_file)] == [2, 2, 2]
