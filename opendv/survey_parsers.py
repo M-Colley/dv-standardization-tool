@@ -62,7 +62,7 @@ _QUALTRICS_IMPORT_ID_RE = re.compile(r'\{"ImportId"\s*:', re.IGNORECASE)
 
 def _to_numbers(column: pd.Series) -> pd.Series:
     """A column of numbers and empty cells becomes numeric. In a mixed column, the text stays."""
-    if pd.api.types.is_datetime64_any_dtype(column):  # an Excel file has date cells
+    if column.dtype.kind in "mM":  # an Excel file has cells with dates and durations
         return column
     numbers = pd.to_numeric(column, errors="coerce")
     if numbers.isna().equals(column.isna()):

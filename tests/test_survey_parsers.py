@@ -1,6 +1,9 @@
 """The survey parsers give numeric columns, and the text of mixed columns stays."""
 from __future__ import annotations
 
+from datetime import datetime, timedelta
+
+import openpyxl
 import pandas as pd
 import pytest
 
@@ -35,10 +38,15 @@ def test_an_unanswered_qualtrics_item_is_missing(tmp_path):
     assert table["Q2"].isna().tolist() == [False, True, True]
 
 
-def test_dates_of_an_excel_export_stay_dates(tmp_path):
-    dates = pd.to_datetime(["2024-01-01 10:00", "2024-01-02 11:00"])
-    pd.DataFrame({"id": [1, 2], "submitdate": dates}).to_excel(tmp_path / "l.xlsx", index=False)
-    assert LimeSurveyParser().parse(tmp_path / "l.xlsx")["submitdate"].tolist() == dates.tolist()
+def test_dates_and_durations_of_an_excel_export_stay_as_they_are(tmp_path):
+    date, duration = datetime(2024, 1, 1, 10), timedelta(minutes=5)
+    workbook = openpyxl.Workbook()
+    for row in (["id", "submitdate", "duration"], [1, date, duration], [2, None, duration]):
+        workbook.active.append(row)
+    workbook.save(tmp_path / "l.xlsx")
+    table = LimeSurveyParser().parse(tmp_path / "l.xlsx")
+    assert table["submitdate"][0] == date and table["submitdate"].isna().tolist() == [False, True]
+    assert table["duration"].tolist() == [duration, duration]
 
 
 def test_limesurvey_codes_are_shortened(tmp_path):

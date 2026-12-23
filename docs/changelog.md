@@ -13,7 +13,7 @@ This document logs human-readable updates to the repo's functionality, structure
 **Corrected**
 
 - **Numeric columns of survey exports.** A column of numbers with an empty cell is numeric again. Since pandas 3, the survey parsers had returned it as a column of objects. In a Qualtrics export, an unanswered item is now a missing value. It had been an empty text.
-- **Dates of survey exports.** The date cells of an Excel file from LimeSurvey stay dates. The parser had turned them into integers.
+- **Dates and durations of survey exports.** They stay as they are in an Excel file from LimeSurvey. The parser had turned them into integers.
 
 ### [2026-12-23] First use after an installation with pip
 
