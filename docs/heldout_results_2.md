@@ -112,6 +112,8 @@ Physical demand, not performance, is the weakest-linked subscale on this set; pe
 
 ### H4: replication of the other 33 targets: 27 of 32 testable targets replicate
 
+**Later check (2026-12-22).** The registered Hartung-Knapp interval can be too narrow if studies agree by chance. With a correction factor of at least 1, 26 of the 32 targets replicate. The decisions on H1, H2 and H2b stay the same ([`heldout_sensitivity.json`](https://github.com/M-Colley/dv-standardization-tool/blob/main/analyses/opendv_corpus/heldout_sensitivity.json)).
+
 One target was not testable: Van der Laan satisfying × usefulness, which only the human-swarm study measured. Of the 32 testable targets, 27 replicate (one-sided HKSJ test in the predicted direction, Benjamini-Hochberg q < .05 over the 32), and **all 32 pooled correlations have the predicted sign**.
 
 | Association | Targets | Testable | Replicated | Predicted sign |

@@ -83,7 +83,7 @@ A study mapping lists `raw name: target` pairs. It can also declare what the num
 | `unit_conversions` | times in another unit than the DV's | `ehmi_state_intent_mtap24_mapping.yaml` |
 | `exclude_rows` | rows the authors left out, practice trials, and summary rows | `handsize_touch_mobilehci19_mapping.yaml` |
 
-A declaration applies to all files of the source, or to the files named under `files:`. The analysis rescales a DV when its values leave the DV's range. It cannot recognise a narrower scale inside the range, so declare the recording scale of every rating. `opendv check-data` points at measures whose highest answer is the end of a shorter common scale.
+A declaration applies to all files of the source, or to the files named under `files:`. The analysis rescales a DV when its values leave the DV's range. It cannot recognise a narrower scale inside the range, so declare the recording scale of every rating. `opendv check-data` points at measures whose answers seem to end early, in the whole study or in one file or column.
 
 The runner recodes three survey exports without a declaration: LimeSurvey answer codes (`A1`, `neg1`), yes/no columns, and decimal commas.
 
@@ -99,7 +99,7 @@ The runner recodes three survey exports without a declaration: LimeSurvey answer
 | `unknown_alias_summary.json` | the columns that nothing matched |
 | `run_summary.json` | status and provenance of every source; the command ends with exit code 1 if a file failed |
 
-`opendv check-data <run folder>` then checks each study's values. It reports summary rows, mixed and short scales, units that do not fit the measure, standardized values, text among numbers, items that run against their key, questionnaire totals that contradict their items, and means, spreads and correlations that differ from those of the other studies. The checks do not find every error ([detection rates](opendv_corpus.md#how-many-errors-do-the-checks-find)).
+`opendv check-data <run folder>` then checks each study's values. It reports summary rows, mixed and short scales, units that do not fit the measure, standardized values, text among numbers, items that run against their key, questionnaire totals that contradict their items (also if these stand in another file), and means, spreads and correlations that differ from those of the other studies. The checks do not find every error ([detection rates](opendv_corpus.md#how-many-errors-do-the-checks-find)).
 
 ## Reviewing mappings
 

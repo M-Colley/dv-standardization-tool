@@ -16,10 +16,12 @@ This version corrects errors in the analysis, checks the data of the corpus, and
 - **Columns that the mapping leaves open are no longer read by their names.** A 27-item sickness questionnaire had been scored as the 16-item one.
 - **Scores of wide tables use all conditions.** The scoring had read only the first of several conditions that stand side by side. SUS changes in two studies.
 - **The items of a questionnaire share their scale.** Each item had been read on its own, so answers from 0 to 100 that never exceeded 21 counted as answers from 0 to 20.
-- **A total computed from the items stands before a study's own total.** One study had contributed a weighted NASA-TLX total to the raw ones.
+- **A total computed from the items stands before a study's own total.** Two studies had contributed NASA-TLX totals of their own, and these differ from the mean of the six items.
+- **Studies that agree by chance no longer narrow the interval.** The factor of the Hartung-Knapp-Sidik-Jonkman interval is at least 1, as with `test = "adhoc"` in metafor. Of the correlations of different constructs, 8 instead of 13 count as findings, and no pooled effect of a manipulation excludes 0. The pre-registered tests keep their registered interval (`construct_relations --no-adhoc`). With the stricter one, 26 instead of 27 of the 32 relations appear again, and the other decisions stay the same.
 - **The catalog workflow converts scales before it pools.** The forest plot shows the weights of the random-effects model.
 - **A file with a single column stays one column.** The reader had split its name at the spaces.
 - **The invariance test leaves out a study in which an item never varies.** The NASA-TLX could not be tested before.
+- **Different spellings of a participant label mean one person.** The files of one study call the same people `P100`, `p100` and `p-102`. Its 40 participants had 82 labels, and 21 correlations between the files were missing.
 - **23 of the 88 studies needed a correction** of their mapping or data ([list](opendv_corpus.md#errors-that-the-comparison-found)). No decision of the two pre-registered tests changes.
 
 **Removed**
@@ -33,7 +35,7 @@ This version corrects errors in the analysis, checks the data of the corpus, and
 - `opendv suggest` drafts a mapping with a local decision model (`tev1:0.8b`) or with the names alone. In 49 held-out studies, 86% of the accepted mappings were right ([benchmark](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/decision_mapping)).
 - `opendv check-data` looks for summary rows, mixed and short scales, wrong units, z-scores, text cells, reversed items, contradictory totals and unusual values. An experiment plants errors in the corpus and reports how many of them the checks find ([detection rates](opendv_corpus.md#how-many-errors-do-the-checks-find)).
 - `conditions_as_columns` in `schemas/study_designs.yaml` declares that several columns of a measure are conditions and not the items of a scale.
-- `meta_view.csv` counts how many answers hold the highest value (`n_highest`) and the most frequent of the three highest values (`n_near_highest`).
+- `meta_view.csv` counts the answers at each of the highest values of a rating (`highest_answers`).
 - `opendv reference` describes what human studies found, plans a sample and compares a data set with the human studies ([validation](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/human_reference)).
 - `opendv mcp` serves the schema, the checks and the reference values to agents.
 - Two experiments: free names against the shared vocabulary ([`analyses/free_naming`](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/free_naming)) and simulated against human participants ([`analyses/simulated_participants`](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/simulated_participants)).

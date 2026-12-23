@@ -1,6 +1,6 @@
 result,group,share,low,high,cases,studies
-p < .05,all checks,0.0577,0.0344,0.0863,1508,67
-p < .05,correlation,0.0582,0.028,0.1014,636,48
+p < .05,all checks,0.0564,0.0338,0.0849,1508,67
+p < .05,correlation,0.055,0.0259,0.099,636,48
 p < .05,mean,0.0573,0.0193,0.1071,314,67
 p < .05,retest correlation,0.0492,0.0189,0.0882,244,49
 p < .05,spread,0.0637,0.0248,0.1143,314,67

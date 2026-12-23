@@ -12,8 +12,8 @@ A human study should look like the other human studies. With a correct method, a
 | Mean | 5.7% [1.9%, 10.7%] | 314 | 67 |
 | Spread of the answers | 6.4% [2.5%, 11.4%] | 314 | 67 |
 | Correlation between two answers of a person | 4.9% [1.9%, 8.8%] | 244 | 49 |
-| Correlation between two measures | 5.8% [2.8%, 10.1%] | 636 | 48 |
-| **All checks** | 5.8% [3.4%, 8.6%] | 1,508 | 67 |
+| Correlation between two measures | 5.5% [2.6%, 9.9%] | 636 | 48 |
+| **All checks** | 5.6% [3.4%, 8.5%] | 1,508 | 67 |
 <!-- /table -->
 
 The rates are close to 5%, and every interval contains it.

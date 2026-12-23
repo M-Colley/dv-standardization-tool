@@ -35,8 +35,8 @@ The simulated studies do not pass as human studies. Every one of them receives f
 | Mean | 6% | 29% | 48 |
 | Spread of the answers | 6% | 27% | 48 |
 | Correlation between two answers of a person | 5% | 48% | 48 |
-| Correlation between two measures | 6% | 62% | 168 |
-| **All checks** | 6% | 50% | 312 |
+| Correlation between two measures | 6% | 61% | 168 |
+| **All checks** | 6% | 49% | 312 |
 <!-- /table -->
 
 - **The means of the workload items look human.** For five of the six NASA-TLX subscales, 2 of 30 checks of the mean have p < .05. A comparison of means alone would accept these answers. The SUS scores are lower than in human studies (median 51, against a pooled mean of 72).

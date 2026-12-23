@@ -30,7 +30,7 @@ opendv analyze --input-dir out/standardized --output-dir results
 | `data_quality_report.csv`, `reverse_coding_warnings.csv`, `irt_rescaling_warnings.csv` | columns to check |
 | `llm_columns_set_aside.csv` | columns that a model mapped and that were left out because the study has a curated column of the same measure |
 
-Read the HKSJ interval first. With few studies the Wald interval is too narrow. With two studies the pool uses fixed effects, and its interval says little. The prediction interval shows where the mean of a new study would lie.
+Read the HKSJ interval first. With few studies the Wald interval is too narrow. The factor of the HKSJ interval is at least 1 (`test = "adhoc"` in R's `metafor`), because studies that agree by chance would otherwise give an interval that is too narrow. With two studies the pool uses fixed effects, and its interval is very wide. The prediction interval shows where the mean of a new study would lie.
 
 ## Which columns enter
 

@@ -56,17 +56,17 @@ The table identifies the same columns in four ways. "Shared schema aliases" uses
 
 ## Pooled values
 
-The answers of each participant are averaged first, so a study counts with its participants and not with its rows. The studies are then combined in a random-effects model (REML). The interval of the mean follows Hartung, Knapp, Sidik and Jonkman (HKSJ). A new study is expected to fall into the prediction interval in 95% of the cases.
+The answers of each participant are averaged first, so a study counts with its participants and not with its rows. The studies are then combined in a random-effects model (REML). The interval of the mean follows Hartung, Knapp, Sidik and Jonkman (HKSJ), with a correction factor of at least 1. Without this limit, studies that agree by chance give an interval that is too narrow (Röver et al. 2015, [doi](https://doi.org/10.1186/s12874-015-0091-1)). A new study is expected to fall into the prediction interval in 95% of the cases.
 
 <!-- table: pooled_values -->
 | DV | k (development) | Pooled mean | HKSJ 95% CI | 95% prediction interval | I² |
 | --- | --- | --- | --- | --- | --- |
-| NASA-TLX mental demand (0 to 20) | 40 (19) | 8.90 | [8.05, 9.75] | [3.58, 14.22] | 97.9% |
-| NASA-TLX effort (0 to 20) | 34 (13) | 9.00 | [7.97, 10.02] | [3.00, 14.99] | 99.0% |
-| NASA-TLX frustration (0 to 20) | 33 (13) | 6.48 | [5.74, 7.22] | [2.30, 10.65] | 97.7% |
-| NASA-TLX total (0 to 100) | 30 (13) | 39.17 | [35.56, 42.77] | [19.56, 58.78] | 96.6% |
-| SUS usability (0 to 100) | 15 (6) | 71.67 | [67.69, 75.64] | [56.42, 86.91] | 96.8% |
-| Perceived safety, Faas (−3 to 3) | 12 (10) | 1.17 | [0.66, 1.67] | [−0.65, 2.99] | 98.8% |
+| NASA-TLX mental demand (0 to 20) | 40 (19) | 8.90 | [8.04, 9.76] | [3.58, 14.22] | 97.9% |
+| NASA-TLX effort (0 to 20) | 34 (13) | 9.00 | [7.96, 10.03] | [3.00, 14.99] | 99.0% |
+| NASA-TLX frustration (0 to 20) | 33 (13) | 6.48 | [5.72, 7.24] | [2.30, 10.65] | 97.7% |
+| NASA-TLX total (0 to 100) | 30 (13) | 39.17 | [35.52, 42.81] | [19.56, 58.78] | 96.6% |
+| SUS usability (0 to 100) | 15 (6) | 71.67 | [67.57, 75.76] | [56.42, 86.91] | 96.8% |
+| Perceived safety, Faas (−3 to 3) | 12 (10) | 1.17 | [0.66, 1.68] | [−0.65, 2.99] | 98.8% |
 | UEQ pragmatic quality (−3 to 3) | 10 (6) | 1.36 | [0.95, 1.76] | [0.02, 2.69] | 98.3% |
 | UEQ hedonic quality (−3 to 3) | 10 (6) | 1.07 | [0.69, 1.44] | [−0.17, 2.30] | 97.6% |
 | Trust rating (1 to 5) | 10 (6) | 3.75 | [3.46, 4.04] | [2.79, 4.70] | 97.5% |
@@ -106,23 +106,23 @@ Correlations need no common scale. The analysis computes every correlation insid
 | --- | --- | --- | --- | --- | --- | --- |
 | Identical raw column names | 72 | 67 | 45 | 3 | 3 | 0 |
 | Shared schema, header matching, instrument scoring | 21 | 25 | 21 | 0 | 11 | 0 |
-| **Study mappings (OpenDV)** | 77 | 193 | 131 | 102 | 30 | 13 |
+| **Study mappings (OpenDV)** | 77 | 195 | 131 | 102 | 25 | 8 |
 <!-- /table -->
 
 A finding is a pooled correlation from at least three studies whose HKSJ interval excludes 0 after a correction for multiple tests (false-discovery rate of 5%). Pairs that share items are left out. A finding generalizes if its prediction interval excludes 0 as well.
 
-Column names alone link three pairs of different constructs over three or more studies, and none of these pairs is a finding. With the mappings of the studies there are 102 such pairs and 13 findings. The three findings by column name are pairs from one questionnaire.
+Column names alone link three pairs of different constructs over three or more studies, and none of these pairs is a finding. With the mappings of the studies there are 102 such pairs and 8 findings. The three findings by column name are pairs from one questionnaire.
 
 <!-- table: relations -->
 | Relation | Level | k | Pooled r [HKSJ 95% CI] | I² | Finding | Generalizes |
 | --- | --- | --- | --- | --- | --- | --- |
-| NASA-TLX total and SUS usability | between persons | 8 | −0.41 [−0.48, −0.34] | 0% | yes | yes |
+| NASA-TLX total and SUS usability | between persons | 8 | −0.41 [−0.51, −0.31] | 0% | yes | yes |
 | NASA-TLX frustration and SUS usability | between persons | 7 | −0.51 [−0.60, −0.41] | 0% | yes | yes |
-| NASA-TLX temporal demand and SUS usability | between persons | 7 | −0.36 [−0.48, −0.23] | 0% | yes | yes |
-| Van der Laan satisfying and SUS usability | between persons | 4 | 0.69 [0.46, 0.84] | 69% | yes | no |
+| NASA-TLX temporal demand and SUS usability | between persons | 7 | −0.36 [−0.51, −0.19] | 0% | yes | yes |
+| Van der Laan satisfying and SUS usability | between persons | 4 | 0.69 [0.45, 0.84] | 69% | yes | no |
 | NASA-TLX total and SUS usability | within persons | 5 | −0.60 [−0.77, −0.34] | 88% | yes | no |
 | Perceived risk and trust | within persons | 3 | −0.62 [−0.71, −0.51] | 10% | yes | yes |
-| NASA-TLX mental demand and perceived safety | within persons | 7 | −0.38 [−0.56, −0.18] | 97% | yes | no |
+| NASA-TLX mental demand and perceived safety | within persons | 7 | −0.38 [−0.56, −0.17] | 97% | yes | no |
 <!-- /table -->
 
 People who report more workload rate a system as less usable. The correlation is similar in all eight studies that measured both. The two [pre-registered](heldout_results.md) [tests](heldout_results_2.md) examined whether such relations appear again in new studies.
@@ -134,20 +134,20 @@ People who report more workload rate a system as less usable. The correlation is
 <!-- table: effects -->
 | Manipulation | Measure | k | Pooled difference in SD [HKSJ 95% CI] | I² |
 | --- | --- | --- | --- | --- |
-| Higher task demand | NASA-TLX Composite Score | 3 | 0.92 [−0.05, 1.88] | 86% |
-| Higher task demand | Effort | 3 | 0.79 [−0.50, 2.07] | 91% |
-| Higher task demand | Frustration | 3 | 0.64 [−0.01, 1.29] | 68% |
-| Higher task demand | Mental Demand | 3 | 0.71 [−0.37, 1.79] | 92% |
+| Higher task demand | NASA-TLX Composite Score | 3 | 0.92 [−0.08, 1.92] | 86% |
+| Higher task demand | Effort | 3 | 0.79 [−0.52, 2.09] | 91% |
+| Higher task demand | Frustration | 3 | 0.64 [−0.03, 1.31] | 68% |
+| Higher task demand | Mental Demand | 3 | 0.71 [−0.40, 1.82] | 92% |
 | Higher task demand | Performance (TLX) | 3 | 0.60 [−0.59, 1.80] | 86% |
-| Higher task demand | Physical Demand | 3 | 0.54 [−0.00, 1.08] | 62% |
+| Higher task demand | Physical Demand | 3 | 0.54 [−0.01, 1.09] | 62% |
 | Higher task demand | Temporal Demand | 3 | 0.90 [−0.62, 2.41] | 91% |
 | Display on the outside of the vehicle (eHMI) | Mental Demand | 2 | −0.54 [−1.91, 0.84] | 18% |
-| Display on the outside of the vehicle (eHMI) | Perceived Safety | 2 | 1.05 [0.45, 1.65] | 0% |
+| Display on the outside of the vehicle (eHMI) | Perceived Safety | 2 | 1.05 [−0.91, 3.02] | 0% |
 | More critical situation | Perceived Risk | 2 | 0.56 [−7.65, 8.76] | 96% |
 | More critical situation | Trust in Automation / eHMI | 2 | −0.75 [−2.95, 1.45] | 32% |
 <!-- /table -->
 
-One interval excludes 0. Pedestrians feel safer if an automated vehicle has a display on its outside, by about one standard deviation in two studies. Studies share measures far more often than manipulations. A shared vocabulary for independent variables would change this.
+No pooled interval excludes 0. A display on the outside of an automated vehicle raised the perceived safety of pedestrians in both studies that tested it, by 1.02 [0.66, 1.39] and 1.12 [0.58, 1.67] standard deviations. Two studies cannot show how much this effect varies, so the pooled interval is wide. Studies share measures far more often than manipulations. A shared vocabulary for independent variables would change this.
 
 ## Errors that the comparison found
 
@@ -173,19 +173,26 @@ The frozen mappings of the held-out studies stay unchanged as a record. The corp
 <!-- table: planted_errors -->
 | Planted error | Cases | Studies | Found [95% CI] |
 | --- | --- | --- | --- |
-| Means and standard deviations below the participants | 86 | 86 | 100% [96%, 100%] |
-| A shorter rating scale that the mapping does not declare | 128 | 60 | 95% [91%, 99%] |
-| A questionnaire item in the opposite direction | 59 | 47 | 92% [84%, 98%] |
+| An undeclared shorter scale that ends at 5, 7, 10 or 20 | 118 | 60 | 95% [90%, 99%] |
+| An undeclared shorter scale that ends at 4, 6 or 8 | 206 | 73 | 84% [76%, 91%] |
+| A scale that ends at 5, 7, 10 or 20 in one file or column | 62 | 27 | 87% [75%, 97%] |
+| A scale that ends at 4, 6 or 8 in one file or column | 79 | 31 | 75% [58%, 89%] |
+| A questionnaire item in the opposite direction (without the next two) | 257 | 43 | 95% [90%, 98%] |
+| The performance item of the NASA-TLX in the opposite direction | 27 | 27 | 74% [56%, 89%] |
+| An item of the SUS in the opposite direction | 120 | 12 | 65% [39%, 89%] |
+| Means and standard deviations below the participants, with two decimals | 85 | 85 | 100% [96%, 100%] |
+| The same with one decimal | 85 | 85 | 98% [94%, 100%] |
+| The same as whole numbers | 85 | 85 | 1% [0%, 4%] |
 | Milliseconds instead of seconds or the reverse, and the header names no unit | 35 | 28 | 74% [57%, 88%] |
-| A shorter rating scale in one file or column of a study | 40 | 21 | 50% [27%, 72%] |
-| The columns of two measures on the same scale exchanged | 73 | 34 | 19% [10%, 29%] |
+| The columns of two measures on the same scale exchanged | 184 | 47 | 7% [3%, 11%] |
 <!-- /table -->
 
-- **Errors in a whole column or table are mostly found.** This holds for undeclared scales, reversed items and summary rows.
-- **A shorter scale in one part of a study is found in half of the cases.** It stays hidden if few participants chose its highest value.
-- **Exchanged measures are rarely found.** Two ratings on the same scale have similar values. A person has to compare the mapping with the questionnaire, and this also holds for mappings by a language model.
+- **Undeclared scales are mostly found.** They stay hidden if few participants chose the highest value, or if a file or column has few answers.
+- **Some reversed items stay hidden.** The performance item of the NASA-TLX and the items of the SUS correlate less with the other items of their questionnaire.
+- **Summary rows need decimals.** Means that are rounded to whole numbers look like the answers of a participant.
+- **Exchanged measures are almost never found.** Two ratings on the same scale have similar values. A person has to compare the mapping with the questionnaire, and this also holds for mappings by a language model.
 
-We set the limits of the checks on this corpus, so they can find fewer errors in other data. Correct data can cause findings, too. The corrected corpus still has 42 findings in 13 studies, and we compared each of them with the documentation of its study ([`data_checks.txt`](https://github.com/M-Colley/dv-standardization-tool/blob/main/analyses/opendv_corpus/data_checks.txt)).
+We set the limits of the checks on this corpus, so they can find fewer errors in other data. Correct data can cause findings, too. The corrected corpus still has 45 findings in 16 studies, and we compared each of them with the documentation of its study ([`data_checks.txt`](https://github.com/M-Colley/dv-standardization-tool/blob/main/analyses/opendv_corpus/data_checks.txt)).
 
 ### Which values stay in the low part of their scale?
 

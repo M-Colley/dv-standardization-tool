@@ -3,15 +3,18 @@
   "decisions": {
    "H1": {
     "frozen": "not testable on this set",
-    "corrected": "not testable on this set"
+    "corrected": "not testable on this set",
+    "corrected_adhoc": "not testable on this set"
    },
    "H2": {
     "frozen": "not supported",
-    "corrected": "not supported"
+    "corrected": "not supported",
+    "corrected_adhoc": "not supported"
    },
    "H2b": {
     "frozen": "met",
-    "corrected": "met"
+    "corrected": "met",
+    "corrected_adhoc": "met"
    }
   },
   "studies_with_changed_correlations": {
@@ -21,9 +24,9 @@
     "added": 7
    },
    "dev_creativity_eyetracking_2026": {
-    "changed": 17,
-    "removed": 16,
-    "added": 0
+    "changed": 37,
+    "removed": 2,
+    "added": 7
    },
    "driving_style_takeover_2024": {
     "changed": 0,
@@ -85,19 +88,23 @@
   "decisions": {
    "H1": {
     "frozen": "not testable on this set",
-    "corrected": "not testable on this set"
+    "corrected": "not testable on this set",
+    "corrected_adhoc": "not testable on this set"
    },
    "H2": {
     "frozen": "supported",
-    "corrected": "supported"
+    "corrected": "supported",
+    "corrected_adhoc": "supported"
    },
    "H2b": {
     "frozen": "not met",
-    "corrected": "not met"
+    "corrected": "not met",
+    "corrected_adhoc": "not met"
    },
    "H4": {
     "frozen": "27 of 32 testable targets replicated (33 targets)",
-    "corrected": "27 of 32 testable targets replicated (33 targets)"
+    "corrected": "27 of 32 testable targets replicated (33 targets)",
+    "corrected_adhoc": "26 of 32 testable targets replicated (33 targets)"
    }
   },
   "studies_with_changed_correlations": {

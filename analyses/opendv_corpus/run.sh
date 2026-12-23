@@ -3,7 +3,8 @@
 #   RUN      folder of the standardized tables (about 1 GB, not committed)
 #   WORKERS  worker processes of the batch
 set -euo pipefail
-export MPLBACKEND=Agg PYTHONUTF8=1
+# SOURCE_DATE_EPOCH (2000-01-01) fixes the date in PDF and Excel files, so a repeated run gives the same files.
+export MPLBACKEND=Agg PYTHONUTF8=1 SOURCE_DATE_EPOCH=946684800
 RUN=${RUN:-data/processed/corpus88}
 WORKERS=${WORKERS:-5}
 PYTHON=${PYTHON:-python}

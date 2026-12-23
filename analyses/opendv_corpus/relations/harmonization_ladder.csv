@@ -3,7 +3,7 @@ names,identical raw column names,between_person,72,67,45,3,5701,3,0,1
 names,identical raw column names,within_person,45,48,45,3,1979,1,0,1
 automatic,"+ shared schema, header matching, instrument scoring",between_person,21,25,21,0,936,11,0,2
 automatic,"+ shared schema, header matching, instrument scoring",within_person,17,22,21,0,705,15,0,1
-curated,+ study mapping files,between_person,77,193,131,102,5947,30,13,11
-curated,+ study mapping files,within_person,48,123,74,51,2072,41,24,8
-llm,"+ local-LLM fallback, for DVs a study has no other column of",between_person,77,193,131,102,5947,30,13,11
-llm,"+ local-LLM fallback, for DVs a study has no other column of",within_person,48,123,74,51,2072,41,24,8
+curated,+ study mapping files,between_person,77,195,131,102,5947,25,8,11
+curated,+ study mapping files,within_person,48,123,74,51,2072,37,20,8
+llm,"+ local-LLM fallback, for DVs a study has no other column of",between_person,77,195,131,102,5947,25,8,11
+llm,"+ local-LLM fallback, for DVs a study has no other column of",within_person,48,123,74,51,2072,37,20,8

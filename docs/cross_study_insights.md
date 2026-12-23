@@ -31,7 +31,7 @@ Correlations need less. They do not change under a linear rescaling, so they sta
 4. **Across studies.** Correlations are pooled per pair on Fisher's z with the random-effects code the other analyses use (REML, Hartung-Knapp-Sidik-Jonkman interval, prediction interval) and back-transformed.
 5. **Findings.** A pooled relation is a *finding* when all of the following hold:
     - it rests on at least three studies;
-    - its HKSJ 95% interval excludes 0;
+    - its HKSJ 95% interval excludes 0 (without a lower limit for the correction factor; since version 4.0 the factor is at least 1, and [the current results](opendv_corpus.md) use this limit);
     - its Benjamini-Hochberg q < .05 among all pooled pairs of the same level and association type;
     - the two DVs are not scored from shared items (a TLX subscale and the TLX total).
 

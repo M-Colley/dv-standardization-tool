@@ -43,7 +43,7 @@ opendv check-mapping my_study_mapping.yaml
 3. It asks a decision model which of them the column contains. The model sees the definitions, the column's values, the neighbouring columns and the file name. "Something else" is one of the options.
 4. It combines the model's probabilities with the similarity of the names and accepts a measure from a probability of .5.
 
-The draft lists every accepted measure with its probability. Undecided columns stay in the file as comments with their likeliest measures. A person has to check the draft. `opendv check-data` later finds most wrong scales, but it misses most exchanged measures ([detection rates](opendv_corpus.md#how-many-errors-do-the-checks-find)).
+The draft lists every accepted measure with its probability. Undecided columns stay in the file as comments with their likeliest measures. A person has to check the draft. `opendv check-data` later finds most wrong scales, but it misses almost all exchanged measures ([detection rates](opendv_corpus.md#how-many-errors-do-the-checks-find)).
 
 `--model none` uses the names alone and needs no model.
 
@@ -119,8 +119,8 @@ We tested the comparison on human data. Every one of 67 human studies was compar
 | Mean | 5.7% [1.9%, 10.7%] | 314 | 67 |
 | Spread of the answers | 6.4% [2.5%, 11.4%] | 314 | 67 |
 | Correlation between two answers of a person | 4.9% [1.9%, 8.8%] | 244 | 49 |
-| Correlation between two measures | 5.8% [2.8%, 10.1%] | 636 | 48 |
-| **All checks** | 5.8% [3.4%, 8.6%] | 1,508 | 67 |
+| Correlation between two measures | 5.5% [2.6%, 9.9%] | 636 | 48 |
+| **All checks** | 5.6% [3.4%, 8.5%] | 1,508 | 67 |
 <!-- /table -->
 
 About 6% of the checks have p < .05, where a correct method expects 5%. Five of the 67 studies receive a flag after the correction. A flag on a human study usually means an unusual sample, or an error in the file ([validation](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/human_reference)).
@@ -133,8 +133,8 @@ A small model fails the same comparison. `gemma4:e2b` answered the NASA-TLX and 
 | Mean | 6% | 29% | 48 |
 | Spread of the answers | 6% | 27% | 48 |
 | Correlation between two answers of a person | 5% | 48% | 48 |
-| Correlation between two measures | 6% | 62% | 168 |
-| **All checks** | 6% | 50% | 312 |
+| Correlation between two measures | 6% | 61% | 168 |
+| **All checks** | 6% | 49% | 312 |
 <!-- /table -->
 
 The means of the workload items look human. The answers to different questions agree far too well with each other, and the model reads the performance item of the NASA-TLX in the wrong direction. A comparison of means alone would have missed both ([experiment](https://github.com/M-Colley/dv-standardization-tool/tree/main/analyses/simulated_participants)). The experiment covers one model and one prompt.

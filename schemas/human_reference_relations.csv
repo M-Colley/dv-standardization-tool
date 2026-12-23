@@ -106,7 +106,7 @@ music_tempo_taskload_2022,TLX_SCORE,arousal,46,-0.0669
 ehmi_infrastructure_2024,TLX_SCORE,dominance,43,-0.1376
 concurrent_speech_2022,TLX_SCORE,effort,40,0.8875
 curved_dragging_vr_ijhci26,TLX_SCORE,effort,24,0.9701
-dev_creativity_eyetracking_2026,TLX_SCORE,effort,40,0.5961
+dev_creativity_eyetracking_2026,TLX_SCORE,effort,40,0.629
 ehmi_infrastructure_2024,TLX_SCORE,effort,43,0.9189
 function_allocation_hrc_2026,TLX_SCORE,effort,26,0.8809
 human_swarm_pfm_2025,TLX_SCORE,effort,180,0.6878
@@ -130,7 +130,7 @@ vr_shopping_demands_2026,TLX_SCORE,effort,22,0.7891
 woz_adaptation_ijhcs24,TLX_SCORE,effort,97,0.6787
 concurrent_speech_2022,TLX_SCORE,frustration,40,0.7504
 curved_dragging_vr_ijhci26,TLX_SCORE,frustration,24,0.9092
-dev_creativity_eyetracking_2026,TLX_SCORE,frustration,40,0.7155
+dev_creativity_eyetracking_2026,TLX_SCORE,frustration,40,0.583
 ehmi_infrastructure_2024,TLX_SCORE,frustration,43,0.7395
 function_allocation_hrc_2026,TLX_SCORE,frustration,26,0.4033
 human_swarm_pfm_2025,TLX_SCORE,frustration,180,0.7142
@@ -159,7 +159,7 @@ navigable_wim_2026,TLX_SCORE,ipq_spatial_presence,36,0.1203
 human_swarm_pfm_2025,TLX_SCORE,jian_trust,180,-0.1043
 concurrent_speech_2022,TLX_SCORE,mental_demand,40,0.8908
 curved_dragging_vr_ijhci26,TLX_SCORE,mental_demand,24,0.9142
-dev_creativity_eyetracking_2026,TLX_SCORE,mental_demand,40,0.7017
+dev_creativity_eyetracking_2026,TLX_SCORE,mental_demand,40,0.8267
 ehmi_infrastructure_2024,TLX_SCORE,mental_demand,43,0.8533
 function_allocation_hrc_2026,TLX_SCORE,mental_demand,26,0.8225
 human_swarm_pfm_2025,TLX_SCORE,mental_demand,180,0.7675
@@ -187,7 +187,7 @@ incar_vr_gain_chi24,TLX_SCORE,perceived_safety,17,-0.2568
 running_into_traffic_chi26,TLX_SCORE,perceived_safety,24,-0.3126
 concurrent_speech_2022,TLX_SCORE,performance,40,0.2381
 curved_dragging_vr_ijhci26,TLX_SCORE,performance,24,0.6879
-dev_creativity_eyetracking_2026,TLX_SCORE,performance,40,0.3677
+dev_creativity_eyetracking_2026,TLX_SCORE,performance,40,0.0381
 ehmi_infrastructure_2024,TLX_SCORE,performance,43,0.706
 function_allocation_hrc_2026,TLX_SCORE,performance,26,0.5273
 human_swarm_pfm_2025,TLX_SCORE,performance,180,0.2991
@@ -211,7 +211,7 @@ vr_shopping_demands_2026,TLX_SCORE,performance,22,0.7774
 woz_adaptation_ijhcs24,TLX_SCORE,performance,97,0.3531
 concurrent_speech_2022,TLX_SCORE,physical_demand,40,0.7371
 curved_dragging_vr_ijhci26,TLX_SCORE,physical_demand,24,0.8879
-dev_creativity_eyetracking_2026,TLX_SCORE,physical_demand,40,0.5584
+dev_creativity_eyetracking_2026,TLX_SCORE,physical_demand,40,0.2629
 ehmi_infrastructure_2024,TLX_SCORE,physical_demand,43,0.8665
 function_allocation_hrc_2026,TLX_SCORE,physical_demand,26,0.7216
 human_swarm_pfm_2025,TLX_SCORE,physical_demand,180,0.4651
@@ -243,7 +243,7 @@ nl2tap_filter_2026,TLX_SCORE,task_success,85,0.0752
 shared_autonomy_2026,TLX_SCORE,task_success,11,-0.4383
 concurrent_speech_2022,TLX_SCORE,temporal_demand,40,0.7652
 curved_dragging_vr_ijhci26,TLX_SCORE,temporal_demand,24,0.9542
-dev_creativity_eyetracking_2026,TLX_SCORE,temporal_demand,40,0.7469
+dev_creativity_eyetracking_2026,TLX_SCORE,temporal_demand,40,0.8891
 ehmi_infrastructure_2024,TLX_SCORE,temporal_demand,43,0.8589
 function_allocation_hrc_2026,TLX_SCORE,temporal_demand,26,0.4686
 human_swarm_pfm_2025,TLX_SCORE,temporal_demand,180,0.7464

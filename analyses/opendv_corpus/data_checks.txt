@@ -25,10 +25,14 @@ chatgpt_roleplay_2025
   [item direction] Usability_of_ChatGPT_1_20_xlsx: SUS8 ('I found the platform very cumbersome to use') runs against its key in sus (loading 0.90, 20 rows)
   [item direction] Usability_of_ChatGPT_1_20_xlsx: SUS10 ('I needed to learn a lot of things before I could get going with this platform') runs against its key in sus (loading 0.87, 20 rows)
 concurrent_speech_2022
-  [questionnaire totals] Investigating_cognitive_workload_in_concurrent_speech_based_information_communication_csv: TLX_SCORE has a mean of 49.62, and the score of its items one of 45.43 (640 rows)
+  [questionnaire totals] Investigating_cognitive_workload_in_concurrent_speech_based_information_communication_csv: TLX_SCORE has a mean of 49.62, and the score of its items one of 45.43 (r = 0.96, 640 rows)
+dev_creativity_eyetracking_2026
+  [questionnaire totals] TLX_SCORE: TLX_SCORE has a mean of 48.73, and the score of its items one of 49.92 (r = 0.30, 40 participants)
 driving_style_takeover_2024
   [standardized values] takeover_time: mean 0 and SD 1, so the values have no unit: 'A. Hands-on-wheel time (s)*'
   [standardized values] ttc: mean 0 and SD 1, so the values have no unit: 'A. Minimum TTC (s)*'
+ehmi_car_body_2020
+  [mixed scales] understanding_rating: read on 1 to 5, but 1 of 8 columns end earlier, e.g. 'VFA_E1L_Eindeutigkeit' in data_MuC2020_AV-to-Manual driver communication clarity questionnaire.sav (1 to 4.2)
 ehmi_optimization_chi25
   [item direction] eHMI_bo_participantdata_u_36_QuestionnaireData_36_QuestionnaireResponses_csv: perceived_safety_item_03 ('PerceivedSafety3') runs against its key in perceived_safety_items (loading -0.79, 20 rows)
   [text cells] aesthetics_rating: 3 of 20 cells are text, e.g. in 'Aesthetics' of eHMI-bo-participantdata/u_2/ObservationsPerEvaluation.csv; the measure can be missing from the analysis
@@ -46,6 +50,8 @@ longitudinal_usa_germany_ehmi
 mr_airplane_layouts_2021
   [unusual values] mental_demand × physical_demand: correlation 0.95; 27 other studies predict -0.07 to 0.85
   [unusual values] effort × physical_demand: correlation 0.95; 27 other studies predict -0.16 to 0.88
+music_intensity_driving_2021
+  [mixed scales] valence: read on 1 to 9, but 1 of 6 columns end earlier, e.g. 'ConUrbValence' in Music and Simulated Urban Driving Dataset.sav (1 to 8)
 nl2tap_filter_2026
   [unusual values] physical_demand: spread 0.00; 30 other studies predict 0.00 to 6.77
 physio_hrc_2025
@@ -53,4 +59,4 @@ physio_hrc_2025
   [item direction] PhysioHRC_1_0_Experiment3_LeggedRobot_Simulation_questionnaires_nasa_tlx_csv: temporal_demand ('temporal_demand') runs against its key in nasa_tlx_raw (loading -0.77, 25 rows)
 woz_adaptation_ijhcs24
   [text cells] mental_demand: 1 of 97 cells are text, e.g. in 'TLX 1.1' of NSF2151464_Study2_ResearchData.xlsx; they count as missing
-42 findings in 13 studies
+45 findings in 16 studies
